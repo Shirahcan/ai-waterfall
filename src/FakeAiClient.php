@@ -639,6 +639,32 @@ class FakeAiClient extends AiClient
         return $next;
     }
 
+    /** @var list<array{text: string, voice: string, task: string}> what speak() was asked to say */
+    public array $spoken = [];
+
+    /** speak() answers with these bytes (a fake clip) unless a Throwable is queued with queueSpeech(). */
+    public string $speechBytes = 'FAKE-MP3';
+
+    /** @var list<Throwable> */
+    private array $speechFailures = [];
+
+    public function queueSpeechFailure(Throwable $e): static
+    {
+        $this->speechFailures[] = $e;
+
+        return $this;
+    }
+
+    public function speak(string $text, string $voice, string $task, string $format = 'mp3'): array
+    {
+        $this->spoken[] = ['text' => $text, 'voice' => $voice, 'task' => $task];
+        if (($e = array_shift($this->speechFailures)) !== null) {
+            throw $e;
+        }
+
+        return ['audio' => $this->speechBytes, 'mime' => 'audio/mpeg', 'provider' => 'fake-speech', 'characters' => mb_strlen($text)];
+    }
+
     /** @param array<int, array<string, mixed>> $results */
     public function queueSearch(array $results, string $provider = 'fake-search', bool $cached = false): static
     {

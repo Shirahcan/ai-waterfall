@@ -1347,6 +1347,41 @@ class AiClient
     }
 
     /**
+     * Text to speech through the vault (1.84, 2026-12-03; first caller: Portify's recorded walkthrough demos). The
+     * service picks the provider from its speech credentials; the audio comes back whole, with who spoke it.
+     *
+     * @param  string  $voice  one of the service's voices (alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse)
+     * @return array{audio: string, mime: string, provider: string, characters: int}
+     *
+     * @throws AiUnavailableException|AllProvidersFailedException|AiOverBudgetException
+     */
+    public function speak(string $text, string $voice, string $task, string $format = 'mp3'): array
+    {
+        try {
+            $response = $this->http->post('api/v1/speak', [
+                'headers'     => $this->headers(),
+                'json'        => ['task' => $task, 'text' => $text, 'voice' => $voice, 'format' => $format],
+                'http_errors' => false,
+                'timeout'     => max($this->timeout, 90),
+            ]);
+        } catch (Throwable $e) {
+            throw new AiUnavailableException('ai-service is unreachable: '.$e->getMessage(), previous: $e);
+        }
+
+        $status = $response->getStatusCode();
+        if ($status >= 200 && $status < 300) {
+            return [
+                'audio'      => (string) $response->getBody(),
+                'mime'       => $response->getHeaderLine('Content-Type') ?: 'audio/mpeg',
+                'provider'   => $response->getHeaderLine('X-Speech-Provider'),
+                'characters' => (int) $response->getHeaderLine('X-Speech-Characters'),
+            ];
+        }
+
+        throw $this->errorFor($status, json_decode((string) $response->getBody(), true) ?: []);
+    }
+
+    /**
      * The stored voice this call should speak in, and to whom.
      *
      * The CALLER names it; the SERVICE owns the text. That split is the point:
