@@ -1355,6 +1355,33 @@ class AiClient
      *
      * @throws AiUnavailableException|AllProvidersFailedException|AiOverBudgetException
      */
+    /**
+     * The voices speak() takes, and whether this product may speak at all (a speech credential it can use), with the
+     * reason when it cannot. 1.85.
+     *
+     * @return array{available: bool, reason: ?string, voices: list<array{id: string, label: string}>}
+     *
+     * @throws AiUnavailableException
+     */
+    public function speechVoices(): array
+    {
+        try {
+            $response = $this->http->get('api/v1/speak/voices', ['headers' => $this->headers(), 'http_errors' => false, 'timeout' => $this->timeout]);
+        } catch (Throwable $e) {
+            throw new AiUnavailableException('ai-service is unreachable: '.$e->getMessage(), previous: $e);
+        }
+        $decoded = json_decode((string) $response->getBody(), true) ?: [];
+        if ($response->getStatusCode() >= 300) {
+            throw $this->errorFor($response->getStatusCode(), $decoded);
+        }
+
+        return [
+            'available' => (bool) ($decoded['available'] ?? false),
+            'reason'    => isset($decoded['reason']) ? (string) $decoded['reason'] : null,
+            'voices'    => array_values(array_map(fn ($v) => ['id' => (string) ($v['id'] ?? ''), 'label' => (string) ($v['label'] ?? '')], (array) ($decoded['voices'] ?? []))),
+        ];
+    }
+
     public function speak(string $text, string $voice, string $task, string $format = 'mp3'): array
     {
         try {

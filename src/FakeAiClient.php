@@ -655,6 +655,14 @@ class FakeAiClient extends AiClient
         return $this;
     }
 
+    /** @var array{available: bool, reason: ?string, voices: list<array{id: string, label: string}>} */
+    public array $speechVoices = ['available' => true, 'reason' => null, 'voices' => [['id' => 'nova', 'label' => 'Nova'], ['id' => 'onyx', 'label' => 'Onyx']]];
+
+    public function speechVoices(): array
+    {
+        return $this->speechVoices;
+    }
+
     public function speak(string $text, string $voice, string $task, string $format = 'mp3'): array
     {
         $this->spoken[] = ['text' => $text, 'voice' => $voice, 'task' => $task];

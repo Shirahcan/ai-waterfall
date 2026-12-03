@@ -47,4 +47,12 @@ class SpeakTest extends TestCase
         $this->client([new Response(502, ['Content-Type' => 'application/json'], json_encode(['error' => 'all_providers_failed', 'message' => 'Every available speech credential refused or failed.', 'attempts' => []]))])
             ->speak('Hi', 'nova', 't');
     }
+
+    public function test_the_voices_and_whether_this_product_may_speak(): void
+    {
+        $out = $this->client([new Response(200, ['Content-Type' => 'application/json'], json_encode(['available' => false, 'reason' => 'No speech credential.', 'voices' => [['id' => 'nova', 'label' => 'Nova']]]))])->speechVoices();
+
+        $this->assertSame(['available' => false, 'reason' => 'No speech credential.', 'voices' => [['id' => 'nova', 'label' => 'Nova']]], $out);
+        $this->assertSame('/api/v1/speak/voices', $this->sent[0]->getUri()->getPath());
+    }
 }
