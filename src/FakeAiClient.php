@@ -658,6 +658,19 @@ class FakeAiClient extends AiClient
     /** @var array{available: bool, reason: ?string, voices: list<array{id: string, label: string}>} */
     public array $speechVoices = ['available' => true, 'reason' => null, 'voices' => [['id' => 'nova', 'label' => 'Nova'], ['id' => 'onyx', 'label' => 'Onyx']]];
 
+    /** @var list<array{text: string, task: string}> what name() was asked to name */
+    public array $named = [];
+
+    /** name() answers with this, or the first four words of the text when it is null. */
+    public ?string $nameAnswer = null;
+
+    public function name(string $text, string $task): string
+    {
+        $this->named[] = ['text' => $text, 'task' => $task];
+
+        return $this->nameAnswer ?? implode(' ', array_slice(preg_split('/\s+/', trim($text)) ?: [], 0, 4));
+    }
+
     public function speechVoices(): array
     {
         return $this->speechVoices;

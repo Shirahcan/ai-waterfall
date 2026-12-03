@@ -55,4 +55,13 @@ class SpeakTest extends TestCase
         $this->assertSame(['available' => false, 'reason' => 'No speech credential.', 'voices' => [['id' => 'nova', 'label' => 'Nova']]], $out);
         $this->assertSame('/api/v1/speak/voices', $this->sent[0]->getUri()->getPath());
     }
+
+    public function test_name_returns_the_short_title(): void
+    {
+        $out = $this->client([new Response(200, ['Content-Type' => 'application/json'], json_encode(['title' => 'Client payment options']))])
+            ->name('Show a client paying three ways', 'porter.work_title');
+
+        $this->assertSame('Client payment options', $out);
+        $this->assertSame('/api/v1/name', $this->sent[0]->getUri()->getPath());
+    }
 }

@@ -1356,6 +1356,30 @@ class AiClient
      * @throws AiUnavailableException|AllProvidersFailedException|AiOverBudgetException
      */
     /**
+     * A 2-to-6-word name for something a person asked for, made the way a chat's title is (1.86, 2026-12-03; first
+     * caller: Portify's Porter work-session card). Call it from a queued job, never inside a request.
+     *
+     * @throws AiUnavailableException|AllProvidersFailedException|AiOverBudgetException
+     */
+    public function name(string $text, string $task): string
+    {
+        try {
+            $response = $this->http->post('api/v1/name', [
+                'headers' => $this->headers(), 'json' => ['task' => $task, 'text' => mb_substr($text, 0, 8000)],
+                'http_errors' => false, 'timeout' => $this->timeout,
+            ]);
+        } catch (Throwable $e) {
+            throw new AiUnavailableException('ai-service is unreachable: '.$e->getMessage(), previous: $e);
+        }
+        $decoded = json_decode((string) $response->getBody(), true) ?: [];
+        if ($response->getStatusCode() >= 300) {
+            throw $this->errorFor($response->getStatusCode(), $decoded);
+        }
+
+        return trim((string) ($decoded['title'] ?? ''));
+    }
+
+    /**
      * The voices speak() takes, and whether this product may speak at all (a speech credential it can use), with the
      * reason when it cannot. 1.85.
      *
