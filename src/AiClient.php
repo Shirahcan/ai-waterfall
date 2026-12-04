@@ -5,6 +5,7 @@ namespace Shirahcan\AiClient;
 use GuzzleHttp\Client as Guzzle;
 use Shirahcan\AiClient\Exceptions\AdminNotConfiguredException;
 use Shirahcan\AiClient\Exceptions\AiOverBudgetException;
+use Shirahcan\AiClient\Exceptions\AiPausedException;
 use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
 use Shirahcan\AiClient\Exceptions\AiUnavailableException;
 use Shirahcan\AiClient\Exceptions\AllProvidersFailedException;
@@ -399,6 +400,7 @@ class AiClient
      */
     private function openStream(string $path, array $body, ?callable $onOpen): iterable
     {
+        $this->guardPaused();
         try {
             $response = $this->http->post($path, [
                 'headers'     => $this->headers() + ['Accept' => 'text/event-stream'],
@@ -491,6 +493,7 @@ class AiClient
     {
         $body = $input->toWire() + array_filter(['correlation' => $this->correlation], fn ($v) => $v !== null && $v !== []);
 
+        $this->guardPaused();
         try {
             $response = $this->http->post('api/v1/chat/turns', [
                 'headers'      => $this->headers() + ['Accept' => 'text/event-stream'],
@@ -532,6 +535,7 @@ class AiClient
      */
     public function continueTurn(string $ticket, array $outcome, ?string $toolToken = null): ?Chat\ChatTurnResult
     {
+        $this->guardPaused();
         try {
             $response = $this->http->post('api/v1/chat/turns/continue', [
                 'headers'     => $this->headers(),
@@ -901,6 +905,7 @@ class AiClient
             $options['timeout'] = $this->budgetSeconds + 15;
         }
 
+        $this->guardPaused();
         try {
             $response = $this->http->post('api/v1/embed', $options + [
                 'headers'     => $this->headers(),
@@ -1152,6 +1157,7 @@ class AiClient
             $options['timeout'] = $this->budgetSeconds + 15;
         }
 
+        $this->guardPaused();
         try {
             $response = $this->http->post($path, $options + [
                 'headers' => $this->headers(),
@@ -1318,6 +1324,7 @@ class AiClient
             $multipart[] = ['name' => 'prompt', 'contents' => mb_substr(trim($prompt), 0, 1000)];
         }
 
+        $this->guardPaused();
         try {
             $response = $this->http->post('api/v1/transcribe', [
                 'headers'     => $this->headers(),
@@ -1363,6 +1370,7 @@ class AiClient
      */
     public function name(string $text, string $task): string
     {
+        $this->guardPaused();
         try {
             $response = $this->http->post('api/v1/name', [
                 'headers' => $this->headers(), 'json' => ['task' => $task, 'text' => mb_substr($text, 0, 8000)],
@@ -1408,6 +1416,7 @@ class AiClient
 
     public function speak(string $text, string $voice, string $task, string $format = 'mp3'): array
     {
+        $this->guardPaused();
         try {
             $response = $this->http->post('api/v1/speak', [
                 'headers'     => $this->headers(),
@@ -1787,6 +1796,9 @@ class AiClient
      */
     public function postJson(string $path, array $body): array
     {
+        if (preg_match(self::PAID_PATHS, $path) === 1) {
+            $this->guardPaused();
+        }
         $options = [];
 
         /*
@@ -1963,6 +1975,33 @@ class AiClient
      * access logs and Referer headers, and this one opens the estate's provider
      * accounts.
      */
+    /** The generic posts that make a model work (conversation turns, research, renders): the ones a pause stops. */
+    private const PAID_PATHS = '#^api/v1/(conversations/[^/]+/turns|research/(run|render|search|fetch)|render/)#';
+
+    /** @var (\Closure(): ?string)|null */
+    private static ?\Closure $pausedWhen = null;
+
+    /**
+     * Pause paid AI for whatever the product decides (2026-12-04, Portify: a test session, a demo, or a guest watching
+     * one, unless the walk declares why it needs AI). The closure answers per call: a reason pauses it, null lets it
+     * through. One seam for every paid call, so no caller can forget it. Null clears it.
+     *
+     * @param  (\Closure(): ?string)|null  $reason
+     */
+    public static function pauseWhen(?\Closure $reason): void
+    {
+        self::$pausedWhen = $reason;
+    }
+
+    /** Throws before anything is sent when the product has paused AI here. */
+    private function guardPaused(): void
+    {
+        $reason = self::$pausedWhen !== null ? (self::$pausedWhen)() : null;
+        if (is_string($reason) && $reason !== '') {
+            throw new AiPausedException($reason);
+        }
+    }
+
     private function headers(): array
     {
         return ['Authorization' => 'Bearer '.$this->trustKey, 'Accept' => 'application/json'];

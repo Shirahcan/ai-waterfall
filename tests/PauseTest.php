@@ -1,0 +1,67 @@
+<?php
+
+namespace Shirahcan\AiClient\Tests;
+
+use GuzzleHttp\Client as Guzzle;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\TestCase;
+use Shirahcan\AiClient\AiClient;
+use Shirahcan\AiClient\Exceptions\AiPausedException;
+use Shirahcan\AiClient\Exceptions\AiUnavailableException;
+
+/** A product can pause paid AI (2026-12-04): nothing is sent, and callers see the error they already fall back from. */
+class PauseTest extends TestCase
+{
+    private MockHandler $mock;
+
+    protected function tearDown(): void
+    {
+        AiClient::pauseWhen(null);
+    }
+
+    private function client(Response ...$responses): AiClient
+    {
+        $this->mock = new MockHandler($responses);
+
+        return new AiClient('http://127.0.0.1:8007', 'test-key', 60,
+            new Guzzle(['handler' => HandlerStack::create($this->mock), 'base_uri' => 'http://127.0.0.1:8007/']));
+    }
+
+    private function ok(): Response
+    {
+        return new Response(200, ['Content-Type' => 'application/json'], json_encode(['text' => 'hi', 'trail' => []]));
+    }
+
+    public function test_a_paused_call_sends_nothing_and_is_an_unavailable_error(): void
+    {
+        AiClient::pauseWhen(fn () => 'a test session');
+        $client = $this->client($this->ok());
+        try {
+            $client->generateText('task', 'sys', 'prompt');
+            $this->fail('Expected a pause.');
+        } catch (AiPausedException $e) {
+            $this->assertInstanceOf(AiUnavailableException::class, $e);
+            $this->assertSame('a test session', $e->reason());
+        }
+        $this->assertCount(1, $this->mock, 'nothing was sent');
+    }
+
+    public function test_no_reason_lets_the_call_through(): void
+    {
+        AiClient::pauseWhen(fn () => null);
+        $this->client($this->ok())->generateText('task', 'sys', 'prompt');
+        $this->assertCount(0, $this->mock);
+    }
+
+    public function test_a_paid_generic_post_is_paused_and_an_admin_post_is_not(): void
+    {
+        AiClient::pauseWhen(fn () => 'a demo');
+        $client = $this->client(new Response(200, [], '{}'));
+        $client->postJson('api/v1/admin/kill', []);
+        $this->assertCount(0, $this->mock);
+        $this->expectException(AiPausedException::class);
+        $client->postJson('api/v1/research/run', []);
+    }
+}
