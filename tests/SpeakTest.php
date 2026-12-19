@@ -77,6 +77,15 @@ class SpeakTest extends TestCase
         $this->assertSame('/api/v1/speak/voices', $this->sent[0]->getUri()->getPath());
     }
 
+    public function test_a_profile_says_what_each_provider_speaks_it_in(): void
+    {
+        $out = $this->client([new Response(200, ['Content-Type' => 'application/json'], json_encode(['available' => true, 'voices' => [
+            ['id' => 'narrator_warm', 'label' => 'Warm', 'kind' => 'profile', 'providers' => ['kokoro'], 'provider_voices' => ['kokoro' => 'af_bella']],
+        ]]))])->speechVoices();
+
+        $this->assertSame([['id' => 'narrator_warm', 'label' => 'Warm', 'kind' => 'profile', 'provider_voices' => ['kokoro' => 'af_bella']]], $out['voices']);
+    }
+
     public function test_name_returns_the_short_title(): void
     {
         $out = $this->client([new Response(200, ['Content-Type' => 'application/json'], json_encode(['title' => 'Client payment options']))])

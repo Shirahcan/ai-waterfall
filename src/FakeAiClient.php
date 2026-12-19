@@ -657,7 +657,7 @@ class FakeAiClient extends AiClient
 
     /** @var array{available: bool, reason: ?string, voices: list<array{id: string, label: string, kind: string}>} */
     public array $speechVoices = ['available' => true, 'reason' => null, 'voices' => [
-        ['id' => 'narrator_neutral', 'label' => 'Neutral', 'kind' => 'profile'],
+        ['id' => 'narrator_neutral', 'label' => 'Neutral', 'kind' => 'profile', 'provider_voices' => ['kokoro' => 'af_heart', 'gemini' => 'Kore', 'openai' => 'nova']],
         ['id' => 'nova', 'label' => 'Nova', 'kind' => 'voice'], ['id' => 'onyx', 'label' => 'Onyx', 'kind' => 'voice'],
     ]];
 
