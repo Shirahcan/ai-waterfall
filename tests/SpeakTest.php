@@ -83,7 +83,9 @@ class SpeakTest extends TestCase
             ['id' => 'narrator_warm', 'label' => 'Warm', 'kind' => 'profile', 'providers' => ['kokoro'], 'provider_voices' => ['kokoro' => 'af_bella']],
         ]]))])->speechVoices();
 
-        $this->assertSame([['id' => 'narrator_warm', 'label' => 'Warm', 'kind' => 'profile', 'provider_voices' => ['kokoro' => 'af_bella']]], $out['voices']);
+        // 1.92: a profile also says what it sounds like; unsaid = null.
+        $this->assertSame([['id' => 'narrator_warm', 'label' => 'Warm', 'kind' => 'profile', 'provider_voices' => ['kokoro' => 'af_bella'],
+            'gender' => null, 'accent' => null, 'language' => null, 'description' => null]], $out['voices']);
     }
 
     public function test_name_returns_the_short_title(): void

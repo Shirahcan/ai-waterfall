@@ -30,7 +30,7 @@ class Readings
     public const MAX_SENTENCE = 240;
 
     /** @return array{id: string, sentences: list<string>} */
-    public function create(Authenticatable $user, string $text, ?string $language = null): array
+    public function create(Authenticatable $user, string $text, ?string $language = null, ?string $voice = null): array
     {
         $this->pruneStale();
         $id = (string) Str::uuid();
@@ -40,6 +40,8 @@ class Readings
             'status' => 'making',
             'sentences' => $sentences,
             'language' => $language,
+            // 1.92: the voice the person picked; null = the assistant's own (read when the job runs).
+            'voice' => $voice,
             'ready' => [],
             'failed' => [],
         ], now()->addMinutes(self::TTL_MINUTES));

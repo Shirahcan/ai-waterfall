@@ -96,7 +96,8 @@ class TranscribeTest extends TestCase
         $fake = (new FakeAiClient())->queueTranscription('hello there', 3.0);
 
         $this->assertSame('hello there', $fake->transcribe('abc', 'a.webm', 't')['text']);
-        $this->assertSame([['filename' => 'a.webm', 'task' => 't', 'bytes' => 3, 'language' => null, 'prompt' => null]], $fake->transcribed);
+        // 1.90: the fake also records the lane (live by default).
+        $this->assertSame([['filename' => 'a.webm', 'task' => 't', 'bytes' => 3, 'language' => null, 'prompt' => null, 'lane' => 'live']], $fake->transcribed);
 
         $this->expectException(AllProvidersFailedException::class);
         $fake->transcribe('abc', 'a.webm', 't');

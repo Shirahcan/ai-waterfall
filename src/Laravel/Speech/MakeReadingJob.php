@@ -38,10 +38,11 @@ class MakeReadingJob implements ShouldQueue
     public function handle(AiClient $ai, Readings $readings, ReadAloudSettings $settings): void
     {
         $reading = $readings->read($this->readingId);
-        $voice = $settings->readAloudVoice();
         if ($reading === null) {
             return;
         }
+        // 1.92: the person's pick, checked when the reading was made; else the assistant's own voice.
+        $voice = is_string($reading['voice'] ?? null) && $reading['voice'] !== '' ? $reading['voice'] : $settings->readAloudVoice();
         if ($voice === null) {
             $readings->finish($this->readingId, 'failed');
 

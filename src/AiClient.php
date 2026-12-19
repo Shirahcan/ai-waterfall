@@ -1451,9 +1451,14 @@ class AiClient
             // 1.88: `kind` says whether the id is a voice profile (spoken by every provider) or a legacy raw voice.
             // 1.89: a profile also carries `provider_voices` (provider => that provider's voice), so a product that makes
             // speech itself (Kokoro in a browser) speaks in the profile's own voice.
+            // 1.92: a profile also says what it sounds like (gender, accent, language, description), null when unsaid.
             'voices'    => array_values(array_map(fn ($v) => [
                 'id' => (string) ($v['id'] ?? ''), 'label' => (string) ($v['label'] ?? ''), 'kind' => (string) ($v['kind'] ?? 'voice'),
-            ] + (is_array($v['provider_voices'] ?? null) ? ['provider_voices' => array_map('strval', $v['provider_voices'])] : []), (array) ($decoded['voices'] ?? []))),
+            ] + (is_array($v['provider_voices'] ?? null) ? ['provider_voices' => array_map('strval', $v['provider_voices'])] : [])
+              + (($v['kind'] ?? null) === 'profile' ? array_map(
+                  static fn ($f) => is_string($f) && $f !== '' ? $f : null,
+                  ['gender' => $v['gender'] ?? null, 'accent' => $v['accent'] ?? null, 'language' => $v['language'] ?? null, 'description' => $v['description'] ?? null],
+              ) : []), (array) ($decoded['voices'] ?? []))),
         ];
     }
 

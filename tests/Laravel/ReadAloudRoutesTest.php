@@ -122,6 +122,43 @@ class ReadAloudRoutesTest extends TestCase
         $this->postJson('/ai/speech/reading', ['text' => 'One.'])->assertNotFound();
     }
 
+    /** 1.92 (assistant-voices 02, owner 2026-12-19): the assistant has a default a person can override. */
+    public function test_the_voices_are_the_enabled_profiles_with_the_assistants_own_as_default(): void
+    {
+        $this->ai->speechVoices['voices'][] = ['id' => 'voice_michael', 'label' => 'Michael', 'kind' => 'profile',
+            'gender' => 'male', 'accent' => 'American', 'language' => 'en', 'description' => 'Calm and steady.'];
+
+        $data = $this->getJson('/ai/speech/voices')->assertOk()->json('data');
+
+        $this->assertSame('narrator_neutral', $data['default']);
+        $this->assertSame(['narrator_neutral', 'voice_michael'], array_column($data['voices'], 'id'), 'raw voices are never offered');
+        $this->assertSame(['male', 'American'], [$data['voices'][1]['gender'], $data['voices'][1]['accent']]);
+    }
+
+    public function test_a_picked_voice_is_spoken_and_one_not_offered_is_refused(): void
+    {
+        $this->ai->speechVoices['voices'][] = ['id' => 'voice_michael', 'label' => 'Michael', 'kind' => 'profile'];
+
+        $this->postJson('/ai/speech/reading', ['text' => 'One.', 'voice' => 'voice_michael'])->assertStatus(202);
+        $this->assertSame('voice_michael', $this->ai->spoken[0]['voice']);
+
+        $this->postJson('/ai/speech/reading', ['text' => 'Two.'])->assertStatus(202);
+        $this->assertSame('narrator_neutral', $this->ai->spoken[1]['voice'], 'no pick = the assistant\'s own voice');
+
+        $this->postJson('/ai/speech/reading', ['text' => 'Three.', 'voice' => 'onyx'])->assertStatus(422);
+        $this->postJson('/ai/speech/reading', ['text' => 'Three.', 'voice' => 'voice_nobody'])->assertStatus(422);
+        $this->assertCount(2, $this->ai->spoken);
+    }
+
+    public function test_voices_off_answers_404_and_an_unreachable_service_still_offers_the_default(): void
+    {
+        $this->ai->speechVoices = ['available' => false, 'reason' => null, 'voices' => []];
+        $this->getJson('/ai/speech/voices')->assertOk()->assertJsonPath('data.voices.0.id', 'narrator_neutral');
+
+        config(['ai-client.read_aloud.enabled' => false]);
+        $this->getJson('/ai/speech/voices')->assertNotFound();
+    }
+
     public function test_long_sentences_break_at_commas_and_never_pass_240_characters(): void
     {
         $long = str_repeat('a client may pay in parts, ', 20).'and that is all.';

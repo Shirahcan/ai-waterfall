@@ -23,6 +23,9 @@ final class SpeechRoutes
     public static function mount(string $path = 'ai/speech'): void
     {
         $path = trim($path, '/');
+        Route::get($path.'/voices', [ReadAloudController::class, 'voices'])
+            ->middleware('throttle:'.self::POLL_LIMITER)
+            ->name('ai.speech.voices');
         Route::post($path.'/reading', [ReadAloudController::class, 'store'])
             ->middleware('throttle:'.self::LIMITER)
             ->name('ai.speech.reading.store');
