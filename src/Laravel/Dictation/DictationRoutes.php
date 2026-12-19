@@ -20,8 +20,18 @@ final class DictationRoutes
 
     public static function mount(string $path = 'ai/dictation'): void
     {
-        Route::post(trim($path, '/'), DictationController::class)
+        $path = trim($path, '/');
+        Route::post($path, DictationController::class)
             ->middleware('throttle:'.self::LIMITER)
             ->name('ai.dictation.store');
+
+        // 1.90 (self-hosted-stt 03a): whether live dictation is offered now, and the voice note offered when it is not.
+        Route::get($path.'/availability', [VoiceNoteController::class, 'availability'])->name('ai.dictation.availability');
+        Route::post($path.'/voice-note', [VoiceNoteController::class, 'store'])
+            ->middleware('throttle:'.self::LIMITER)
+            ->name('ai.dictation.voice-note.store');
+        Route::get($path.'/voice-note/{id}', [VoiceNoteController::class, 'show'])
+            ->whereUuid('id')
+            ->name('ai.dictation.voice-note.show');
     }
 }

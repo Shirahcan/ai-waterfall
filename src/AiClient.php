@@ -1308,11 +1308,19 @@ class AiClient
      *
      * @throws AiUnavailableException|AllProvidersFailedException|AiOverBudgetException
      */
-    public function transcribe(string $bytes, string $filename, string $task, ?string $language = null, ?string $prompt = null): array
+    /** Someone is waiting on the words (dictation, hands-free): the service uses its cloud keys only. */
+    public const LANE_LIVE = 'live';
+
+    /** Nobody is waiting live (a voice note, an intro video): the service tries its own Whisper first. Call it from a queued job. */
+    public const LANE_BATCH = 'batch';
+
+    public function transcribe(string $bytes, string $filename, string $task, ?string $language = null, ?string $prompt = null, string $lane = self::LANE_LIVE): array
     {
         $multipart = [
             ['name' => 'task', 'contents' => $task],
             ['name' => 'audio', 'contents' => $bytes, 'filename' => $filename],
+            // 1.90 (self-hosted-stt 03a): the service picks its credentials by lane.
+            ['name' => 'lane', 'contents' => $lane],
         ];
 
         if ($language !== null && $language !== '') {
@@ -1330,8 +1338,9 @@ class AiClient
                 'headers'     => $this->headers(),
                 'multipart'   => $multipart,
                 'http_errors' => false,
-                // Audio takes longer than a prompt; the provider's own limit is the real ceiling.
-                'timeout'     => max($this->timeout, 180),
+                // Audio takes longer than a prompt; the provider's own limit is the real ceiling. The batch lane may
+                // run on a small box's CPU and wait behind another note: 15 minutes, from a queued job.
+                'timeout'     => max($this->timeout, $lane === self::LANE_BATCH ? 900 : 180),
             ]);
         } catch (Throwable $e) {
             throw new AiUnavailableException('ai-service is unreachable: '.$e->getMessage(), previous: $e);
@@ -1351,6 +1360,35 @@ class AiClient
         }
 
         throw $this->errorFor($status, $decoded);
+    }
+
+    /**
+     * Whether LIVE dictation can be offered right now (1.90, self-hosted-stt 02c). False once every cloud key is past
+     * 95% of its daily allowance or benched: hide the live mic and offer a voice note, which `batch_available` says
+     * can still be transcribed. Cheap (no audio, no provider call), but still not on every keystroke: cache it briefly.
+     *
+     * @return array{live_available: bool, batch_available: bool, retry_at: ?string, reason: ?string}
+     *
+     * @throws AiUnavailableException
+     */
+    public function transcriptionAvailability(): array
+    {
+        try {
+            $response = $this->http->get('api/v1/transcribe/availability', ['headers' => $this->headers(), 'http_errors' => false, 'timeout' => $this->timeout]);
+        } catch (Throwable $e) {
+            throw new AiUnavailableException('ai-service is unreachable: '.$e->getMessage(), previous: $e);
+        }
+        $decoded = json_decode((string) $response->getBody(), true) ?: [];
+        if ($response->getStatusCode() >= 300) {
+            throw $this->errorFor($response->getStatusCode(), $decoded);
+        }
+
+        return [
+            'live_available'  => (bool) ($decoded['live_available'] ?? false),
+            'batch_available' => (bool) ($decoded['batch_available'] ?? false),
+            'retry_at'        => isset($decoded['retry_at']) ? (string) $decoded['retry_at'] : null,
+            'reason'          => isset($decoded['reason']) ? (string) $decoded['reason'] : null,
+        ];
     }
 
     /**

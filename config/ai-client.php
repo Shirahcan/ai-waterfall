@@ -120,6 +120,13 @@ return [
         'product' => env('AI_DICTATION_PRODUCT'),
         // Where a person can dictate, by the product's own names. Empty = any lowercase word.
         'surfaces' => [],
+        // 1.90: the voice note offered when live dictation is used up. A product with DB gates binds VoiceNoteSettings.
+        'voice_notes' => [
+            'enabled' => (bool) env('AI_VOICE_NOTES_ENABLED', false),
+            'max_seconds' => (int) env('AI_VOICE_NOTES_MAX_SECONDS', 300),
+            // The queue TranscribeAudioJob runs on; empty = the default queue.
+            'queue' => env('AI_VOICE_NOTES_QUEUE'),
+        ],
     ],
 
     'tools' => [

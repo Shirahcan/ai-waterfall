@@ -619,13 +619,21 @@ class FakeAiClient extends AiClient
         return $this;
     }
 
+    /** What transcriptionAvailability() answers; set it to test the "live is used up" path. */
+    public array $transcriptionAvailability = ['live_available' => true, 'batch_available' => true, 'retry_at' => null, 'reason' => null];
+
+    public function transcriptionAvailability(): array
+    {
+        return $this->transcriptionAvailability;
+    }
+
     /**
      * ⚠ AN EMPTY QUEUE REFUSES, like the real service with no cleared key. A test that forgot to
      * queue a transcript exercises the refusal path instead of receiving invented speech.
      */
-    public function transcribe(string $bytes, string $filename, string $task, ?string $language = null, ?string $prompt = null): array
+    public function transcribe(string $bytes, string $filename, string $task, ?string $language = null, ?string $prompt = null, string $lane = self::LANE_LIVE): array
     {
-        $this->transcribed[] = ['filename' => $filename, 'task' => $task, 'bytes' => strlen($bytes), 'language' => $language, 'prompt' => $prompt];
+        $this->transcribed[] = ['filename' => $filename, 'task' => $task, 'bytes' => strlen($bytes), 'language' => $language, 'prompt' => $prompt, 'lane' => $lane];
         $next = array_shift($this->transcriptions);
 
         if ($next === null) {
