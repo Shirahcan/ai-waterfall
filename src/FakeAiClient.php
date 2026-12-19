@@ -639,7 +639,7 @@ class FakeAiClient extends AiClient
         return $next;
     }
 
-    /** @var list<array{text: string, voice: string, task: string}> what speak() was asked to say */
+    /** @var list<array{text: string, voice: string, task: string, speed: float, pin_provider: ?string, hash: string}> what speak() was asked to say */
     public array $spoken = [];
 
     /** speak() answers with these bytes (a fake clip) unless a Throwable is queued with queueSpeech(). */
@@ -655,8 +655,14 @@ class FakeAiClient extends AiClient
         return $this;
     }
 
-    /** @var array{available: bool, reason: ?string, voices: list<array{id: string, label: string}>} */
-    public array $speechVoices = ['available' => true, 'reason' => null, 'voices' => [['id' => 'nova', 'label' => 'Nova'], ['id' => 'onyx', 'label' => 'Onyx']]];
+    /** @var array{available: bool, reason: ?string, voices: list<array{id: string, label: string, kind: string}>} */
+    public array $speechVoices = ['available' => true, 'reason' => null, 'voices' => [
+        ['id' => 'narrator_neutral', 'label' => 'Neutral', 'kind' => 'profile'],
+        ['id' => 'nova', 'label' => 'Nova', 'kind' => 'voice'], ['id' => 'onyx', 'label' => 'Onyx', 'kind' => 'voice'],
+    ]];
+
+    /** speak() reports this provider, and HIT when the same text, voice, speed and pin were already spoken here. */
+    public string $speechProvider = 'fake-speech';
 
     /** @var list<array{text: string, task: string}> what name() was asked to name */
     public array $named = [];
@@ -676,14 +682,19 @@ class FakeAiClient extends AiClient
         return $this->speechVoices;
     }
 
-    public function speak(string $text, string $voice, string $task, string $format = 'mp3'): array
+    public function speak(string $text, string $voice, string $task, string $format = 'mp3', float $speed = 1.0, ?string $pinProvider = null): array
     {
-        $this->spoken[] = ['text' => $text, 'voice' => $voice, 'task' => $task];
+        $hash = hash('sha256', implode('|', [$pinProvider ?? $this->speechProvider, $voice, number_format($speed, 2, '.', ''), $format, trim((string) preg_replace('/\s+/u', ' ', $text))]));
+        $seen = in_array($hash, array_column($this->spoken, 'hash'), true);
+        $this->spoken[] = ['text' => $text, 'voice' => $voice, 'task' => $task, 'speed' => $speed, 'pin_provider' => $pinProvider, 'hash' => $hash];
         if (($e = array_shift($this->speechFailures)) !== null) {
             throw $e;
         }
 
-        return ['audio' => $this->speechBytes, 'mime' => 'audio/mpeg', 'provider' => 'fake-speech', 'characters' => mb_strlen($text)];
+        return [
+            'audio' => $this->speechBytes, 'mime' => 'audio/mpeg', 'provider' => $pinProvider ?? $this->speechProvider, 'characters' => mb_strlen($text),
+            'voice' => $voice, 'cache' => $seen ? 'HIT' : 'MISS', 'hash' => $hash,
+        ];
     }
 
     /** @param array<int, array<string, mixed>> $results */

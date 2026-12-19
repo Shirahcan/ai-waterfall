@@ -1391,7 +1391,7 @@ class AiClient
      * The voices speak() takes, and whether this product may speak at all (a speech credential it can use), with the
      * reason when it cannot. 1.85.
      *
-     * @return array{available: bool, reason: ?string, voices: list<array{id: string, label: string}>}
+     * @return array{available: bool, reason: ?string, voices: list<array{id: string, label: string, kind: string}>}
      *
      * @throws AiUnavailableException
      */
@@ -1410,17 +1410,28 @@ class AiClient
         return [
             'available' => (bool) ($decoded['available'] ?? false),
             'reason'    => isset($decoded['reason']) ? (string) $decoded['reason'] : null,
-            'voices'    => array_values(array_map(fn ($v) => ['id' => (string) ($v['id'] ?? ''), 'label' => (string) ($v['label'] ?? '')], (array) ($decoded['voices'] ?? []))),
+            // 1.88: `kind` says whether the id is a voice profile (spoken by every provider) or a legacy raw voice.
+            'voices'    => array_values(array_map(fn ($v) => [
+                'id' => (string) ($v['id'] ?? ''), 'label' => (string) ($v['label'] ?? ''), 'kind' => (string) ($v['kind'] ?? 'voice'),
+            ], (array) ($decoded['voices'] ?? []))),
         ];
     }
 
-    public function speak(string $text, string $voice, string $task, string $format = 'mp3'): array
+    public function speak(string $text, string $voice, string $task, string $format = 'mp3', float $speed = 1.0, ?string $pinProvider = null): array
     {
         $this->guardPaused();
+        // 1.88: speed and a pinned provider ride only when asked for, so a call that names neither is the 1.84 body.
+        $body = ['task' => $task, 'text' => $text, 'voice' => $voice, 'format' => $format];
+        if (abs($speed - 1.0) > 0.001) {
+            $body['speed'] = round($speed, 2);
+        }
+        if ($pinProvider !== null && $pinProvider !== '') {
+            $body['pin_provider'] = $pinProvider;
+        }
         try {
             $response = $this->http->post('api/v1/speak', [
                 'headers'     => $this->headers(),
-                'json'        => ['task' => $task, 'text' => $text, 'voice' => $voice, 'format' => $format],
+                'json'        => $body,
                 'http_errors' => false,
                 'timeout'     => max($this->timeout, 90),
             ]);
@@ -1435,6 +1446,10 @@ class AiClient
                 'mime'       => $response->getHeaderLine('Content-Type') ?: 'audio/mpeg',
                 'provider'   => $response->getHeaderLine('X-Speech-Provider'),
                 'characters' => (int) $response->getHeaderLine('X-Speech-Characters'),
+                // 1.88: the provider's own voice id, HIT when the shared clip cache answered, and the clip's key.
+                'voice'      => $response->getHeaderLine('X-Speech-Voice'),
+                'cache'      => $response->getHeaderLine('X-Speech-Cache'),
+                'hash'       => $response->getHeaderLine('X-Speech-Hash'),
             ];
         }
 
