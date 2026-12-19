@@ -79,6 +79,8 @@ class AiClientServiceProvider extends ServiceProvider
         // 1.51: live dictation. A product with DB-backed switches binds its own settings; this is the fallback.
         $this->app->bindIf(Laravel\Dictation\DictationSettings::class, Laravel\Dictation\ConfigDictationSettings::class);
         $this->app->bindIf(Laravel\Dictation\VoiceNoteSettings::class, Laravel\Dictation\ConfigVoiceNoteSettings::class);
+        // 1.91: read aloud in the studio voice.
+        $this->app->bindIf(Laravel\Speech\ReadAloudSettings::class, Laravel\Speech\ConfigReadAloudSettings::class);
 
         // 1.57: assistant spaces. A product with audiences or guests binds its own SpaceOwner.
         $this->app->bindIf(Laravel\Spaces\SpaceOwner::class, Laravel\Spaces\DefaultSpaceOwner::class);
@@ -104,6 +106,14 @@ class AiClientServiceProvider extends ServiceProvider
         if (RateLimiter::limiter(Laravel\Dictation\DictationRoutes::LIMITER) === null) {
             RateLimiter::for(Laravel\Dictation\DictationRoutes::LIMITER, fn ($request) => Limit::perMinute(40)
                 ->by('dictation:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        }
+        if (RateLimiter::limiter(Laravel\Speech\SpeechRoutes::LIMITER) === null) {
+            RateLimiter::for(Laravel\Speech\SpeechRoutes::LIMITER, fn ($request) => Limit::perMinute(20)
+                ->by('read-aloud:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        }
+        if (RateLimiter::limiter(Laravel\Speech\SpeechRoutes::POLL_LIMITER) === null) {
+            RateLimiter::for(Laravel\Speech\SpeechRoutes::POLL_LIMITER, fn ($request) => Limit::perMinute(300)
+                ->by('read-aloud-poll:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
         }
 
         if ($this->app->runningInConsole()) {

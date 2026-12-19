@@ -129,6 +129,15 @@ return [
         ],
     ],
 
+    // 1.91: an answer read aloud in the studio voice, one queued job per answer, polled. FALLBACK switch; a product
+    // with DB-backed gates binds `Laravel\Speech\ReadAloudSettings`. The queue needs its OWN worker.
+    'read_aloud' => [
+        'enabled' => (bool) env('AI_READ_ALOUD_ENABLED', false),
+        'voice' => env('AI_READ_ALOUD_VOICE'),
+        'task' => env('AI_READ_ALOUD_TASK', 'read_aloud'),
+        'queue' => env('AI_READ_ALOUD_QUEUE', 'speech'),
+    ],
+
     'tools' => [
         'product'  => env('AI_TOOLS_PRODUCT', ''),
         'secret'   => env('AI_TOOLS_SECRET', env('AI_CHAT_TOOLS_SECRET', '')),
