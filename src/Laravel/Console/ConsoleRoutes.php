@@ -109,6 +109,10 @@ final class ConsoleRoutes
         ['GET',    'vault/context-limits',                'api/v1/admin/context-limits',  true, null],
         ['PUT',    'vault/context-limits',                'api/v1/admin/context-limits',  true, 'set_by'],
         ['POST',   'vault/context-limits/reset',          'api/v1/admin/context-limits/reset', true, 'set_by'],
+        // Which voice each speech provider uses for a voice profile (1.88, 2026-12-19).
+        ['GET',    'vault/voice-profiles',                'api/v1/admin/voice-profiles',  true, null],
+        ['PUT',    'vault/voice-profiles',                'api/v1/admin/voice-profiles',  true, 'set_by'],
+        ['POST',   'vault/voice-profiles/reset',          'api/v1/admin/voice-profiles/reset', true, 'set_by'],
         ['GET',    'vault/task-routes',                   'api/v1/admin/task-routes',     true, null],
         ['PUT',    'vault/task-routes',                   'api/v1/admin/task-routes',     true, 'set_by'],
         ['POST',   'vault/task-routes/reset',             'api/v1/admin/task-routes/reset', true, 'set_by'],

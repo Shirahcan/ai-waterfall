@@ -180,4 +180,24 @@ class ConsoleProxyTest extends TestCase
         $this->assertSame('/api/v1/admin/products', $this->sent[2]['request']->getUri()->getPath());
         $this->assertSame('Bearer admin-key', $this->sent[2]['request']->getHeaderLine('Authorization'));
     }
+
+    public function test_voice_profiles_are_listed_saved_and_reset_with_the_admin_key_and_the_signed_in_actor(): void
+    {
+        $this->client('admin-key');
+        $this->mock->append(
+            new Response(200, [], json_encode(['voice_profiles' => []])),
+            new Response(200, [], json_encode(['voice_profile' => ['key' => 'narrator_warm']])),
+            new Response(200, [], json_encode(['voice_profile' => ['key' => 'narrator_warm']])),
+        );
+
+        $this->getJson('/admin/ai-console/vault/voice-profiles')->assertOk();
+        $this->putJson('/admin/ai-console/vault/voice-profiles', ['key' => 'narrator_warm', 'label' => 'Warm', 'voices' => ['kokoro' => 'af_bella'], 'set_by' => 'somebody-else'])->assertOk();
+        $this->postJson('/admin/ai-console/vault/voice-profiles/reset', ['key' => 'narrator_warm'])->assertOk();
+
+        $this->assertSame('/api/v1/admin/voice-profiles', $this->sent[0]['request']->getUri()->getPath());
+        $this->assertSame('Bearer admin-key', $this->sent[0]['request']->getHeaderLine('Authorization'));
+        $this->assertSame('PUT', $this->sent[1]['request']->getMethod());
+        $this->assertSame('ops@example.com', json_decode((string) $this->sent[1]['request']->getBody(), true)['set_by']);
+        $this->assertSame('/api/v1/admin/voice-profiles/reset', $this->sent[2]['request']->getUri()->getPath());
+    }
 }
