@@ -388,6 +388,13 @@ class AiClient
             ...$this->tuning(),
         ], fn ($v) => $v !== null && $v !== []);
 
+        // A canned answer (1.97.0) streams as the same events a real run sends, before the pause: nothing is sent.
+        if (($canned = $this->cannedFor($body, 'api/v1/tasks/'.rawurlencode($key).'/run')) !== null) {
+            yield from $this->cannedEvents($canned, $field, false);
+
+            return;
+        }
+
         yield from $this->openStream('api/v1/tasks/'.rawurlencode($key).'/run/stream', $body, $onOpen);
     }
 
@@ -492,6 +499,12 @@ class AiClient
     public function chatTurn(Chat\ChatTurnInput $input, ?callable $onEvent = null, ?callable $onOpen = null): Chat\ChatTurnResult
     {
         $body = $input->toWire() + array_filter(['correlation' => $this->correlation], fn ($v) => $v !== null && $v !== []);
+
+        // A canned turn (1.97.0), keyed `chat.turn` (the product reads the persona and page in the body to choose):
+        // the same events a real turn sends, ending in `final`, so every consumer paints it as a real answer.
+        if (($canned = $this->cannedFor(['task' => self::CANNED_CHAT_TASK] + $body, 'api/v1/chat/turns')) !== null) {
+            return $this->consumeTurn($this->cannedEvents($canned, null, true), $onEvent);
+        }
 
         $this->guardPaused();
         try {
@@ -2118,6 +2131,9 @@ class AiClient
     /** What a canned answer names as its provider and model, so evidence and logs can tell it from a real one. */
     public const CANNED = 'canned';
 
+    /** The key a chat turn is canned under (1.97.0): a turn has no template key of its own. */
+    public const CANNED_CHAT_TASK = 'chat.turn';
+
     /**
      * Answer a buffered task call with a CANNED result instead of a model (1.94.0, Portify plan walk-bootstrap 09e: a
      * test walk names the reading it needs, so AI-backed states are reachable with models off). The closure gets the
@@ -2154,6 +2170,28 @@ class AiClient
 
         return AiResult::fromArray(['result' => $answer, 'provider' => self::CANNED, 'model' => self::CANNED,
             'attempts' => [['provider' => self::CANNED, 'model' => self::CANNED, 'ok' => true]]]);
+    }
+
+    /**
+     * A canned answer as stream events (1.97.0): a `stage` naming the canned provider, the text as one `token`, then
+     * the terminal event (`final` for a chat turn, `done` for a template stream). The text is a string answer, or the
+     * answer's `$field` (a JSON template streams that one field), or its `text`. No `open`: there is no stream to cancel.
+     *
+     * @return iterable<AiStreamEvent>
+     */
+    private function cannedEvents(AiResult $canned, ?string $field, bool $chat): iterable
+    {
+        $data = $canned->data;
+        $text = is_string($data) ? $data : (is_array($data) ? (string) ($data[$field ?? 'text'] ?? $data['text'] ?? '') : '');
+
+        yield new AiStreamEvent(AiStreamEvent::STAGE, ['provider' => self::CANNED, 'model' => self::CANNED]);
+        if ($text !== '') {
+            yield new AiStreamEvent(AiStreamEvent::TOKEN, ['text' => $text]);
+        }
+        yield $chat
+            ? new AiStreamEvent(AiStreamEvent::FINAL, ['text' => $text, 'cards' => is_array($data) ? (array) ($data['cards'] ?? []) : [],
+                'provider' => self::CANNED, 'model' => self::CANNED])
+            : new AiStreamEvent(AiStreamEvent::DONE, ['text' => $text, 'provider' => self::CANNED, 'model' => self::CANNED]);
     }
 
     /** Throws before anything is sent when the product has paused AI here. */
