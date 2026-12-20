@@ -51,6 +51,28 @@ class DocumentLanguageTest extends TestCase
         $this->assertSame('/api/v1/documents/language/l1', $this->sent[1]['request']->getUri()->getPath());
     }
 
+    public function test_translate_then_poll_then_download(): void
+    {
+        $client = $this->client(
+            $this->json(202, ['id' => 't1', 'status' => 'queued', 'target' => 'en', 'source_language' => 'fr', 'cached' => false]),
+            $this->json(200, ['id' => 't1', 'status' => 'ready', 'target' => 'en', 'source_language' => 'fr',
+                'metadata' => ['rewritten' => true, 'rewritten_because' => 'scan', 'needs_review' => false]]),
+            new \GuzzleHttp\Psr7\Response(200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="lettre-en.pdf"'], '%PDF-en'),
+        );
+        $docs = $client->documents();
+
+        $job = $docs->translate('%PDF-fr', 'lettre.pdf', 'en', 'fr');
+        $this->assertTrue($job->isPending());
+        $body = (string) $this->sent[0]['request']->getBody();
+        $this->assertStringContainsString('name="target"', $body);
+        $this->assertStringContainsString('name="source_language"', $body);
+        $done = $docs->translationStatus('t1');
+        $this->assertTrue($done->isReady() && $done->wasRewritten() && ! $done->needsReview());
+        $this->assertSame('fr', $done->sourceLanguage);
+        $this->assertSame(['bytes' => '%PDF-en', 'content_type' => 'application/pdf', 'filename' => 'lettre-en.pdf'], $docs->translationFile('t1'));
+        $this->assertSame('/api/v1/documents/translate/t1/file', $this->sent[2]['request']->getUri()->getPath());
+    }
+
     public function test_unknown_language_offers_nothing(): void
     {
         $check = $this->client($this->json(200, ['id' => 'l2', 'status' => 'ready', 'language' => null, 'source' => 'blank', 'cached' => true]))

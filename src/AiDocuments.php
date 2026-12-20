@@ -26,4 +26,36 @@ class AiDocuments
     {
         return DocumentLanguage::fromAnswer($this->client->getJson('api/v1/documents/language/'.rawurlencode($id)));
     }
+
+    /**
+     * A translated view (1.99.0): in place for a text PDF or Word file, a clean template for a scan or photo. A WORKING
+     * translation, never a certified one. To translate an anonymized copy, send the anonymizer's RESULT file.
+     *
+     * @param  string  $target  the reader's language code ("en")
+     * @param  ?string  $sourceLanguage  the document's language when already known (from language()), else detected
+     */
+    public function translate(string $bytes, string $filename, string $target, ?string $sourceLanguage = null): DocumentTranslation
+    {
+        $parts = [['name' => 'file', 'contents' => $bytes, 'filename' => $filename], ['name' => 'target', 'contents' => $target]];
+        if ($sourceLanguage !== null && $sourceLanguage !== '') {
+            $parts[] = ['name' => 'source_language', 'contents' => $sourceLanguage];
+        }
+
+        return DocumentTranslation::fromAnswer($this->client->postMultipart('api/v1/documents/translate', $parts, 180));
+    }
+
+    public function translationStatus(string $id): DocumentTranslation
+    {
+        return DocumentTranslation::fromAnswer($this->client->getJson('api/v1/documents/translate/'.rawurlencode($id)));
+    }
+
+    /**
+     * The translated document. `$asPdf`: a Word result laid out as PDF pages.
+     *
+     * @return array{bytes: string, content_type: string, filename: ?string}
+     */
+    public function translationFile(string $id, bool $asPdf = false): array
+    {
+        return $this->client->getBytes('api/v1/documents/translate/'.rawurlencode($id).'/file'.($asPdf ? '?format=pdf' : ''));
+    }
 }
