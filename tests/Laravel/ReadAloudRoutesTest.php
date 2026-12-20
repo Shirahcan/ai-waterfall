@@ -11,6 +11,8 @@ use Shirahcan\AiClient\AiClient;
 use Shirahcan\AiClient\AiClientServiceProvider;
 use Shirahcan\AiClient\FakeAiClient;
 use Shirahcan\AiClient\Laravel\Speech\MakeReadingJob;
+use Shirahcan\AiClient\Laravel\Speech\ReadAloudGrace;
+use Shirahcan\AiClient\Laravel\Speech\ReadAloudSettings;
 use Shirahcan\AiClient\Laravel\Speech\Readings;
 use Shirahcan\AiClient\Laravel\Speech\SpeechRoutes;
 
@@ -157,6 +159,35 @@ class ReadAloudRoutesTest extends TestCase
 
         config(['ai-client.read_aloud.enabled' => false]);
         $this->getJson('/ai/speech/voices')->assertNotFound();
+    }
+
+    public function test_the_wait_for_the_first_clip_comes_from_a_product_that_sets_it_and_is_null_otherwise(): void
+    {
+        $this->getJson('/ai/speech/voices')->assertOk()->assertJsonPath('data.wait_seconds', null);
+
+        $this->app->instance(ReadAloudSettings::class, new class implements ReadAloudGrace, ReadAloudSettings
+        {
+            public function readAloudEnabled(): bool
+            {
+                return true;
+            }
+
+            public function readAloudVoice(): ?string
+            {
+                return 'narrator_neutral';
+            }
+
+            public function readAloudTask(): string
+            {
+                return 'portify.read_aloud';
+            }
+
+            public function firstClipWaitSeconds(): int
+            {
+                return 15;
+            }
+        });
+        $this->getJson('/ai/speech/voices')->assertOk()->assertJsonPath('data.wait_seconds', 15);
     }
 
     public function test_long_sentences_break_at_commas_and_never_pass_240_characters(): void

@@ -36,7 +36,10 @@ final class ReadAloudController extends Controller
             array_unshift($list, ['id' => $default, 'label' => $default, 'gender' => null, 'accent' => null, 'language' => null, 'description' => null]);
         }
 
-        return $this->ok(['default' => $default, 'voices' => $list]);
+        // 1.93: how long the panel waits for the first clip; null keeps the panel's own default.
+        $wait = $settings instanceof ReadAloudGrace ? max(1, $settings->firstClipWaitSeconds()) : null;
+
+        return $this->ok(['default' => $default, 'voices' => $list, 'wait_seconds' => $wait]);
     }
 
     public function store(Request $request, ReadAloudSettings $settings, Readings $readings, ReadAloudVoices $voices): JsonResponse
