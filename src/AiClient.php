@@ -1157,6 +1157,9 @@ class AiClient
             $options['timeout'] = $this->budgetSeconds + 15;
         }
 
+        if (($canned = $this->cannedFor($body, $path)) !== null) {
+            return $canned;
+        }
         $this->guardPaused();
         try {
             $response = $this->http->post($path, $options + [
@@ -2051,6 +2054,50 @@ class AiClient
     public static function pauseWhen(?\Closure $reason): void
     {
         self::$pausedWhen = $reason;
+    }
+
+    /** @var (\Closure(string, array<string, mixed>): mixed)|null */
+    private static ?\Closure $cannedWhen = null;
+
+    /** What a canned answer names as its provider and model, so evidence and logs can tell it from a real one. */
+    public const CANNED = 'canned';
+
+    /**
+     * Answer a buffered task call with a CANNED result instead of a model (1.94.0, Portify plan walk-bootstrap 09e: a
+     * test walk names the reading it needs, so AI-backed states are reachable with models off). The closure gets the
+     * task key (a template's key, or a generate call's task) and the request body, and returns the result payload to
+     * answer with (what `result` would carry), or null to let the call go on (to the pause, then to the service).
+     * Consulted BEFORE the pause on purpose: a canned answer spends nothing. Null clears it.
+     *
+     * @param  (\Closure(string, array<string, mixed>): mixed)|null  $answer
+     */
+    public static function cannedWhen(?\Closure $answer): void
+    {
+        self::$cannedWhen = $answer;
+    }
+
+    /**
+     * The canned result for this call, or null. The key is the template's (from a `tasks/{key}/run` path) or the
+     * body's task.
+     *
+     * @param  array<string, mixed>  $body
+     */
+    private function cannedFor(array $body, string $path): ?AiResult
+    {
+        if (self::$cannedWhen === null) {
+            return null;
+        }
+        $key = preg_match('#^api/v1/tasks/([^/]+)/run$#', $path, $m) === 1 ? rawurldecode($m[1]) : (string) ($body['task'] ?? '');
+        if ($key === '') {
+            return null;
+        }
+        $answer = (self::$cannedWhen)($key, $body);
+        if ($answer === null) {
+            return null;
+        }
+
+        return AiResult::fromArray(['result' => $answer, 'provider' => self::CANNED, 'model' => self::CANNED,
+            'attempts' => [['provider' => self::CANNED, 'model' => self::CANNED, 'ok' => true]]]);
     }
 
     /** Throws before anything is sent when the product has paused AI here. */
