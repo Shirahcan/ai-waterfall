@@ -1997,6 +1997,12 @@ class AiClient
         return new AiAnonymizer($this);
     }
 
+    /** Document tools (1.98.0): a document's language, for a translated view. */
+    public function documents(): AiDocuments
+    {
+        return new AiDocuments($this);
+    }
+
     /**
      * PATCH a partial change, with the same typed error mapping.
      *
