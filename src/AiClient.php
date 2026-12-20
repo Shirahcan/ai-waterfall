@@ -1929,6 +1929,62 @@ class AiClient
     }
 
     /**
+     * POST a multipart upload (a file plus fields), with the same typed error mapping as postJson() (1.95.0,
+     * document anonymizer). Paid paths honour the pause like every other.
+     *
+     * @param  list<array<string, mixed>>  $multipart  Guzzle multipart parts
+     * @return array<string, mixed>
+     */
+    public function postMultipart(string $path, array $multipart, int $timeout = 120): array
+    {
+        if (preg_match(self::PAID_PATHS, $path) === 1) {
+            $this->guardPaused();
+        }
+        try {
+            $response = $this->http->post($path, ['headers' => $this->headers(), 'multipart' => $multipart,
+                'http_errors' => false, 'timeout' => max($this->timeout, $timeout)]);
+        } catch (Throwable $e) {
+            throw new AiUnavailableException('ai-service is unreachable: '.$e->getMessage(), previous: $e);
+        }
+        $status = $response->getStatusCode();
+        $decoded = json_decode((string) $response->getBody(), true) ?: [];
+        if ($status >= 200 && $status < 300) {
+            return $decoded;
+        }
+
+        throw $this->errorFor($status, $decoded);
+    }
+
+    /**
+     * GET raw bytes (a file), with the same typed error mapping on failure (1.95.0, document anonymizer).
+     *
+     * @return array{bytes: string, content_type: string, filename: ?string}
+     */
+    public function getBytes(string $path): array
+    {
+        try {
+            $response = $this->http->get($path, ['headers' => $this->headers(), 'http_errors' => false, 'timeout' => max($this->timeout, 120)]);
+        } catch (Throwable $e) {
+            throw new AiUnavailableException('ai-service is unreachable: '.$e->getMessage(), previous: $e);
+        }
+        $status = $response->getStatusCode();
+        if ($status >= 200 && $status < 300) {
+            preg_match('/filename="([^"]+)"/', $response->getHeaderLine('Content-Disposition'), $m);
+
+            return ['bytes' => (string) $response->getBody(), 'content_type' => $response->getHeaderLine('Content-Type'),
+                'filename' => $m[1] ?? null];
+        }
+
+        throw $this->errorFor($status, json_decode((string) $response->getBody(), true) ?: []);
+    }
+
+    /** The layout-preserving document anonymizer (1.95.0). */
+    public function anonymizer(): AiAnonymizer
+    {
+        return new AiAnonymizer($this);
+    }
+
+    /**
      * PATCH a partial change, with the same typed error mapping.
      *
      * ⚠ PATCH RATHER THAN PUT FOR A REASON THE CALLER MUST KNOW: the service
@@ -2039,7 +2095,7 @@ class AiClient
      * accounts.
      */
     /** The generic posts that make a model work (conversation turns, research, renders): the ones a pause stops. */
-    private const PAID_PATHS = '#^api/v1/(conversations/[^/]+/turns|research/(run|render|search|fetch)|render/)#';
+    private const PAID_PATHS = '#^api/v1/(conversations/[^/]+/turns|research/(run|render|search|fetch)|render/|anonymize$|anonymize/preview$)#';
 
     /** @var (\Closure(): ?string)|null */
     private static ?\Closure $pausedWhen = null;
