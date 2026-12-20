@@ -2107,8 +2107,14 @@ class AiClient
      * access logs and Referer headers, and this one opens the estate's provider
      * accounts.
      */
-    /** The generic posts that make a model work (conversation turns, research, renders): the ones a pause stops. */
-    private const PAID_PATHS = '#^api/v1/(conversations/[^/]+/turns|research/(run|render|search|fetch)|render/|anonymize$|anonymize/preview$)#';
+    /**
+     * The generic posts that make a model work (research, renders, the anonymizer): the ones a pause stops.
+     * ⚠ NOT `conversations/{id}/turns` (removed 1.97.1): appending a turn, and rating one, only STORE it (ai-service's
+     * ConversationController::append calls no model). Pausing it made every Porter message a test person sent in a
+     * paused walk fail outright, because a product mirrors the message before the turn runs, instead of getting the
+     * paused turn's fallback reply. A chat turn that does call a model pauses in chatTurn() itself.
+     */
+    private const PAID_PATHS = '#^api/v1/(research/(run|render|search|fetch)|render/|anonymize$|anonymize/preview$)#';
 
     /** @var (\Closure(): ?string)|null */
     private static ?\Closure $pausedWhen = null;

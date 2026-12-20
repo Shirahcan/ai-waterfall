@@ -64,4 +64,17 @@ class PauseTest extends TestCase
         $this->expectException(AiPausedException::class);
         $client->postJson('api/v1/research/run', []);
     }
+
+    public function test_storing_a_conversation_turn_or_its_rating_is_never_paused(): void
+    {
+        AiClient::pauseWhen(fn () => 'a test session');
+        $client = $this->client(new Response(200, [], '{}'), new Response(200, [], '{}'));
+
+        $client->postJson('api/v1/conversations/'.self::THREAD.'/turns', ['role' => 'user', 'content' => 'hi']);
+        $client->postJson('api/v1/conversations/'.self::THREAD.'/turns/'.self::THREAD.'/feedback', ['sentiment' => 'positive']);
+
+        $this->assertCount(0, $this->mock, 'both were sent: storing a turn calls no model');
+    }
+
+    private const THREAD = '01a29569-a83a-7c87-88e1-9e198b81ee22';
 }
