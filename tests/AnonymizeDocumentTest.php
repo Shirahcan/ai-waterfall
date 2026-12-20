@@ -43,6 +43,7 @@ class AnonymizeDocumentTest extends TestCase
             $this->json(202, ['id' => 'abc', 'status' => 'queued', 'cached' => false]),
             $this->json(200, ['id' => 'abc', 'status' => 'ready', 'metadata' => ['rewritten' => false, 'needs_review' => false, 'redaction_count' => 3]]),
             new Response(200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="cv-anonymized.pdf"'], '%PDF-x'),
+            new Response(200, ['Content-Type' => 'application/pdf'], '%PDF-laid-out'),
         );
         $a = $client->anonymizer();
 
@@ -52,6 +53,8 @@ class AnonymizeDocumentTest extends TestCase
         $this->assertTrue($done->isReady());
         $this->assertFalse($done->needsReview());
         $this->assertSame(['bytes' => '%PDF-x', 'content_type' => 'application/pdf', 'filename' => 'cv-anonymized.pdf'], $a->file('abc'));
+        $this->assertSame('%PDF-laid-out', $a->file('abc', asPdf: true)['bytes']);
+        $this->assertSame('format=pdf', $this->sent[3]['request']->getUri()->getQuery(), 'a Word result is asked for as pages');
 
         $body = (string) $this->sent[0]['request']->getBody();
         $this->assertSame('/api/v1/anonymize', $this->sent[0]['request']->getUri()->getPath());

@@ -41,10 +41,15 @@ class AiAnonymizer
         return Anonymization::fromAnswer($this->client->getJson('api/v1/anonymize/'.rawurlencode($id)));
     }
 
-    /** @return array{bytes: string, content_type: string, filename: ?string} */
-    public function file(string $id): array
+    /**
+     * The anonymized document. `$asPdf`: a Word result laid out as PDF pages (for a product that shows pages); a
+     * PDF result is returned as it is. Throws when the pages cannot be made; the Word file is still there without it.
+     *
+     * @return array{bytes: string, content_type: string, filename: ?string}
+     */
+    public function file(string $id, bool $asPdf = false): array
     {
-        return $this->client->getBytes('api/v1/anonymize/'.rawurlencode($id).'/file');
+        return $this->client->getBytes('api/v1/anonymize/'.rawurlencode($id).'/file'.($asPdf ? '?format=pdf' : ''));
     }
 
     /** @return list<array<string, mixed>> */
