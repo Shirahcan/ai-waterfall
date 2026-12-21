@@ -773,6 +773,21 @@ $languages->for($ref)?->differsFrom('en');             // offer "View in English
   {--limit=0}`. Idempotent: ready and freshly queued documents are skipped; a file that failed `max_attempts` times is
   left alone.
 
+### Viewing a document in the reader's language: `TranslatedViews` (1.101.0)
+
+The same four steps for every product; the product keeps only who may see the document, and the route.
+
+```php
+$views = app(TranslatedViews::class);
+$views->offer($ref, 'en');   // ['offer' => view|check|checking|none, 'language' => 'fr']
+$views->check($ref);         // the reader asked to check a document never checked: queues the shared job
+$views->start($ref, 'en');   // DocumentTranslation; a second click polls, it never translates twice
+$views->file($ref, 'en');    // the translated PDF pages, or null while nothing is ready
+```
+
+- ⚠ A WORKING translation, never a certified one: label it on screen and never let it be attached to a submission.
+- No table: ai-service keeps the result against the file's content hash; a lost entry re-uploads and gets it at once.
+
 ## Failures are typed, because the remedies differ
 
 | Exception | Means | What to do |
