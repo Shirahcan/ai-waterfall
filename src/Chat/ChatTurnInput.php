@@ -51,6 +51,12 @@ final class ChatTurnInput
         // Thinking mode (1.81): the model thinks on every step and its reasoning streams as `reasoning` events, for a
         // surface that shows it (a console run). Off by default. An older ai-service ignores it.
         public readonly bool $reasoning = false,
+        // The product's document-tools gate (1.103): the model is offered document_anonymize, document_translate,
+        // document_edit and document_generate on this turn's files; each answers with a `file_result` card the
+        // product polls. An older ai-service ignores it.
+        public readonly bool $documentTools = false,
+        // The letterhead a generated letter carries: ['name' => 'Firm', 'lines' => ['address', ...]]. Optional.
+        public readonly ?array $documentBranding = null,
     ) {}
 
     public const CONTEXT_WINDOW = 'window';
@@ -88,6 +94,13 @@ final class ChatTurnInput
             'multi_pass'      => $this->multiPass ? true : null,
             'max_steps'       => $this->multiPass ? $this->maxSteps : null,
             'reasoning'       => $this->reasoning ? true : null,
+            'document_tools'  => $this->documentTools ? true : null,
+            'document_branding' => $this->documentTools && $this->documentBranding !== null
+                ? array_filter([
+                    'name'  => isset($this->documentBranding['name']) ? (string) $this->documentBranding['name'] : null,
+                    'lines' => array_values(array_map('strval', (array) ($this->documentBranding['lines'] ?? []))),
+                ], $drop)
+                : null,
         ],static fn ($v) => $v !== null && $v !== '' && $v !== []);
     }
 }

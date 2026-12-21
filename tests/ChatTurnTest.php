@@ -88,6 +88,18 @@ class ChatTurnTest extends TestCase
         $this->assertArrayNotHasKey('attachments', (new ChatTurnInput('Hi', 'admin'))->toWire());
     }
 
+    public function test_document_tools_and_the_letterhead_go_on_the_wire_only_when_the_product_turns_them_on(): void
+    {
+        $wire = (new ChatTurnInput('Translate it', 'consultant', documentTools: true,
+            documentBranding: ['name' => 'Acme Immigration', 'lines' => ['1 Main St', 7]]))->toWire();
+        $this->assertTrue($wire['document_tools']);
+        $this->assertSame(['name' => 'Acme Immigration', 'lines' => ['1 Main St', '7']], $wire['document_branding']);
+
+        $off = (new ChatTurnInput('Hi', 'admin', documentBranding: ['name' => 'Acme']))->toWire();
+        $this->assertArrayNotHasKey('document_tools', $off, 'an older ai-service never sees the field');
+        $this->assertArrayNotHasKey('document_branding', $off, 'no letterhead without the tools');
+    }
+
     public function test_a_turn_asks_for_its_whole_thread_only_when_the_product_says_so(): void
     {
         $this->assertSame('thread', (new ChatTurnInput('Hi', 'admin', context: ChatTurnInput::CONTEXT_THREAD))->toWire()['context']);
