@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Schema;
  * every product (owner 2026-12-21: "this is shared infra"), so Portify and MployNow do not each grow a column per
  * document table. PUBLISHED, never auto-loaded: `php artisan vendor:publish --tag=ai-client-document-languages`.
  *
- * `document_ref` is the product's own key for the file (Portify: the documents-service id). No row means "not checked
- * yet", never English.
+ * `document_ref` is the product's own key for the file, named by its DocumentLanguageSource (Portify:
+ * `checklist:<row id>`). No row means "not checked yet", never English.
  */
 return new class extends Migration
 {
