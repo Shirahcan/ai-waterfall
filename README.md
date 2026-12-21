@@ -746,6 +746,33 @@ Route::middleware(['auth:api', 'can:manage-ai'])->group(fn () => ConsoleRoutes::
 - `assist`: "Ask the assistant" rewrites a prompt or a voice and returns a suggestion; nothing is saved.
 - `tasks/{key}/revert`: a template goes back to its file's words, and syncs follow the file again.
 
+## Each document's language: the shared store (1.100.0)
+
+One store for every product (owner 2026-12-21: "this is shared infra"), so Portify and MployNow never each grow a
+language column per document table. The kit owns the table, the detect job and the backfill; a product only binds a
+`DocumentLanguageSource` (how to fetch a file by its ref, and which refs it holds).
+
+```bash
+php artisan vendor:publish --tag=ai-client-document-languages && php artisan migrate
+```
+
+```php
+$this->app->bind(DocumentLanguageSource::class, MyDocumentSource::class);
+
+$languages = app(DocumentLanguages::class);
+$languages->remember($ref, $read['language'], 0.9);   // the product's own upload AI read already told it: no 2nd call
+DetectDocumentLanguageJob::dispatch($ref);             // any other upload: ai-service checks it (AI only for scans)
+$languages->forget($ref);                              // the file was replaced
+$languages->for($ref)?->differsFrom('en');             // offer "View in English"
+```
+
+- No row means "not checked", never English: an unchecked document offers nothing.
+- The job hands the check to ai-service and polls it by re-queueing itself every 20 s (`document_languages.polls`).
+  Set `AI_DOCUMENT_LANGUAGES_QUEUE` to a queue the product's workers already consume.
+- Backfill, once per product as a post-deploy play: `php artisan ai:documents-detect-language {--dry-run} {--chunk=200}
+  {--limit=0}`. Idempotent: ready and freshly queued documents are skipped; a file that failed `max_attempts` times is
+  left alone.
+
 ## Failures are typed, because the remedies differ
 
 | Exception | Means | What to do |

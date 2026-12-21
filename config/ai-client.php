@@ -138,6 +138,16 @@ return [
         'queue' => env('AI_READ_ALOUD_QUEUE', 'speech'),
     ],
 
+    // Each product document's language (1.100.0, document-tools 07a1). The queue is the product's own document lane
+    // (Portify: `documents`); a queue no worker consumes never runs, so name one the product already serves.
+    'document_languages' => [
+        'queue' => env('AI_DOCUMENT_LANGUAGES_QUEUE'),
+        // A check ai-service is still working on is polled this many times, 20 s apart, before it counts as failed.
+        'polls' => (int) env('AI_DOCUMENT_LANGUAGES_POLLS', 15),
+        // A file that failed this many times is left alone by the backfill (a broken file is not retried forever).
+        'max_attempts' => (int) env('AI_DOCUMENT_LANGUAGES_MAX_ATTEMPTS', 3),
+    ],
+
     'tools' => [
         'product'  => env('AI_TOOLS_PRODUCT', ''),
         'secret'   => env('AI_TOOLS_SECRET', env('AI_CHAT_TOOLS_SECRET', '')),

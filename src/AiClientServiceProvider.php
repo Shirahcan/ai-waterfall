@@ -117,7 +117,7 @@ class AiClientServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class]);
+            $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class, Laravel\DocumentLanguages\DetectDocumentLanguagesCommand::class]);
         }
 
         $this->publishes([
@@ -129,5 +129,11 @@ class AiClientServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../database/migrations/2026_11_13_000001_create_console_checkpoints_table.php' => database_path('migrations/2026_11_13_000001_create_console_checkpoints_table.php'),
         ], 'ai-client-console');
+
+        // Each product document's language (1.100.0, document-tools 07a1): the shared store, published on request so a
+        // product that does not show documents never gets the table.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_21_000001_create_ai_document_languages_table.php' => database_path('migrations/2026_12_21_000001_create_ai_document_languages_table.php'),
+        ], 'ai-client-document-languages');
     }
 }
