@@ -73,6 +73,41 @@ class DocumentLanguageTest extends TestCase
         $this->assertSame('/api/v1/documents/translate/t1/file', $this->sent[2]['request']->getUri()->getPath());
     }
 
+    public function test_edit_then_poll_then_download(): void
+    {
+        $client = $this->client(
+            $this->json(202, ['id' => 'e1', 'kind' => 'edit', 'status' => 'queued']),
+            $this->json(200, ['id' => 'e1', 'kind' => 'edit', 'status' => 'ready', 'format' => 'pdf', 'result_mime' => 'application/pdf',
+                'metadata' => ['operations' => [['index' => 0, 'op' => 'replace', 'status' => 'applied', 'count' => 1],
+                    ['index' => 1, 'op' => 'fill', 'status' => 'not_found', 'count' => 0]]]]),
+            new \GuzzleHttp\Psr7\Response(200, ['Content-Type' => 'application/pdf'], '%PDF-edited'),
+        );
+        $docs = $client->documents();
+
+        $run = $docs->edit('%PDF-form', 'form.pdf', [['op' => 'replace', 'find' => 'a', 'with' => 'b'], ['op' => 'fill', 'field' => 'Name', 'value' => 'Ana']]);
+        $this->assertTrue($run->isPending());
+        $this->assertSame('/api/v1/documents/edit', $this->sent[0]['request']->getUri()->getPath());
+        $this->assertStringContainsString('"field":"Name"', (string) $this->sent[0]['request']->getBody());
+        $done = $docs->editStatus('e1');
+        $this->assertTrue($done->isReady());
+        $this->assertSame(['applied' => [0], 'not_found' => [1]], $done->operationsByStatus());
+        $this->assertSame('%PDF-edited', $docs->editFile('e1')['bytes']);
+        $this->assertSame('/api/v1/documents/edit/e1/file', $this->sent[2]['request']->getUri()->getPath());
+    }
+
+    public function test_generate_sends_the_logo_as_base64_and_a_draft(): void
+    {
+        $client = $this->client($this->json(202, ['id' => 'g1', 'kind' => 'generate', 'status' => 'queued', 'template' => 'cover_letter', 'format' => 'docx']));
+        $run = $client->documents()->generate('cover_letter', 'docx', ['signer' => ['name' => 'Ana Lima']], 'Dear Hiring Manager, ...',
+            ['name' => 'Lima Immigration', 'logo' => "\x89PNG-bytes"]);
+        $this->assertSame('cover_letter', $run->template);
+        $sent = json_decode((string) $this->sent[0]['request']->getBody(), true);
+        $this->assertSame('/api/v1/documents/generate', $this->sent[0]['request']->getUri()->getPath());
+        $this->assertSame(base64_encode("\x89PNG-bytes"), $sent['branding']['logo']);
+        $this->assertSame('Dear Hiring Manager, ...', $sent['draft']);
+        $this->assertSame('Ana Lima', $sent['fields']['signer']['name']);
+    }
+
     public function test_unknown_language_offers_nothing(): void
     {
         $check = $this->client($this->json(200, ['id' => 'l2', 'status' => 'ready', 'language' => null, 'source' => 'blank', 'cached' => true]))

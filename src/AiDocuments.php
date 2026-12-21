@@ -58,4 +58,63 @@ class AiDocuments
     {
         return $this->client->getBytes('api/v1/documents/translate/'.rawurlencode($id).'/file'.($asPdf ? '?format=pdf' : ''));
     }
+
+    /**
+     * Exact edits to a PDF or Word file, applied in order (1.102.0): `['op' => 'replace', 'find', 'with', 'occurrence'?]`,
+     * `['op' => 'fill', 'field', 'value']`, `['op' => 'convert', 'to' => 'pdf']`. A digitally signed file fails with
+     * the reason. Queued: poll editStatus().
+     *
+     * @param  list<array<string, mixed>>  $operations
+     */
+    public function edit(string $bytes, string $filename, array $operations): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->postMultipart('api/v1/documents/edit', [
+            ['name' => 'file', 'contents' => $bytes, 'filename' => $filename],
+            ['name' => 'operations', 'contents' => (string) json_encode(array_values($operations), JSON_UNESCAPED_UNICODE)],
+        ], 180));
+    }
+
+    public function editStatus(string $id): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/edit/'.rawurlencode($id)));
+    }
+
+    /** @return array{bytes: string, content_type: string, filename: ?string} */
+    public function editFile(string $id): array
+    {
+        return $this->client->getBytes('api/v1/documents/edit/'.rawurlencode($id).'/file');
+    }
+
+    /**
+     * A letter from a template (1.102.0): cover_letter, reference_letter, letter_of_explanation, submission_letter,
+     * generic_letter, as `pdf` or an editable `docx`. Give `$fields` (sender, recipient, date, references, subject,
+     * greeting, paragraphs, closing, signer, enclosures), or `$draft` (the letter as written: ONE AI call lays it onto
+     * the template, and any `$fields` given still win). Branding is the caller's letterhead: name, lines, and logo as
+     * raw image bytes. There is never a signature image: the letter leaves a line to sign. Queued: poll generateStatus().
+     *
+     * @param  array<string, mixed>  $fields
+     * @param  array{name?: string, lines?: list<string>, logo?: string}  $branding
+     */
+    public function generate(string $template, string $format, array $fields = [], ?string $draft = null, array $branding = [], string $paper = 'letter'): DocumentToolRun
+    {
+        if (isset($branding['logo'])) {
+            $branding['logo'] = base64_encode($branding['logo']);
+        }
+
+        return DocumentToolRun::fromAnswer($this->client->postJson('api/v1/documents/generate', array_filter([
+            'template' => $template, 'format' => $format, 'fields' => $fields === [] ? null : $fields,
+            'draft' => $draft, 'branding' => $branding === [] ? null : $branding, 'paper' => $paper,
+        ], fn ($v) => $v !== null)));
+    }
+
+    public function generateStatus(string $id): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/generate/'.rawurlencode($id)));
+    }
+
+    /** @return array{bytes: string, content_type: string, filename: ?string} */
+    public function generateFile(string $id): array
+    {
+        return $this->client->getBytes('api/v1/documents/generate/'.rawurlencode($id).'/file');
+    }
 }
