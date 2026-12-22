@@ -186,6 +186,15 @@ class AiConversations
             }
         }
 
+        /*
+         * ⚠ A FIRST QUESTION MAKES THE SERVICE NAME THE THREAD WITH A MODEL (1.106.0). Storing the turn is free and is
+         * never paused, but that naming is a paid call, so while the product has paused AI the question asks for none
+         * and the thread keeps its seed title. Without this every test walk that declared no AI still paid for one.
+         */
+        if ($role === ConversationTurn::ROLE_USER && AiClient::pausedReason() !== null) {
+            $turn['unnamed'] = true;
+        }
+
         $payload = $this->client->postJson("api/v1/conversations/{$conversationId}/turns", $turn);
 
         /*

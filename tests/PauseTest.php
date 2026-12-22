@@ -76,5 +76,28 @@ class PauseTest extends TestCase
         $this->assertCount(0, $this->mock, 'both were sent: storing a turn calls no model');
     }
 
+    public function test_a_question_stored_while_paused_asks_for_no_name_and_any_other_turn_says_nothing(): void
+    {
+        $sent = [];
+        $stack = HandlerStack::create(new MockHandler(array_map(
+            fn () => new Response(201, [], json_encode(['turn' => ['id' => self::THREAD, 'role' => 'user', 'body' => 'hi']])), range(1, 3))));
+        $stack->push(\GuzzleHttp\Middleware::history($sent));
+        $client = new AiClient('http://127.0.0.1:8007', 'test-key', 60,
+            new Guzzle(['handler' => $stack, 'base_uri' => 'http://127.0.0.1:8007/']));
+        $body = function (int $i) use (&$sent): array {
+            return json_decode((string) $sent[$i]['request']->getBody(), true);
+        };
+
+        AiClient::pauseWhen(fn () => 'a test session');
+        $client->conversations()->append(self::THREAD, 'user', 'hi');
+        $client->conversations()->append(self::THREAD, 'assistant', 'hello');
+        AiClient::pauseWhen(fn () => null);
+        $client->conversations()->append(self::THREAD, 'user', 'hi');
+
+        $this->assertTrue($body(0)['unnamed'], 'a paused person: the seed title stays');
+        $this->assertArrayNotHasKey('unnamed', $body(1));
+        $this->assertArrayNotHasKey('unnamed', $body(2), 'a real person: named as before');
+    }
+
     private const THREAD = '01a29569-a83a-7c87-88e1-9e198b81ee22';
 }

@@ -2116,7 +2116,8 @@ class AiClient
     /**
      * The generic posts that make a model work (research, renders, the anonymizer): the ones a pause stops.
      * ⚠ NOT `conversations/{id}/turns` (removed 1.97.1): appending a turn, and rating one, only STORE it (ai-service's
-     * ConversationController::append calls no model). Pausing it made every Porter message a test person sent in a
+     * ConversationController::append calls no model itself; the naming it queues for a first question is switched off
+     * with `unnamed`, see AiConversations::append). Pausing it made every Porter message a test person sent in a
      * paused walk fail outright, because a product mirrors the message before the turn runs, instead of getting the
      * paused turn's fallback reply. A chat turn that does call a model pauses in chatTurn() itself.
      */
@@ -2209,10 +2210,17 @@ class AiClient
     /** Throws before anything is sent when the product has paused AI here. */
     private function guardPaused(): void
     {
-        $reason = self::$pausedWhen !== null ? (self::$pausedWhen)() : null;
-        if (is_string($reason) && $reason !== '') {
+        if (($reason = self::pausedReason()) !== null) {
             throw new AiPausedException($reason);
         }
+    }
+
+    /** Why the product has paused paid AI for this call, or null (1.106.0: read by {@see AiConversations::append()}). */
+    public static function pausedReason(): ?string
+    {
+        $reason = self::$pausedWhen !== null ? (self::$pausedWhen)() : null;
+
+        return is_string($reason) && $reason !== '' ? $reason : null;
     }
 
     private function headers(): array
