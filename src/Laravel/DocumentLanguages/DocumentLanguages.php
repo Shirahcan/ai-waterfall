@@ -33,6 +33,9 @@ class DocumentLanguages
     /** A product's own upload read already told the language: kept as ready, no second AI call. */
     public function remember(string $ref, ?string $language, float $confidence = 0.0, string $source = StoredLanguage::SOURCE_READ): void
     {
+        if ($this->for($ref)?->isCorrected()) {
+            return;   // a person's word stands; a replaced file is forget()-ed first
+        }
         $this->write($ref, [
             'status' => StoredLanguage::READY,
             'language' => self::normalise($language),
@@ -42,6 +45,33 @@ class DocumentLanguages
             'error' => null,
             'checked_at' => now(),
         ]);
+    }
+
+    /**
+     * A person says which language the document is in (1.107.0). Kept over any later check; what was detected stays
+     * beside it. False for something that is not a language code.
+     */
+    public function correct(string $ref, string $language, ?string $by): bool
+    {
+        $code = self::normalise($language);
+        if ($code === null) {
+            return false;
+        }
+        $kept = $this->for($ref);
+        $this->write($ref, [
+            'status' => StoredLanguage::READY,
+            'language' => $code,
+            'confidence' => 1.0,
+            'source' => StoredLanguage::SOURCE_PERSON,
+            'check_id' => null,
+            'error' => null,
+            'checked_at' => now(),
+            'detected_language' => $kept?->isCorrected() ? $kept->detectedLanguage : $kept?->language,
+            'corrected_by' => $by,
+            'corrected_at' => now(),
+        ]);
+
+        return true;
     }
 
     /** A pending row untouched this long belongs to a job that died: the backfill may queue it again. */
@@ -81,6 +111,9 @@ class DocumentLanguages
             $row->source !== null ? (string) $row->source : null, $row->error !== null ? (string) $row->error : null,
             (int) $row->attempts, $row->checked_at !== null ? (string) $row->checked_at : null,
             $row->check_id !== null ? (string) $row->check_id : null,
+            // isset: a product that has not run the 1.107.0 migration yet has no such columns.
+            isset($row->detected_language) ? (string) $row->detected_language : null,
+            isset($row->corrected_by) ? (string) $row->corrected_by : null,
         );
     }
 

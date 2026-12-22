@@ -33,12 +33,17 @@ class AiDocuments
      *
      * @param  string  $target  the reader's language code ("en")
      * @param  ?string  $sourceLanguage  the document's language when already known (from language()), else detected
+     * @param  list<array{original: string, text: string}>  $corrections  a reader's own wording, by original passage
+     *                                                                    (1.107.0): laid out again with no AI
      */
-    public function translate(string $bytes, string $filename, string $target, ?string $sourceLanguage = null): DocumentTranslation
+    public function translate(string $bytes, string $filename, string $target, ?string $sourceLanguage = null, array $corrections = []): DocumentTranslation
     {
         $parts = [['name' => 'file', 'contents' => $bytes, 'filename' => $filename], ['name' => 'target', 'contents' => $target]];
         if ($sourceLanguage !== null && $sourceLanguage !== '') {
             $parts[] = ['name' => 'source_language', 'contents' => $sourceLanguage];
+        }
+        if ($corrections !== []) {
+            $parts[] = ['name' => 'corrections', 'contents' => (string) json_encode(array_values($corrections), JSON_UNESCAPED_UNICODE)];
         }
 
         return DocumentTranslation::fromAnswer($this->client->postMultipart('api/v1/documents/translate', $parts, 180));
@@ -47,6 +52,16 @@ class AiDocuments
     public function translationStatus(string $id): DocumentTranslation
     {
         return DocumentTranslation::fromAnswer($this->client->getJson('api/v1/documents/translate/'.rawurlencode($id)));
+    }
+
+    /**
+     * Each piece of the original beside its translation (1.107.0), for a reader checking it.
+     *
+     * @return list<array{original: string, text: string, corrected: bool}>
+     */
+    public function translationPassages(string $id): array
+    {
+        return array_values((array) ($this->client->getJson('api/v1/documents/translate/'.rawurlencode($id).'/passages')['passages'] ?? []));
     }
 
     /**

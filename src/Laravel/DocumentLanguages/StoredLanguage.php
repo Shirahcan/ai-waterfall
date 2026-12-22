@@ -14,6 +14,9 @@ final class StoredLanguage
     /** The product's own AI read of the upload carried it (no second AI call). */
     public const SOURCE_READ = 'read';
 
+    /** A person set it (1.107.0). */
+    public const SOURCE_PERSON = 'person';
+
     /**
      * @param  ?string  $language  ISO 639-1, or null when checked but it could not be told (blank, too little text)
      * @param  ?string  $source  read, text, scan, image or blank
@@ -28,7 +31,16 @@ final class StoredLanguage
         public readonly int $attempts,
         public readonly ?string $checkedAt,
         public readonly ?string $checkId = null,
+        /** What the check said, kept when a person set another language (1.107.0). */
+        public readonly ?string $detectedLanguage = null,
+        public readonly ?string $correctedBy = null,
     ) {}
+
+    /** A person said which language this is: their word stands over any later check. */
+    public function isCorrected(): bool
+    {
+        return $this->source === self::SOURCE_PERSON;
+    }
 
     public function isReady(): bool
     {

@@ -146,6 +146,8 @@ return [
         'polls' => (int) env('AI_DOCUMENT_LANGUAGES_POLLS', 15),
         // A file that failed this many times is left alone by the backfill (a broken file is not retried forever).
         'max_attempts' => (int) env('AI_DOCUMENT_LANGUAGES_MAX_ATTEMPTS', 3),
+        // The languages a reader may view a document in, as codes ("en,fr,es"). Empty: every language in `Languages::ALL`.
+        'targets' => env('AI_DOCUMENT_LANGUAGES_TARGETS', ''),
     ],
 
     // Each person's assistant panel state (1.104.0): pushed on the product's own per-person private channel ({id} is

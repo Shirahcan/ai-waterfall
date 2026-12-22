@@ -789,7 +789,28 @@ $views->file($ref, 'en');    // the translated PDF pages, or null while nothing 
 ```
 
 - ⚠ A WORKING translation, never a certified one: label it on screen and never let it be attached to a submission.
-- No table: ai-service keeps the result against the file's content hash; a lost entry re-uploads and gets it at once.
+- ai-service keeps the result against the file's content hash; a lost entry re-uploads and gets it at once.
+
+### "View in ..." with corrections and reports (1.107.0)
+
+One viewer for every product: `@shirahcan/ai-ui/documents` draws exactly what `state()` returns.
+
+```php
+$likely = [$user->language, ...Languages::fromHeader($request->header('Accept-Language'))];
+$views->state($ref, $readerId, $likely, $target);      // this document is in ..., view in ..., where the translation stands
+$views->choose($ref, $readerId, 'es');                 // starts it, and remembers Spanish as this reader's language
+$views->correctLanguage($ref, 'pt', $readerId);        // "it is Portuguese": stands over any later check
+$views->passages($ref, 'es');                          // [{original, text, corrected}]
+$views->correctPassage($ref, 'es', $original, $text, $readerId);   // laid out again, NO AI
+$views->undoPassage($ref, 'es', $original);
+$views->report($ref, 'es', 'The dates are wrong', $readerId);      // fires TranslationReported: listen and file it
+```
+
+- The reader's likely language is first; the document's own language is never offered.
+- A correction is keyed by the ORIGINAL passage, so it survives ai-service's 7 days and a fresh translation.
+- Publish and run the migration again: `php artisan vendor:publish --tag=ai-client-document-languages`.
+- When a product replaces a file under the same ref: `DocumentLanguages::forget()` and `TranslationNotes::forget()`.
+- `AI_DOCUMENT_LANGUAGES_TARGETS="en,fr"` offers fewer languages.
 
 ## Failures are typed, because the remedies differ
 

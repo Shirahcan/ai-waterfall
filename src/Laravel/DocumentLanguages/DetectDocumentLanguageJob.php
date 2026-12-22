@@ -70,6 +70,9 @@ class DetectDocumentLanguageJob implements ShouldQueue
 
     private function keep(DocumentLanguages $store, DocumentLanguage $check): void
     {
+        if ($store->for($this->ref)?->isCorrected()) {
+            return;   // a person answered while the check ran
+        }
         if ($check->isReady()) {
             $store->remember($this->ref, $check->language, $check->confidence, $check->source ?? 'text');
 
