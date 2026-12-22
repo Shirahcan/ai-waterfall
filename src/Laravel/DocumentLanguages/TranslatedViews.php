@@ -77,6 +77,7 @@ class TranslatedViews
             'language_name' => $language !== null ? Languages::name($language) : null,
             'language_corrected' => $kept?->isCorrected() ?? false,
             'languages' => $choices,
+            'document_languages' => Languages::all(),
             'target' => $target,
             'translation' => $translation === null ? null : self::describe($translation),
         ];
@@ -99,7 +100,7 @@ class TranslatedViews
     /**
      * Each piece of the original beside its translation, or null while there is none to check.
      *
-     * @return ?list<array{original: string, text: string, corrected: bool}>
+     * @return ?list<array{original: string, text: string, first_text: string, corrected: bool}>
      */
     public function passages(string $ref, string $target): ?array
     {
