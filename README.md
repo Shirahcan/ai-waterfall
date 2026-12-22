@@ -699,6 +699,9 @@ all hang off it. A product adopts it in four steps:
    `ai-client.spaces.enabled`).
 3. **Bind what a turn does**: `Laravel\Spaces\Turns\TurnRunner` (validate, opening stages, run, cancel,
    failure sentence). Optionally bind `SpaceMessages` to keep your own message shape.
+   - **Deleting a conversation (1.105):** ai-service erases the words and the kit then fires
+     `Laravel\Spaces\ConversationErased` (space id, thread id). If your product keeps anything for a
+     thread (uploaded files, a row of its own), **listen and remove it**; nothing else will.
    - **The page (1.61):** the kit validates the panel's `page_context` (route, entity) and
      `client_timezone` itself and adds them to `run()`'s `$data`; read them with
      `TurnPage::from($data)` and pass `->route` as `ChatTurnInput::$pageRoute`. Left out, the engine is

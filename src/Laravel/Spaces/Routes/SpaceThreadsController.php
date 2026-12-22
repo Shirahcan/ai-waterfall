@@ -4,7 +4,9 @@ namespace Shirahcan\AiClient\Laravel\Spaces\Routes;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Shirahcan\AiClient\Laravel\Spaces\ConversationErased;
 use Shirahcan\AiClient\Laravel\Spaces\SpaceMessages;
+use Throwable;
 
 /**
  * The person's conversations in their space (1.57): the list that scales (paged, pins first, search,
@@ -121,13 +123,28 @@ final class SpaceThreadsController extends SpaceController
         });
     }
 
-    /** Erase one of the person's threads and everything said in it. */
+    /**
+     * Erase one of the person's threads and everything said in it, then tell the product
+     * ({@see ConversationErased}) so what it keeps for the thread goes too.
+     *
+     * A listener that fails is reported and never fails the answer: the words are already gone, and "that did not
+     * work" would send the person back to delete a conversation that no longer exists.
+     */
     public function destroy(Request $request, string $id): JsonResponse
     {
         return $this->inSpace($request, function (string $space) use ($id) {
             $receipt = $this->ai->spaces()->erase($space, $id);
+            $erased = (bool) ($receipt['erased'] ?? false);
 
-            return ['erased' => (bool) ($receipt['erased'] ?? false), 'turns' => (int) ($receipt['turns'] ?? 0)];
+            if ($erased) {
+                try {
+                    event(new ConversationErased($space, $id));
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            }
+
+            return ['erased' => $erased, 'turns' => (int) ($receipt['turns'] ?? 0)];
         });
     }
 }

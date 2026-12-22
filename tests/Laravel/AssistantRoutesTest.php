@@ -3,11 +3,13 @@
 namespace Shirahcan\AiClient\Tests\Laravel;
 
 use Illuminate\Auth\GenericUser;
+use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 use Shirahcan\AiClient\AiClient;
 use Shirahcan\AiClient\AiClientServiceProvider;
 use Shirahcan\AiClient\FakeAiClient;
 use Shirahcan\AiClient\FakeAiSpaces;
+use Shirahcan\AiClient\Laravel\Spaces\ConversationErased;
 use Shirahcan\AiClient\Laravel\Spaces\Routes\AssistantRoutes;
 
 /**
@@ -98,6 +100,32 @@ class AssistantRoutesTest extends TestCase
 
         $space = $this->spaceOf('u-2');
         $this->assertSame('Theirs', $this->store()->threads[$space][$theirs]['title']);
+    }
+
+    public function test_erasing_a_thread_tells_the_product_and_only_then(): void
+    {
+        $told = [];
+        Event::listen(ConversationErased::class, function (ConversationErased $e) use (&$told) {
+            $told[] = [$e->spaceId, $e->conversationId];
+        });
+        $space = $this->spaceOf('u-1');
+        $mine = $this->store()->start($space)['conversation']['id'];
+        $theirs = $this->store()->start($this->spaceOf('u-2'))['conversation']['id'];
+        $me = $this->as('u-1');
+
+        $me->deleteJson("/v1/assistant/space/conversations/{$theirs}")->assertNotFound();
+        $this->assertSame([], $told);
+
+        $me->deleteJson("/v1/assistant/space/conversations/{$mine}")->assertOk()->assertJsonPath('data.erased', true);
+        $this->assertSame([[$space, $mine]], $told);
+    }
+
+    public function test_a_product_that_fails_to_clean_up_does_not_fail_the_erasure(): void
+    {
+        Event::listen(ConversationErased::class, fn () => throw new \RuntimeException('the file store is down'));
+        $id = $this->store()->start($this->spaceOf('u-1'))['conversation']['id'];
+
+        $this->as('u-1')->deleteJson("/v1/assistant/space/conversations/{$id}")->assertOk()->assertJsonPath('data.erased', true);
     }
 
     public function test_reading_a_thread_returns_its_turns_as_messages(): void
