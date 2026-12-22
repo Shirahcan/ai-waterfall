@@ -148,6 +148,13 @@ return [
         'max_attempts' => (int) env('AI_DOCUMENT_LANGUAGES_MAX_ATTEMPTS', 3),
     ],
 
+    // Each person's assistant panel state (1.104.0): pushed on the product's own per-person private channel ({id} is
+    // the account id), as this event name. Portify authorises `user.{id}`.
+    'panel' => [
+        'channel' => env('AI_PANEL_CHANNEL', 'user.{id}'),
+        'event' => env('AI_PANEL_EVENT', 'ai.panel.state'),
+    ],
+
     'tools' => [
         'product'  => env('AI_TOOLS_PRODUCT', ''),
         'secret'   => env('AI_TOOLS_SECRET', env('AI_CHAT_TOOLS_SECRET', '')),

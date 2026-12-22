@@ -135,5 +135,10 @@ class AiClientServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../database/migrations/2026_12_21_000001_create_ai_document_languages_table.php' => database_path('migrations/2026_12_21_000001_create_ai_document_languages_table.php'),
         ], 'ai-client-document-languages');
+
+        // Each person's assistant panel state, on their account (1.104.0): published on request.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_22_000001_create_ai_panel_states_table.php' => database_path('migrations/2026_12_22_000001_create_ai_panel_states_table.php'),
+        ], 'ai-client-panel');
     }
 }
