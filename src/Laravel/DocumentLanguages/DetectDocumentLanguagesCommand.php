@@ -19,7 +19,7 @@ class DetectDocumentLanguagesCommand extends Command
         {--dry-run : Count what would be queued, queue nothing}
         {--chunk=200 : Refs read per batch}
         {--limit=0 : Stop after queueing this many (0 = no limit)}
-        {--text-before= : Also check again what was told from a document\'s text before this time (UTC); never a person\'s answer, and no AI is used}';
+        {--text-before= : Only check again what was told from a document\'s text before this time (UTC); never a person\'s answer, and no AI is used}';
 
     private ?Carbon $textBefore = null;
 
@@ -78,8 +78,10 @@ class DetectDocumentLanguagesCommand extends Command
     {
         $seen += count($batch);
         $refs = array_values(array_unique($batch));
-        $again = $this->textBefore === null ? [] : $store->toldFromTextBefore($refs, $this->textBefore);
-        foreach ([...$store->unchecked($refs, $maxAttempts), ...$again] as $ref) {
+        // One or the other: an unchecked scan costs an AI read, which a free second look at old texts must not start.
+        $todo = $this->textBefore === null
+            ? $store->unchecked($refs, $maxAttempts) : $store->toldFromTextBefore($refs, $this->textBefore);
+        foreach ($todo as $ref) {
             if ($limit > 0 && $queued >= $limit) {
                 break;
             }
@@ -89,7 +91,7 @@ class DetectDocumentLanguagesCommand extends Command
             }
             $this->planned[$ref] = true;
             if (! $dry) {
-                if (in_array($ref, $again, true)) {
+                if ($this->textBefore !== null) {
                     if (! $store->recheck($ref, $this->textBefore)) {
                         continue;   // a person answered since
                     }

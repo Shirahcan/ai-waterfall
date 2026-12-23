@@ -180,6 +180,12 @@ class DetectDocumentLanguageJobTest extends TestCase
         $store->remember('doc-2', 'en', 0.9, 'text');      // told, maybe wrongly
         $store->remember('gone', 'fr', 0.9, 'read');       // the product's own AI read
         $this->travelTo('2026-12-23 04:00:00');
+        $store->forget('doc-2');                           // never checked: a scan here would cost an AI read
+        $this->artisan('ai:documents-detect-language', ['--text-before' => '2026-12-23 03:16', '--dry-run' => true])
+            ->expectsOutputToContain('Would queue 1 of 4')->assertSuccessful();
+        $this->travelTo('2026-12-23 03:00:00');
+        $store->remember('doc-2', 'en', 0.9, 'text');
+        $this->travelTo('2026-12-23 04:00:00');
         $run = ['--text-before' => '2026-12-23 03:16'];
 
         $this->artisan('ai:documents-detect-language')->expectsOutputToContain('Queued 0 of 4')->assertSuccessful();
