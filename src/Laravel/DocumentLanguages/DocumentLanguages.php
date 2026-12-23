@@ -145,6 +145,34 @@ class DocumentLanguages
         return array_values(array_diff($refs, $done));
     }
 
+    /**
+     * Of these refs, the ones told from their own text before $before (1.107.3): the detector then read only a
+     * document's first 80 characters, so both its "unknown" and some of its answers were wrong. A person's word, an AI
+     * read and a scan are never among them.
+     *
+     * @param  list<string>  $refs
+     * @return list<string>
+     */
+    public function toldFromTextBefore(array $refs, \DateTimeInterface $before): array
+    {
+        return $refs === [] ? [] : $this->fromTextBefore($before)->whereIn('document_ref', $refs)
+            ->pluck('document_ref')->map(fn ($r) => (string) $r)->values()->all();
+    }
+
+    /** Set one of those to be checked again. False when it no longer is one, e.g. a person answered meanwhile. */
+    public function recheck(string $ref, \DateTimeInterface $before): bool
+    {
+        return $this->fromTextBefore($before)->where('document_ref', $ref)->update([
+            'status' => StoredLanguage::PENDING, 'check_id' => null, 'error' => null, 'updated_at' => now(),
+        ]) > 0;
+    }
+
+    private function fromTextBefore(\DateTimeInterface $before): \Illuminate\Database\Query\Builder
+    {
+        return DB::table(self::TABLE)->where('status', StoredLanguage::READY)->where('source', StoredLanguage::SOURCE_TEXT)
+            ->where('checked_at', '<', $before);
+    }
+
     /** @param  array<string, mixed>  $values */
     private function write(string $ref, array $values): void
     {

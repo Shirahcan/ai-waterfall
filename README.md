@@ -775,6 +775,9 @@ $languages->for($ref)?->differsFrom('en');             // offer "View in English
 - Backfill, once per product as a post-deploy play: `php artisan ai:documents-detect-language {--dry-run} {--chunk=200}
   {--limit=0}`. Idempotent: ready and freshly queued documents are skipped; a file that failed `max_attempts` times is
   left alone.
+- `--text-before="2026-12-23 03:16"` (1.107.3, UTC) also checks again what was told from a document's own text before that
+  time: until then the detector read only the first 80 characters. No AI is used; a person's answer, an AI read and a scan
+  are never touched, and a second run queues nothing. `--dry-run` counts them first.
 
 ### Viewing a document in the reader's language: `TranslatedViews` (1.101.0)
 

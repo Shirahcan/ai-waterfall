@@ -14,6 +14,9 @@ final class StoredLanguage
     /** The product's own AI read of the upload carried it (no second AI call). */
     public const SOURCE_READ = 'read';
 
+    /** ai-service told it from the file's own text, with no AI. */
+    public const SOURCE_TEXT = 'text';
+
     /** A person set it (1.107.0). */
     public const SOURCE_PERSON = 'person';
 

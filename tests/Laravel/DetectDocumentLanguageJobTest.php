@@ -171,6 +171,33 @@ class DetectDocumentLanguageJobTest extends TestCase
         Queue::assertPushed(DetectDocumentLanguageJob::class, 2);
     }
 
+    public function test_old_answers_from_a_text_are_checked_again_but_never_a_persons_or_an_ai_read(): void
+    {
+        Queue::fake();
+        $store = app(DocumentLanguages::class);
+        $this->travelTo('2026-12-23 03:00:00');
+        $store->remember('doc-1', null, 0.4, 'text');      // could not be told
+        $store->remember('doc-2', 'en', 0.9, 'text');      // told, maybe wrongly
+        $store->remember('gone', 'fr', 0.9, 'read');       // the product's own AI read
+        $this->travelTo('2026-12-23 04:00:00');
+        $run = ['--text-before' => '2026-12-23 03:16'];
+
+        $this->artisan('ai:documents-detect-language')->expectsOutputToContain('Queued 0 of 4')->assertSuccessful();
+        $this->artisan('ai:documents-detect-language', $run + ['--dry-run' => true])->expectsOutputToContain('Would queue 2 of 4')->assertSuccessful();
+        $this->assertTrue($store->for('doc-1')->isReady());
+
+        $store->correct('doc-2', 'es', 'someone');
+        $this->assertFalse($store->recheck('doc-2', now()), 'a person answered between the count and the run');
+        $this->artisan('ai:documents-detect-language', $run)->expectsOutputToContain('Queued 1 of 4')->assertSuccessful();
+        Queue::assertPushed(DetectDocumentLanguageJob::class, fn ($job) => $job->ref === 'doc-1');
+        Queue::assertPushed(DetectDocumentLanguageJob::class, 1);
+        $this->assertSame(['es', 'fr'], [$store->for('doc-2')->language, $store->for('gone')->language]);
+
+        $store->remember('doc-1', 'fr', 0.9, 'text');      // the new answer is newer than the time given
+        $this->artisan('ai:documents-detect-language', $run)->expectsOutputToContain('Queued 0 of 4')->assertSuccessful();
+        $this->artisan('ai:documents-detect-language', ['--text-before' => 'soon-ish'])->expectsOutputToContain('not a time')->assertFailed();
+    }
+
     public function test_the_backfill_refuses_when_no_source_is_wired(): void
     {
         $this->app->forgetInstance(DocumentLanguageSource::class);
