@@ -65,6 +65,18 @@ class PauseTest extends TestCase
         $client->postJson('api/v1/research/run', []);
     }
 
+    public function test_a_picture_of_a_page_is_never_paused_and_any_other_render_is(): void
+    {
+        AiClient::pauseWhen(fn () => 'a test session');
+        $client = $this->client(new Response(200, [], '{}'));
+
+        $client->postJson('api/v1/render/snapshot', ['url' => 'https://example.test/card']);
+        $this->assertCount(0, $this->mock, 'sent: a browser takes it and no model runs');
+
+        $this->expectException(AiPausedException::class);
+        $client->postJson('api/v1/render/article', []);
+    }
+
     public function test_storing_a_conversation_turn_or_its_rating_is_never_paused(): void
     {
         AiClient::pauseWhen(fn () => 'a test session');

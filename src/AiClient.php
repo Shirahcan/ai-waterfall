@@ -2120,8 +2120,11 @@ class AiClient
      * with `unnamed`, see AiConversations::append). Pausing it made every Porter message a test person sent in a
      * paused walk fail outright, because a product mirrors the message before the turn runs, instead of getting the
      * paused turn's fallback reply. A chat turn that does call a model pauses in chatTurn() itself.
+     * ⚠ NOT `render/snapshot` (removed 1.107.2): a browser takes a picture of the product's own page, no model runs and
+     * nothing is billed ({@see AiRender}). Paused, it read as "busy, try later", so a test walk waited for a picture that
+     * could never come.
      */
-    private const PAID_PATHS = '#^api/v1/(research/(run|render|search|fetch)|render/|anonymize$|anonymize/preview$)#';
+    private const PAID_PATHS = '#^api/v1/(research/(run|render|search|fetch)|render/(?!snapshot$)|anonymize$|anonymize/preview$)#';
 
     /** @var (\Closure(): ?string)|null */
     private static ?\Closure $pausedWhen = null;
