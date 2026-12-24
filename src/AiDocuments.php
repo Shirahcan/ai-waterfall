@@ -122,6 +122,40 @@ class AiDocuments
     }
 
     /**
+     * A second AI look at a document somebody is editing (1.109.0): changes to accept or refuse, never applied.
+     *
+     * `$request` is what the person asked for in their own words ("the tenant fills in section 3"). Empty: only blanks
+     * that were missed, and names for the ones without. Send the layout as it is NOW; nothing is remembered between
+     * calls. Only call it because a person asked. Queued: poll revisionStatus().
+     *
+     * @param  list<array{key: string, name: string}>  $roles
+     * @param  list<array<string, mixed>>  $blanks
+     * @param  array<string, string>  $facts  keys and meanings, never values
+     */
+    public function reviseFillable(string $pdf, array $roles, array $blanks, string $request = '', array $facts = [], string $filename = 'document.pdf'): FillableRevision
+    {
+        $json = fn (mixed $v) => (string) json_encode($v, JSON_UNESCAPED_UNICODE);
+        $parts = [
+            ['name' => 'file', 'contents' => $pdf, 'filename' => 'document.pdf'],
+            ['name' => 'filename', 'contents' => $filename],
+            ['name' => 'layout', 'contents' => $json(['roles' => array_values($roles), 'blanks' => array_values($blanks)])],
+        ];
+        if (trim($request) !== '') {
+            $parts[] = ['name' => 'request', 'contents' => $request];
+        }
+        if ($facts !== []) {
+            $parts[] = ['name' => 'facts', 'contents' => $json($facts)];
+        }
+
+        return FillableRevision::fromAnswer($this->client->postMultipart('api/v1/documents/fillable-revisions', $parts, 180));
+    }
+
+    public function revisionStatus(string $id): FillableRevision
+    {
+        return FillableRevision::fromAnswer($this->client->getJson('api/v1/documents/fillable-revisions/'.rawurlencode($id)));
+    }
+
+    /**
      * Answers and signatures set onto a prepared PDF (1.108.0). No AI, about a second, and ai-service stores nothing.
      *
      * Each item is a blank from fillableStatus() (id, page, rect, type, source) plus `value`: a string; true or false

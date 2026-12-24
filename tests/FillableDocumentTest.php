@@ -75,6 +75,24 @@ class FillableDocumentTest extends TestCase
         $this->assertStringEndsWith('v1/documents/page-pictures', $this->sent[0]['request']->getUri()->getPath());
     }
 
+    public function test_a_second_look_sends_the_layout_as_it_is_now_and_brings_back_suggestions(): void
+    {
+        $documents = $this->client(
+            $this->json(202, ['id' => 'r1', 'kind' => 'fillable_revision', 'status' => 'queued']),
+            $this->json(200, ['id' => 'r1', 'kind' => 'fillable_revision', 'status' => 'ready', 'metadata' => ['looked' => 'partly'],
+                'proposal' => ['changes' => [['do' => 'remove', 'id' => 'b2', 'why' => 'Asked for.']], 'roles' => [['key' => 'witness', 'name' => 'Witness']], 'notes' => ['There is no section 9.']]]),
+        )->documents();
+        $this->assertTrue($documents->reviseFillable('%PDF-fixed', [['key' => 'client', 'name' => 'Client']], [['id' => 'b2', 'page' => 0]],
+            'Remove the café line', ['phone' => 'a phone number'], 'lease.docx')->run->isPending());
+        $body = (string) $this->sent[0]['request']->getBody();
+        foreach (['{"roles":[{"key":"client","name":"Client"}],"blanks":[{"id":"b2","page":0}]}', 'Remove the café line', '{"phone":"a phone number"}', 'lease.docx'] as $sent) {
+            $this->assertStringContainsString($sent, $body);
+        }
+        $got = $documents->revisionStatus('r1');
+        $this->assertSame(['partly', 'b2', 'witness', ['There is no section 9.']], [$got->looked, $got->changes[0]['id'], $got->roles[0]['key'], $got->notes]);
+        $this->assertSame('/api/v1/documents/fillable-revisions/r1', $this->sent[1]['request']->getUri()->getPath());
+    }
+
     public function test_send_then_poll_then_download(): void
     {
         $documents = $this->client(

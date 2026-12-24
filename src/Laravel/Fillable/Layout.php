@@ -17,7 +17,7 @@ final class Layout
     /** Nobody but the person themself may give these: never a fact, the sender or an assistant's suggestion. */
     public const PERSONAL = ['signature', 'initials'];
 
-    private const KEEP = ['id', 'page', 'rect', 'type', 'label', 'role', 'required', 'group', 'group_takes', 'options', 'fact', 'source', 'show_when'];
+    private const KEEP = ['id', 'page', 'rect', 'type', 'label', 'role', 'required', 'group', 'group_label', 'group_takes', 'options', 'fact', 'source', 'show_when'];
 
     /**
      * @param  list<array{width: float, height: float}>  $pages

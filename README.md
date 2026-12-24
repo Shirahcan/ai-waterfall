@@ -844,6 +844,16 @@ $filled = $client->documents()->fillPlaces($pdf, [
 $filled->pdf; $filled->sha256; $filled->tight;       // keep the sha256: FilledDocument::isUnchanged($copy, $sha256)
 ```
 
+A second AI look while somebody edits the layout (1.109.0), for what was missed or what they ask for in words:
+
+```php
+$look = $client->documents()->reviseFillable($pdf, $roles, $blanks, request: 'The tenant fills in section 3', facts: $facts);
+$look = $client->documents()->revisionStatus($look->run->id);   // until ready or failed
+$look->changes;   // [{do: add|change|remove, ..., why}]: a person accepts or refuses each; never apply them yourself
+$look->roles;     // new people those changes need
+$look->notes;     // what could not be done; show them. `looked` is `partly` when some pages could not be read
+```
+
 - While reading an upload, `$doc->run->metadata` carries `parts` and `parts_done` for a progress line.
 - ⚠ A person checks the blanks before the document is used. `named` is `measured` when no model answered.
 - PDF, Word, JPEG, PNG, WebP; at most 60 pages and 15 MB. ai-service deletes its copy, so store the PDF and blanks.
