@@ -2,6 +2,7 @@
 
 namespace Shirahcan\AiClient\Laravel\Fillable;
 
+use Illuminate\Support\Collection;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableAnswer;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableRequest;
 
@@ -17,10 +18,11 @@ final class AnswerSheet
     /** @var array<string, FillableAnswer> */
     private array $answers;
 
-    public function __construct(FillableRequest $request)
+    /** @param  ?Collection<int, FillableAnswer>  $answers  read from the request when not given */
+    public function __construct(FillableRequest $request, ?Collection $answers = null)
     {
         $this->blanks = $request->version->blanksById();
-        $this->answers = $request->answers()->get()->keyBy('blank_id')->all();
+        $this->answers = ($answers ?? $request->answers()->get())->keyBy('blank_id')->all();
     }
 
     /** @return array<string, mixed>|null */

@@ -1,0 +1,34 @@
+{
+  "about": "The same file is in ai-client (tests/fixtures) and ai-ui (tests/fixtures): PHP's AnswerSheet and the browser's rules.ts must agree on every case. Change both files together.",
+  "faults": [
+    ["text", "Ana", false], ["text", "", false], ["text", null, false], ["text", 5, true], ["text", true, true],
+    ["date", "2028-02-29", false], ["date", "2026-02-29", true], ["date", "2026-02-30", true], ["date", "0099-12-31", false], ["date", "24/12/2026", true], ["date", "tomorrow", true],
+    ["number", "4500.00", false], ["number", "-4.5", false], ["number", ".5", false], ["number", "1e3", false], ["number", "4,500", true], ["number", "ten", true], ["number", "0x1A", true],
+    ["checkbox", true, false], ["checkbox", false, false], ["checkbox", "yes", true],
+    ["choice", "A", false], ["choice", "B", true],
+    ["signature", {"typed": "Ana Lima"}, false], ["signature", {"typed": " "}, true], ["signature", "Ana", true],
+    ["signature", {"image": "iVBORw0KGgoAAAA="}, false], ["signature", {"image": "PHN2Zz4="}, true],
+    ["file", {"ref": "f:1", "name": "a.pdf"}, false], ["file", "a.pdf", true]
+  ],
+  "blanks": [
+    {"id": "fee", "page": 0, "rect": [0, 0, 9, 9], "type": "number", "label": "Fee", "required": true},
+    {"id": "name", "page": 0, "rect": [0, 0, 9, 9], "type": "text", "label": "Full name", "role": "client", "required": true},
+    {"id": "nick", "page": 0, "rect": [0, 0, 9, 9], "type": "text", "label": "Other names", "role": "client"},
+    {"id": "yes", "page": 0, "rect": [0, 0, 9, 9], "type": "checkbox", "label": "Yes", "role": "client", "required": true, "group": "Ever refused?", "group_takes": "one"},
+    {"id": "no", "page": 0, "rect": [0, 0, 9, 9], "type": "checkbox", "label": "No", "role": "client", "group": "Ever refused?", "group_takes": "one"},
+    {"id": "why", "page": 0, "rect": [0, 0, 9, 9], "type": "long_text", "label": "Tell us why", "role": "client", "required": true, "show_when": {"blank": "yes", "is": true}},
+    {"id": "when", "page": 0, "rect": [0, 0, 9, 9], "type": "date", "label": "When", "role": "client", "required": true, "show_when": {"blank": "why", "is": "Other"}},
+    {"id": "agree", "page": 0, "rect": [0, 0, 9, 9], "type": "checkbox", "label": "I agree", "role": "client", "required": true}
+  ],
+  "missing": [
+    {"role": null, "answers": {}, "said": {"fee": "Fill in \"Fee\"."}},
+    {"role": null, "answers": {"fee": "10"}, "said": {}},
+    {"role": "client", "answers": {}, "said": {"name": "Fill in \"Full name\".", "agree": "Tick \"I agree\".", "yes": "Choose an answer for \"Ever refused?\"."}},
+    {"role": "client", "answers": {"name": "Ana", "no": true, "agree": true}, "said": {}},
+    {"role": "client", "answers": {"name": "Ana", "yes": true, "agree": true}, "said": {"why": "Fill in \"Tell us why\"."}},
+    {"role": "client", "answers": {"name": "Ana", "yes": true, "why": "Other", "agree": true}, "said": {"when": "Fill in \"When\"."}},
+    {"role": "client", "answers": {"name": "Ana", "yes": false, "no": true, "why": "Other", "agree": true}, "said": {}},
+    {"role": "client", "answers": {"name": "Ana", "yes": true, "no": true, "why": "x", "agree": false}, "said": {"agree": "Tick \"I agree\".", "yes": "Choose only one answer for \"Ever refused?\"."}},
+    {"role": "client", "answers": {"name": "Ana", "no": true, "agree": true}, "suggested": ["name"], "said": {"name": "Check the suggestion for \"Full name\"."}}
+  ]
+}
