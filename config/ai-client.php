@@ -148,6 +148,9 @@ return [
         'max_attempts' => (int) env('AI_DOCUMENT_LANGUAGES_MAX_ATTEMPTS', 3),
         // The languages a reader may view a document in, as codes ("en,fr,es"). Empty: every language in `Languages::ALL`.
         'targets' => env('AI_DOCUMENT_LANGUAGES_TARGETS', ''),
+        // A translated scan comes back drawn again as the page it is (1.112.0), one vision call a page. Off: a clean
+        // template. A product with its own switches sets this from one of them.
+        'scans_keep_their_look' => (bool) env('AI_DOCUMENT_LANGUAGES_SCANS_KEEP_THEIR_LOOK', false),
     ],
 
     // Fillable documents (1.108.0): the queue that makes the finished file. Empty: the default queue.

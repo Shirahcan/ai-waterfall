@@ -35,8 +35,11 @@ class AiDocuments
      * @param  ?string  $sourceLanguage  the document's language when already known (from language()), else detected
      * @param  list<array{original: string, text: string}>  $corrections  a reader's own wording, by original passage
      *                                                                    (1.107.0): laid out again with no AI
+     * @param  bool  $keepLook  a scan or photo comes back drawn again as the page it is (1.112.0), instead of in a clean
+     *                          template; what cannot be drawn well still comes back in the template (`keptItsLook()`)
      */
-    public function translate(string $bytes, string $filename, string $target, ?string $sourceLanguage = null, array $corrections = []): DocumentTranslation
+    public function translate(string $bytes, string $filename, string $target, ?string $sourceLanguage = null, array $corrections = [],
+        bool $keepLook = false): DocumentTranslation
     {
         $parts = [['name' => 'file', 'contents' => $bytes, 'filename' => $filename], ['name' => 'target', 'contents' => $target]];
         if ($sourceLanguage !== null && $sourceLanguage !== '') {
@@ -44,6 +47,9 @@ class AiDocuments
         }
         if ($corrections !== []) {
             $parts[] = ['name' => 'corrections', 'contents' => (string) json_encode(array_values($corrections), JSON_UNESCAPED_UNICODE)];
+        }
+        if ($keepLook) {
+            $parts[] = ['name' => 'rewrite_as', 'contents' => 'page'];
         }
 
         return DocumentTranslation::fromAnswer($this->client->postMultipart('api/v1/documents/translate', $parts, 180));

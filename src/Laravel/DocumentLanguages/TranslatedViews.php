@@ -210,7 +210,8 @@ class TranslatedViews
         $from = $this->languages->for($ref);
         $corrections = array_map(fn ($c) => ['original' => $c['original'], 'text' => $c['text']], $this->notes->corrections($ref, $target));
         $translation = $this->ai->documents()->translate($file['bytes'], $file['name'], $target,
-            $from?->isReady() ? $from->language : null, $corrections);
+            $from?->isReady() ? $from->language : null, $corrections,
+            (bool) config('ai-client.document_languages.scans_keep_their_look', false));
         if ($translation->id !== '') {
             Cache::put($this->key($ref, $target), $translation->id, now()->addDays(self::REMEMBER_DAYS));
         }

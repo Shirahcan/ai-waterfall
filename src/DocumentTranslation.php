@@ -55,6 +55,12 @@ final class DocumentTranslation
         return (bool) ($this->metadata['rewritten'] ?? false);
     }
 
+    /** A scan drawn again as the page it is (1.112.0), rather than set in a clean template. */
+    public function keptItsLook(): bool
+    {
+        return ($this->metadata['rewritten_as'] ?? null) === 'page';
+    }
+
     /** A partly legible scan: a person should read it against the original before relying on it. */
     public function needsReview(): bool
     {

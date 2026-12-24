@@ -7,7 +7,8 @@ namespace Shirahcan\AiClient;
  *
  * Send a resume, a cover letter or a reference letter (.pdf or .docx) and get back the SAME document with the
  * personal details removed or shortened by a policy ("John Doe" -> "John D", contacts gone, no orphaned dividers).
- * A scan or a photo is read and rewritten into a clean template instead.
+ * A scan or a photo is read and rewritten into a clean template instead, or drawn again as the page it is when the
+ * policy says `rewriteAs: page` (1.112.0; what cannot be drawn well still comes back in the template).
  *
  * ⚠ QUEUED, NEVER INSIDE A REQUEST. submit() returns at once with an id; call status() from a queued job (or poll
  * from the page) until it is ready or failed, then file(). A repeat of the same file + policy + hints is a cache hit.

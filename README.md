@@ -792,6 +792,10 @@ $views->start($ref, 'en');   // DocumentTranslation; a second click polls, it ne
 $views->file($ref, 'en');    // the translated PDF pages, or null while nothing is ready
 ```
 
+- A scan comes back in a clean template. Set `ai-client.document_languages.scans_keep_their_look` (1.112.0) and it comes
+  back drawn again as the page it is: one vision call a page instead of one for the file, with photographs, stamps and
+  signatures left as empty frames. `translate(..., keepLook: true)` and the anonymizer policy's `rewriteAs: page` ask
+  for the same thing directly.
 - ⚠ A WORKING translation, never a certified one: label it on screen and never let it be attached to a submission.
 - ai-service keeps the result against the file's content hash; a lost entry re-uploads and gets it at once.
 

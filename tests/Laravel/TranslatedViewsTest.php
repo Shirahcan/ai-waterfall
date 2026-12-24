@@ -130,6 +130,19 @@ class TranslatedViewsTest extends TestCase
         $this->assertSame('format=pdf', $this->sent[3]['request']->getUri()->getQuery(), 'served as PDF pages');
     }
 
+    public function test_a_scan_keeps_its_look_only_where_the_product_says_so(): void
+    {
+        $views = $this->answers($this->answer(['id' => 't1', 'status' => 'queued', 'target' => 'en'], 202),
+            $this->answer(['id' => 't2', 'status' => 'ready', 'target' => 'es', 'metadata' => ['rewritten' => true, 'rewritten_as' => 'page']]));
+
+        $this->assertFalse($views->start('doc-fr', 'en')->keptItsLook());
+        $this->assertStringNotContainsString('rewrite_as', (string) $this->sent[0]['request']->getBody());
+
+        config(['ai-client.document_languages.scans_keep_their_look' => true]);
+        $this->assertTrue($views->start('doc-fr', 'es')->keptItsLook());
+        $this->assertStringContainsString("name=\"rewrite_as\"", (string) $this->sent[1]['request']->getBody());
+    }
+
     public function test_a_forgotten_translation_starts_again(): void
     {
         app(DocumentLanguages::class)->remember('doc-fr', 'fr');
