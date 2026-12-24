@@ -816,6 +816,21 @@ $views->report($ref, 'es', 'The dates are wrong', $readerId);      // fires Tran
 - When a product replaces a file under the same ref: `DocumentLanguages::forget()` and `TranslationNotes::forget()`.
 - `AI_DOCUMENT_LANGUAGES_TARGETS="en,fr"` offers fewer languages.
 
+### Any upload made fillable (1.108.0)
+
+```php
+$doc = $client->documents()->fillable($bytes, 'agreement.docx',
+    roles: [['key' => 'client', 'name' => 'Client']],
+    facts: ['client_name' => "the client's full legal name"]);   // keys and meanings, NEVER values
+$doc = $client->documents()->fillableStatus($doc->run->id);      // from a queued job, until ready or failed
+$doc->blanks;      // id, page, rect, type, label, role, required, group, fact, place
+$doc->toPlace();   // positions only the AI saw: a person places these
+$pdf = $client->documents()->fillableFile($doc->run->id)['bytes'];   // keep this: every rect refers to it
+```
+
+- ⚠ A person checks the blanks before the document is used. `named` is `measured` when no model answered.
+- PDF, Word, JPEG, PNG, WebP; at most 60 pages and 15 MB. ai-service deletes its copy, so store the PDF and blanks.
+
 ## Failures are typed, because the remedies differ
 
 | Exception | Means | What to do |

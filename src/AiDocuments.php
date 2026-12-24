@@ -89,6 +89,38 @@ class AiDocuments
         ], 180));
     }
 
+    /**
+     * Any PDF, Word file, scan or photo as fixed pages with its blanks found and named (1.108.0), for a person to
+     * check and then use as a form. The file is not kept: store fillableFile() and the blanks yourself.
+     *
+     * `$facts` are KEYS AND MEANINGS your product can fill in ("client_name" => "the client's full legal name"), never
+     * the values: a blank comes back with the matching key and you fill it from your own data. A signed, locked or
+     * Adobe-only file fails with the reason. Queued: poll fillableStatus().
+     *
+     * @param  list<array{key: string, name: string}>  $roles  the people you already know take part
+     * @param  array<string, string>  $facts
+     */
+    public function fillable(string $bytes, string $filename, array $roles = [], array $facts = []): FillableDocument
+    {
+        $parts = [['name' => 'file', 'contents' => $bytes, 'filename' => $filename]];
+        foreach (array_filter(['roles' => array_values($roles), 'facts' => $facts]) as $name => $value) {
+            $parts[] = ['name' => $name, 'contents' => (string) json_encode($value, JSON_UNESCAPED_UNICODE)];
+        }
+
+        return FillableDocument::fromAnswer($this->client->postMultipart('api/v1/documents/fillable', $parts, 180));
+    }
+
+    public function fillableStatus(string $id): FillableDocument
+    {
+        return FillableDocument::fromAnswer($this->client->getJson('api/v1/documents/fillable/'.rawurlencode($id)));
+    }
+
+    /** @return array{bytes: string, content_type: string, filename: ?string} the fixed PDF every position refers to */
+    public function fillableFile(string $id): array
+    {
+        return $this->client->getBytes('api/v1/documents/fillable/'.rawurlencode($id).'/file');
+    }
+
     public function editStatus(string $id): DocumentToolRun
     {
         return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/edit/'.rawurlencode($id)));
