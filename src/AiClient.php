@@ -2124,7 +2124,7 @@ class AiClient
      * nothing is billed ({@see AiRender}). Paused, it read as "busy, try later", so a test walk waited for a picture that
      * could never come.
      */
-    private const PAID_PATHS = '#^api/v1/(research/(run|render|search|fetch)|render/(?!snapshot$)|anonymize$|anonymize/preview$)#';
+    private const PAID_PATHS = '#^api/v1/(research/(run|render|search|fetch)|render/(?!snapshot$)|anonymize$|anonymize/preview$|documents/fillable$)#';
 
     /** @var (\Closure(): ?string)|null */
     private static ?\Closure $pausedWhen = null;

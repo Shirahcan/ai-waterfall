@@ -9,6 +9,8 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Shirahcan\AiClient\AiClient;
+use Shirahcan\AiClient\Exceptions\AiUnavailableException;
+use Shirahcan\AiClient\FilledDocument;
 
 /** 1.108.0: any upload made fillable (Portify plan fillable-documents-2026-12-24, phase 02b). */
 class FillableDocumentTest extends TestCase
@@ -27,6 +29,41 @@ class FillableDocumentTest extends TestCase
     private function json(int $status, array $body): Response
     {
         return new Response($status, ['Content-Type' => 'application/json'], json_encode($body));
+    }
+
+    public function test_answers_are_set_and_the_fingerprint_catches_a_changed_copy(): void
+    {
+        $answer = ['pdf' => base64_encode('%PDF-filled'), 'sha256' => hash('sha256', '%PDF-filled'), 'tight' => ['b1'], 'pages' => 2, 'record_pages' => 1];
+        $documents = $this->client($this->json(200, $answer), $this->json(200, ['pdf' => base64_encode('%PDF-cut')] + $answer),
+            $this->json(422, ['error' => 'cannot_fill', 'message' => 'b7: there is no such page.']))->documents();
+        $filled = $documents->fillPlaces('%PDF-fixed', [['id' => 'b1', 'value' => 'Zoë']], ['title' => 'Signing record']);
+        $this->assertSame(['%PDF-filled', ['b1'], 1], [$filled->pdf, $filled->tight, $filled->recordPages]);
+        $this->assertStringContainsString('Zoë', (string) $this->sent[0]['request']->getBody());
+        $this->assertTrue(FilledDocument::isUnchanged('%PDF-filled', $filled->sha256));
+        $this->assertFalse(FilledDocument::isUnchanged('%PDF-filled ', $filled->sha256));
+        $this->assertFalse(FilledDocument::isUnchanged('%PDF-filled', ''));
+
+        foreach (['did not arrive whole', 'b7: there is no such page.'] as $said) {
+            try {
+                $documents->fillPlaces('%PDF-fixed', []);
+                $this->fail('It should have been refused.');
+            } catch (AiUnavailableException $e) {
+                $this->assertStringContainsString($said, $e->getMessage());
+            }
+        }
+    }
+
+    public function test_while_ai_is_paused_nothing_is_read_but_answers_are_still_set(): void
+    {
+        $documents = $this->client($this->json(200, ['pdf' => base64_encode('%PDF-f'), 'sha256' => hash('sha256', '%PDF-f')]))->documents();
+        AiClient::pauseWhen(fn () => 'a test walk');
+        try {
+            $this->assertSame('%PDF-f', $documents->fillPlaces('%PDF-fixed', [])->pdf);
+            $this->expectException(AiUnavailableException::class);
+            $documents->fillable('%PDF-orig', 'agreement.pdf');
+        } finally {
+            AiClient::pauseWhen(null);
+        }
     }
 
     public function test_send_then_poll_then_download(): void

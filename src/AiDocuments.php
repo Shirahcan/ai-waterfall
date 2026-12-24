@@ -121,6 +121,27 @@ class AiDocuments
         return $this->client->getBytes('api/v1/documents/fillable/'.rawurlencode($id).'/file');
     }
 
+    /**
+     * Answers and signatures set onto a prepared PDF (1.108.0). No AI, about a second, and ai-service stores nothing.
+     *
+     * Each item is a blank from fillableStatus() (id, page, rect, type, source) plus `value`: a string; true or false
+     * for a tick box; `['image' => base64 PNG or JPEG]` or `['typed' => name]` for a signature or initials. An empty
+     * value leaves the place empty. A place that cannot be set refuses the whole file, naming it.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @param  array{title?: string, intro?: string, sections?: list<array{heading: string, rows: list<array{0: string, 1: string}>}>, footer?: string}  $record
+     *
+     * `$record` is added as pages at the end: who signed, when and how, in your words. Empty for none.
+     */
+    public function fillPlaces(string $pdf, array $items, array $record = []): FilledDocument
+    {
+        return FilledDocument::fromAnswer($this->client->postMultipart('api/v1/documents/fill-places', array_values(array_filter([
+            ['name' => 'file', 'contents' => $pdf, 'filename' => 'document.pdf'],
+            ['name' => 'items', 'contents' => (string) json_encode(array_values($items), JSON_UNESCAPED_UNICODE)],
+            $record === [] ? null : ['name' => 'record', 'contents' => (string) json_encode($record, JSON_UNESCAPED_UNICODE)],
+        ])), 120));
+    }
+
     public function editStatus(string $id): DocumentToolRun
     {
         return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/edit/'.rawurlencode($id)));

@@ -828,6 +828,17 @@ $doc->toPlace();   // positions only the AI saw: a person places these
 $pdf = $client->documents()->fillableFile($doc->run->id)['bytes'];   // keep this: every rect refers to it
 ```
 
+Then set the answers and signatures onto it (no AI, nothing stored by ai-service):
+
+```php
+$filled = $client->documents()->fillPlaces($pdf, [
+    [...$blank, 'value' => 'Ana Lima'],              // text, date, number, choice; true / false for a tick box
+    [...$sign, 'value' => ['image' => $base64Png]],  // or ['typed' => 'Ana Lima']
+], record: ['title' => 'Signing record', 'sections' => [['heading' => 'Ana Lima', 'rows' => [['Signed', $when]]]]]);
+$filled->pdf; $filled->sha256; $filled->tight;       // keep the sha256: FilledDocument::isUnchanged($copy, $sha256)
+```
+
+- While it works, `$doc->run->metadata` carries `parts` and `parts_done` for a progress line.
 - ⚠ A person checks the blanks before the document is used. `named` is `measured` when no model answered.
 - PDF, Word, JPEG, PNG, WebP; at most 60 pages and 15 MB. ai-service deletes its copy, so store the PDF and blanks.
 
