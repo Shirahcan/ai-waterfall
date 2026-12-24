@@ -7,6 +7,7 @@ namespace Shirahcan\AiClient\Laravel\Fillable;
  *
  * A blank: {id, page, rect, type, label, role?, required?, group?, group_takes?, options?, fact?, source?, show_when?}.
  * `role` null is a blank the SENDER fills in before sending. `show_when` is {blank, is}: asked only after that answer.
+ * `same_as` is the id of the blank this one repeats (1.110.0): a name printed ten times is asked once and set ten times.
  *
  * ⚠ EVERY PROBLEM AT ONCE, NAMED BY LABEL. A person fixing a layout must not find its faults one save at a time.
  */
@@ -17,7 +18,7 @@ final class Layout
     /** Nobody but the person themself may give these: never a fact, the sender or an assistant's suggestion. */
     public const PERSONAL = ['signature', 'initials'];
 
-    private const KEEP = ['id', 'page', 'rect', 'type', 'label', 'role', 'required', 'group', 'group_label', 'group_takes', 'options', 'fact', 'source', 'show_when'];
+    private const KEEP = ['id', 'page', 'rect', 'type', 'label', 'role', 'required', 'group', 'group_label', 'group_takes', 'options', 'fact', 'source', 'show_when', 'same_as'];
 
     /**
      * @param  list<array{width: float, height: float}>  $pages
@@ -55,6 +56,25 @@ final class Layout
             array_push($problems, ...array_map(fn ($p) => "{$name} {$p}", self::faults($blank, $called, $pages, $people)));
         }
         foreach ($byId as $id => $blank) {
+            if (($blank['same_as'] ?? null) === null) {
+                continue;
+            }
+            $first = self::first((string) $id, $byId);
+            if ($first === null || ! self::repeats($blank, $byId[$first])) {
+                $problems[] = '"'.($blank['label'] ?? $id).'" cannot repeat that answer.';
+            } else {
+                // Whoever answers the first one answers this, and it is there whenever the first one is.
+                $byId[$id] = ['same_as' => $first] + array_intersect_key($byId[$first], array_flip(['role', 'required']))
+                    + array_diff_key($blank, array_flip(['role', 'required', 'show_when']));
+            }
+        }
+        foreach ($byId as $id => $blank) {
+            // Depending on a repeat is depending on the first one, so a circle through a repeat is seen too.
+            if (($first = $byId[(string) ($blank['show_when']['blank'] ?? '')]['same_as'] ?? null) !== null) {
+                $byId[$id]['show_when']['blank'] = $first;
+            }
+        }
+        foreach ($byId as $id => $blank) {
             if (($blank['show_when'] ?? null) !== null && ($p = self::conditionFault($id, $byId)) !== null) {
                 $problems[] = '"'.($blank['label'] ?? $id).'" '.$p;
             }
@@ -68,6 +88,27 @@ final class Layout
 
         return ['pages' => array_values($pages), 'roles' => array_values($people),
             'blanks' => array_values(array_map(fn ($b) => array_filter(array_intersect_key($b, array_flip(self::KEEP)), fn ($v) => $v !== null), $byId))];
+    }
+
+    /** The blank at the start of a chain of repeats, or null when there is none (or it goes round in a circle). */
+    private static function first(string $id, array $byId): ?string
+    {
+        for ($at = $id, $seen = []; ($next = $byId[$at]['same_as'] ?? null) !== null; $at = $next) {
+            if (! is_string($next) || ! isset($byId[$next]) || isset($seen[$at])) {
+                return null;
+            }
+            $seen[$at] = true;
+        }
+
+        return $at;
+    }
+
+    /** Writing repeats; a signature, a tick or a file is given each time on purpose. */
+    private static function repeats(array $blank, array $first): bool
+    {
+        $kind = fn (array $b) => ($b['type'] ?? null) === 'long_text' ? 'text' : ($b['type'] ?? null);
+
+        return in_array($kind($first), ['text', 'date', 'number', 'choice'], true) && $kind($blank) === $kind($first);
     }
 
     /** @return list<string> */

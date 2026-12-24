@@ -208,6 +208,7 @@ final class FillableRequests
 
     private function put(FillableRequest $request, AnswerSheet $sheet, array $blank, mixed $value, string $source, ?FillableParticipant $who): void
     {
+        $blank = $sheet->blank($sheet->first($blank['id'])) ?? $blank;  // a repeat is answered where it is first asked
         $fault = AnswerSheet::fault($blank, $value);
         if ($fault !== null) {
             throw new CannotDoThat($fault, [$blank['id'] => $fault]);

@@ -95,6 +95,7 @@ class FillableRequestsTest extends TestCase
             [['key' => 'client', 'name' => 'Client'], ['key' => 'consultant', 'name' => 'Consultant']], [
                 $at('fee', 'number', 'Fee', null),
                 $at('name', 'text', 'Full name', 'client'),
+                $at('again', 'text', 'Full name, page 2', 'client', ['same_as' => 'name']),
                 $at('yes', 'checkbox', 'Yes', 'client', ['group' => 'Ever refused?', 'group_takes' => 'one']),
                 $at('no', 'checkbox', 'No', 'client', ['group' => 'Ever refused?', 'group_takes' => 'one']),
                 $at('why', 'long_text', 'Tell us why', 'client', ['show_when' => ['blank' => 'yes', 'is' => true]]),
@@ -150,7 +151,7 @@ class FillableRequestsTest extends TestCase
         $this->flow()->answer($ana, ['no' => true]);
         $this->assertFalse((new AnswerSheet($request))->value('yes'), 'ticking one clears the other');
         $this->refused('Check the suggestion for "Full name".', fn () => $this->flow()->finish($ana, 'I agree'));
-        $this->flow()->answer($ana, ['yes' => true, 'name' => 'Ana Lima']);
+        $this->flow()->answer($ana, ['yes' => true, 'again' => 'Ana Lima']);  // typed at the repeat, kept at the first
         $this->refused('Fill in "Tell us why". Fill in "Client signature".', fn () => $this->flow()->finish($ana, 'I agree'));
         $this->flow()->answer($ana, ['no' => true, 'sign' => ['typed' => 'Ana Lima']]);
         $this->flow()->finish($ana, 'I agree', ['Emailed link and one-time code'], ['ip' => '203.0.113.9']);
@@ -191,6 +192,7 @@ class FillableRequestsTest extends TestCase
         foreach (['4500.00', 'Ana Lima', 'Leo Lima, a minor', 'Emailed link and one-time code', '203.0.113.9', 'I agree'] as $said) {
             $this->assertStringContainsString($said, $body);
         }
+        $this->assertMatchesRegularExpression('/"id":"again"[^}]*"value":"Ana Lima"/', $body, 'a repeat is printed too');
         $this->assertStringNotContainsString('"id":"why"', $body);
         $this->assertStringNotContainsString('Office', $body, 'somebody who only gets a copy signed nothing');
         $this->assertTrue(app(Trail::class)->intact($request));

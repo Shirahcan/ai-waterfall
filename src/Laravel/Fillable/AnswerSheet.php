@@ -34,15 +34,22 @@ final class AnswerSheet
     /** A suggestion nobody confirmed is not an answer. */
     public function value(string $id): mixed
     {
+        $id = $this->first($id);
         $answer = $this->answers[$id] ?? null;
 
         return $answer === null || $answer->source === FillableAnswer::SUGGESTED ? null : $answer->value;
     }
 
+    /** The blank whose answer this one shows: itself, unless it repeats another. */
+    public function first(string $id): string
+    {
+        return $this->blanks[$id]['same_as'] ?? $id;
+    }
+
     /** Whether the blank is asked at all, given the answers so far. A blank under a hidden one is hidden too. */
     public function asked(string $id): bool
     {
-        $when = $this->blanks[$id]['show_when'] ?? null;
+        $when = $this->blanks[$this->first($id)]['show_when'] ?? null;
 
         return $when === null || ($this->asked($when['blank']) && ($this->value($when['blank']) ?? false) === $when['is']);
     }
@@ -56,7 +63,7 @@ final class AnswerSheet
     {
         $missing = $groups = [];
         foreach ($this->blanks as $id => $blank) {
-            if (($blank['role'] ?? null) !== $role || ! $this->asked($id)) {
+            if (($blank['role'] ?? null) !== $role || isset($blank['same_as']) || ! $this->asked($id)) {
                 continue;
             }
             $value = $this->value($id);
@@ -64,7 +71,8 @@ final class AnswerSheet
                 $missing[$id] = "Check the suggestion for \"{$blank['label']}\".";
             } elseif ($blank['type'] === 'checkbox' && isset($blank['group'])) {
                 $group = &$groups[$blank['group']];
-                $group ??= ['first' => $id, 'ticked' => 0, 'required' => false, 'one' => ($blank['group_takes'] ?? 'many') === 'one'];
+                $group ??= ['first' => $id, 'ticked' => 0, 'required' => false, 'one' => ($blank['group_takes'] ?? 'many') === 'one',
+                    'asks' => ($blank['group_label'] ?? '') ?: $blank['group']];
                 $group['ticked'] += $value === true ? 1 : 0;
                 $group['required'] = $group['required'] || ($blank['required'] ?? false);
                 unset($group);
@@ -72,11 +80,11 @@ final class AnswerSheet
                 $missing[$id] = $blank['type'] === 'checkbox' ? "Tick \"{$blank['label']}\"." : "Fill in \"{$blank['label']}\".";
             }
         }
-        foreach ($groups as $name => $group) {
+        foreach ($groups as $group) {
             if ($group['required'] && $group['ticked'] === 0) {
-                $missing[$group['first']] = "Choose an answer for \"{$name}\".";
+                $missing[$group['first']] = "Choose an answer for \"{$group['asks']}\".";
             } elseif ($group['one'] && $group['ticked'] > 1) {
-                $missing[$group['first']] = "Choose only one answer for \"{$name}\".";
+                $missing[$group['first']] = "Choose only one answer for \"{$group['asks']}\".";
             }
         }
 
@@ -152,7 +160,7 @@ final class AnswerSheet
     {
         $data = [];
         foreach ($this->blanks as $id => $blank) {
-            if ($this->asked($id) && ! in_array($blank['type'], Layout::PERSONAL, true)) {
+            if (! isset($blank['same_as']) && $this->asked($id) && ! in_array($blank['type'], Layout::PERSONAL, true)) {
                 $data[$id] = ['label' => $blank['label'], 'fact' => $blank['fact'] ?? null, 'value' => $this->value($id)];
             }
         }

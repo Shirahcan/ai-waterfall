@@ -855,6 +855,8 @@ $look->notes;     // what could not be done; show them. `looked` is `partly` whe
 ```
 
 - While reading an upload, `$doc->run->metadata` carries `parts` and `parts_done` for a progress line.
+- A blank's `same_as` (1.110.0) is the id of the blank it repeats: asked once, printed in every place. Send repeats to
+  `fillPlaces()` with the first one's value; `AnswerSheet::items()` already does.
 - ⚠ A person checks the blanks before the document is used. `named` is `measured` when no model answered.
 - PDF, Word, JPEG, PNG, WebP; at most 60 pages and 15 MB. ai-service deletes its copy, so store the PDF and blanks.
 

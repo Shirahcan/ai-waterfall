@@ -77,6 +77,30 @@ class FillableRecordsTest extends TestCase
         $first->update(['checked_by_ref' => 'somebody else']);
     }
 
+    public function test_a_repeat_goes_with_the_first_one_and_only_writing_can_be_repeated(): void
+    {
+        $template = app(FillableTemplates::class)->create('Retainer');
+        $kept = array_column($this->check($template, [
+            $this->blank(['required' => true]),
+            $this->blank(['id' => 'b2', 'role' => null, 'type' => 'long_text', 'same_as' => 'b1', 'show_when' => ['blank' => 'b1', 'is' => 'x']]),
+            $this->blank(['id' => 'b3', 'same_as' => 'b2']),
+            $this->blank(['id' => 'b4', 'show_when' => ['blank' => 'b3', 'is' => 'Ana']]),
+        ])->blanks, null, 'id');
+        $this->assertSame(['client', true, 'b1', false], [$kept['b2']['role'], $kept['b2']['required'], $kept['b2']['same_as'], isset($kept['b2']['show_when'])]);
+        $this->assertSame(['b1', 'b1'], [$kept['b3']['same_as'], $kept['b4']['show_when']['blank']]);
+
+        $sign = fn (string $id, string $as) => $this->blank(['id' => $id, 'label' => $id, 'type' => 'initials', 'same_as' => $as]);
+        foreach ([[$sign('b2', 'b1'), $this->blank()], [$sign('b1', 'b2'), $sign('b2', 'b1')], [$this->blank(['same_as' => 'gone'])],
+            [$this->blank(['show_when' => ['blank' => 'b2', 'is' => 'x']]), $this->blank(['id' => 'b2', 'same_as' => 'b1'])]] as $wrong) {
+            try {
+                $this->check($template, $wrong);
+                $this->fail('It should have been refused.');
+            } catch (LayoutProblem $e) {
+                $this->assertMatchesRegularExpression('/cannot repeat that answer|in a circle/', $e->problems[0]);
+            }
+        }
+    }
+
     public function test_a_layout_names_every_problem_at_once_and_stores_nothing(): void
     {
         $template = app(FillableTemplates::class)->create('Retainer');
