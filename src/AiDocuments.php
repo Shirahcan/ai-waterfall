@@ -194,6 +194,35 @@ class AiDocuments
         return array_map(fn (array $p) => (string) base64_decode((string) $p['jpeg']), array_column((array) ($answer['pictures'] ?? []), null, 'page'));
     }
 
+    /**
+     * An Office file (Word, Excel, PowerPoint, OpenDocument, RTF, CSV, text) laid out as PDF pages (1.111.0). No AI, a
+     * few seconds, nothing stored. For a screen that shows files, use the `ViewAsPdf` middleware instead of this.
+     */
+    public function asPdf(string $bytes, string $filename): string
+    {
+        return FilledDocument::fromAnswer($this->client->postMultipart('api/v1/documents/as-pdf',
+            [['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document']], 150))->pdf;
+    }
+
+    /**
+     * A prepared PDF as a form anybody can fill in, in a browser or any PDF reader (1.111.0). No AI, nothing stored.
+     *
+     * `$blanks` are the checked ones from fillableStatus(). One may carry `value` (already there when the form opens),
+     * and `fixed` => true prints that value on the page instead, so nobody filling it in can change it. A blank that
+     * takes a file cannot be on a form: its id comes back in `leftOut`, for you to say so.
+     *
+     * @param  list<array<string, mixed>>  $blanks
+     */
+    public function formPdf(string $pdf, array $blanks): FormDocument
+    {
+        $answer = $this->client->postMultipart('api/v1/documents/form-pdf', [
+            ['name' => 'file', 'contents' => $pdf, 'filename' => 'document.pdf'],
+            ['name' => 'blanks', 'contents' => (string) json_encode(array_values($blanks), JSON_UNESCAPED_UNICODE)],
+        ], 60);
+
+        return new FormDocument(FilledDocument::fromAnswer($answer)->pdf, (int) ($answer['fields'] ?? 0), array_values((array) ($answer['left_out'] ?? [])));
+    }
+
     public function editStatus(string $id): DocumentToolRun
     {
         return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/edit/'.rawurlencode($id)));

@@ -816,6 +816,18 @@ $views->report($ref, 'es', 'The dates are wrong', $readerId);      // fires Tran
 - When a product replaces a file under the same ref: `DocumentLanguages::forget()` and `TranslationNotes::forget()`.
 - `AI_DOCUMENT_LANGUAGES_TARGETS="en,fr"` offers fewer languages.
 
+### Office files seen as pages (1.111.0)
+
+Put `Shirahcan\AiClient\Laravel\Documents\ViewAsPdf` on the routes that serve files. A page then asks for the same
+address with the header `X-View-As: pdf` (a plain link: `?view_as=pdf`), and a Word, Excel, PowerPoint, OpenDocument,
+RTF or CSV file comes back as a PDF to open in a tab.
+
+- Your controller's own permission rule runs first; this only lays out what it answered.
+- No AI. Made when somebody looks, kept encrypted for six hours by the file's content (`keptFor()`).
+- Anything else, or a file that cannot be laid out, comes back as it was (`X-View-As: original` on the answer).
+- Extend it and override `offered()` to put it behind your own switch.
+- `$client->documents()->asPdf($bytes, 'budget.xlsx')` does the same for code that holds the bytes.
+
 ### Any upload made fillable (1.108.0)
 
 ```php
@@ -842,6 +854,17 @@ $filled = $client->documents()->fillPlaces($pdf, [
     [...$sign, 'value' => ['image' => $base64Png]],  // or ['typed' => 'Ana Lima']
 ], record: ['title' => 'Signing record', 'sections' => [['heading' => 'Ana Lima', 'rows' => [['Signed', $when]]]]]);
 $filled->pdf; $filled->sha256; $filled->tight;       // keep the sha256: FilledDocument::isUnchanged($copy, $sha256)
+```
+
+Or hand the document over as a form anybody can fill in, in a browser or any PDF reader (1.111.0, no AI):
+
+```php
+$form = $client->documents()->formPdf($pdf, [
+    [...$blank, 'value' => 'Ana Lima'],                  // there already when it opens, and can be changed
+    [...$fee, 'value' => 'CAD 1,200', 'fixed' => true],  // printed on the page, cannot be changed
+    $sign,                                               // a line to type a name on, or to print and sign
+]);
+$form->pdf; $form->fields; $form->leftOut;               // leftOut: places for a file, which a form cannot hold
 ```
 
 A second AI look while somebody edits the layout (1.109.0), for what was missed or what they ask for in words:

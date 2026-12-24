@@ -53,6 +53,17 @@ class FillableDocumentTest extends TestCase
         }
     }
 
+    public function test_a_prepared_pdf_becomes_a_form_and_an_office_file_becomes_pages(): void
+    {
+        $answer = ['pdf' => base64_encode('%PDF-form'), 'sha256' => hash('sha256', '%PDF-form'), 'fields' => 3, 'left_out' => ['b9']];
+        $documents = $this->client($this->json(200, $answer), $this->json(200, $answer))->documents();
+        $form = $documents->formPdf('%PDF-fixed', [['id' => 'b1', 'label' => 'Prénom']]);
+        $this->assertSame(['%PDF-form', 3, ['b9']], [$form->pdf, $form->fields, $form->leftOut]);
+        $this->assertStringContainsString('Prénom', (string) $this->sent[0]['request']->getBody());
+        $this->assertSame('%PDF-form', $documents->asPdf('PK', 'budget.xlsx'));
+        $this->assertStringContainsString('filename="budget.xlsx"', (string) $this->sent[1]['request']->getBody());
+    }
+
     public function test_while_ai_is_paused_nothing_is_read_but_answers_are_still_set(): void
     {
         $documents = $this->client($this->json(200, ['pdf' => base64_encode('%PDF-f'), 'sha256' => hash('sha256', '%PDF-f')]))->documents();
