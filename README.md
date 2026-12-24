@@ -838,9 +838,27 @@ $filled = $client->documents()->fillPlaces($pdf, [
 $filled->pdf; $filled->sha256; $filled->tight;       // keep the sha256: FilledDocument::isUnchanged($copy, $sha256)
 ```
 
-- While it works, `$doc->run->metadata` carries `parts` and `parts_done` for a progress line.
+- While reading an upload, `$doc->run->metadata` carries `parts` and `parts_done` for a progress line.
 - ⚠ A person checks the blanks before the document is used. `named` is `measured` when no model answered.
 - PDF, Word, JPEG, PNG, WebP; at most 60 pages and 15 MB. ai-service deletes its copy, so store the PDF and blanks.
+
+### Templates, sending and signing (1.108.0): `Laravel\Fillable`
+
+`php artisan vendor:publish --tag=ai-client-fillable`, migrate, bind `FillableFiles` (your storage) and `FillableNotices`
+(your emails), and optionally your own `SigningRecord` (its words). `AI_FILLABLE_QUEUE` names the queue that seals.
+
+```php
+$template = $templates->create('Retainer', ownerRef: 'consultant:12');
+$version = $templates->check($template, $pdf, $pages, $roles, $blanks, checkedByRef: 'consultant:12');  // LayoutProblem names every fault
+$request = $requests->draft($version, 'consultant:12', 'Retainer for Ana', [['name' => 'Ana', 'role' => 'client'], ...], ['ordering' => 'in_order']);
+$requests->prefill($request, ['fee' => '4500.00']);       // the sender's part; FACT and SUGGESTED too, never a signature
+$requests->send($request);                                // invite() is called for whoever's turn it is
+$requests->answer($participant, $values); $requests->finish($participant, $wordsTheyAgreedTo, $identity, ['ip' => $ip]);
+```
+
+- ⚠ WHO may open a participant's page is YOUR door: links, codes and accounts stay in the product.
+- A refusal is `CannotDoThat`, in words for the person, with `$missing` by blank. Call `expireDue()` from your scheduler.
+- The last finish seals: a changed answer, event or stored file stops it. `SealFillableRequestJob` is safe to run again.
 
 ## Failures are typed, because the remedies differ
 

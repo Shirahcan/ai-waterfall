@@ -150,6 +150,11 @@ return [
         'targets' => env('AI_DOCUMENT_LANGUAGES_TARGETS', ''),
     ],
 
+    // Fillable documents (1.108.0): the queue that makes the finished file. Empty: the default queue.
+    'fillable' => [
+        'queue' => env('AI_FILLABLE_QUEUE'),
+    ],
+
     // Each person's assistant panel state (1.104.0): pushed on the product's own per-person private channel ({id} is
     // the account id), as this event name. Portify authorises `user.{id}`.
     'panel' => [
