@@ -66,6 +66,15 @@ class FillableDocumentTest extends TestCase
         }
     }
 
+    public function test_page_pictures_are_by_page_number(): void
+    {
+        $documents = $this->client($this->json(200, ['total' => 12, 'pictures' => [['page' => 10, 'jpeg' => base64_encode('J10')], ['page' => 11, 'jpeg' => base64_encode('J11')]]]),
+            $this->json(200, ['total' => 12, 'pictures' => []]))->documents();
+        $this->assertSame([10 => 'J10', 11 => 'J11'], $documents->pagePictures('%PDF-fixed', 10));
+        $this->assertSame([], $documents->pagePictures('%PDF-fixed', 20));
+        $this->assertStringEndsWith('v1/documents/page-pictures', $this->sent[0]['request']->getUri()->getPath());
+    }
+
     public function test_send_then_poll_then_download(): void
     {
         $documents = $this->client(

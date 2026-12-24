@@ -142,6 +142,24 @@ class AiDocuments
         ])), 120));
     }
 
+    /**
+     * Pictures of a PDF's pages, for ai-ui's `/fillable` screens to draw over (1.108.0). No AI; ten pages at a time, so
+     * ask again from `$first + 10` until nothing comes. Keep them beside the document rather than drawing them again.
+     *
+     * @return array<int, string> JPEG bytes by page number, counted from 0
+     */
+    public function pagePictures(string $pdf, int $first = 0, int $count = 10, int $width = 1240): array
+    {
+        $answer = $this->client->postMultipart('api/v1/documents/page-pictures', [
+            ['name' => 'file', 'contents' => $pdf, 'filename' => 'document.pdf'],
+            ['name' => 'first', 'contents' => (string) $first],
+            ['name' => 'count', 'contents' => (string) $count],
+            ['name' => 'width', 'contents' => (string) $width],
+        ], 60);
+
+        return array_map(fn (array $p) => (string) base64_decode((string) $p['jpeg']), array_column((array) ($answer['pictures'] ?? []), null, 'page'));
+    }
+
     public function editStatus(string $id): DocumentToolRun
     {
         return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/edit/'.rawurlencode($id)));

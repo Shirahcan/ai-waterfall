@@ -828,6 +828,12 @@ $doc->toPlace();   // positions only the AI saw: a person places these
 $pdf = $client->documents()->fillableFile($doc->run->id)['bytes'];   // keep this: every rect refers to it
 ```
 
+Its pages as pictures, for ai-ui's `/fillable` screens (no AI; ten at a time; keep them, do not draw them again):
+
+```php
+$jpegs = $client->documents()->pagePictures($pdf, first: 0);   // [0 => bytes, 1 => bytes, ...]; empty past the end
+```
+
 Then set the answers and signatures onto it (no AI, nothing stored by ai-service):
 
 ```php
