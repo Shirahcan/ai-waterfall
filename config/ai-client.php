@@ -158,6 +158,11 @@ return [
         'queue' => env('AI_DOCUMENT_QUALITY_QUEUE'),
     ],
 
+    // Searching a product's documents: the queue that has them read. Somebody is waiting on the page, so not a slow lane.
+    'document_search' => [
+        'queue' => env('AI_DOCUMENT_SEARCH_QUEUE'),
+    ],
+
     // Fillable documents (1.108.0): the queue that makes the finished file. Empty: the default queue.
     'fillable' => [
         'queue' => env('AI_FILLABLE_QUEUE'),

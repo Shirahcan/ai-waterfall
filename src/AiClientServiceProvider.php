@@ -172,6 +172,11 @@ class AiClientServiceProvider extends ServiceProvider
             __DIR__.'/../database/migrations/2026_12_26_000001_create_ai_document_fingerprints_table.php' => database_path('migrations/2026_12_26_000001_create_ai_document_fingerprints_table.php'),
         ], 'ai-client-document-fingerprints');
 
+        // Each product document's own words, encrypted, so its documents can be searched. Published on request.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_26_000050_create_ai_document_texts_table.php' => database_path('migrations/2026_12_26_000050_create_ai_document_texts_table.php'),
+        ], 'ai-client-document-search');
+
         // A document given to a human translator (1.127.0). Published on request.
         $this->publishes([
             __DIR__.'/../database/migrations/2026_12_26_000040_create_ai_translation_packs_table.php' => database_path('migrations/2026_12_26_000040_create_ai_translation_packs_table.php'),

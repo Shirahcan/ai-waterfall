@@ -868,6 +868,28 @@ $prints->same($shown, $mayOpen);   // ['doc-1' => ['doc-7']]: doc-7 is exactly t
 - It informs and never blocks: one file may answer two requests. ai-ui's `SameFileNote` draws it.
 - The backfill reads files through your `DocumentLanguageSource`.
 
+### Searching inside documents
+
+"Which document has the employer's address?" Publish the table (`vendor:publish --tag=ai-client-document-search`), name a
+queue that is served (`ai-client.document_search.queue`), and bind a `DocumentLanguageSource` (above).
+
+```php
+Route::post('cases/{case}/documents/search', [MyController::class, 'search']);   // ⚠ POST: typed words never go in an address
+
+public function search(Request $request, string $case, DocumentSearchAnswers $answers) {
+    return $answers->to($request, $files);   // ref => name: every file THIS person may open, and no other
+}
+
+app(DocumentTexts::class)->forget($ref);     // deleted, or replaced under the same ref
+app(DocumentSearch::class)->find($files, 'employer address');   // the same search, for an assistant's tool
+```
+
+- ⚠ `$files` is your permission check. Results, "still being read" and "could not be read" all name files.
+- A file's own words cost nothing. A scan is read by a model once, when somebody first searches it: never on a timer.
+- Words are encrypted, and opened in memory one document at a time to be looked through. What was typed is not kept.
+- Capitals, accents, plurals and the spacing of a number do not matter; words in quotes have to stand together.
+- `reading` not empty: ask again. ai-ui's `DocumentSearch` does all of it, and opens the page with the words marked.
+
 ### Office files seen as pages (1.111.0)
 
 Put `Shirahcan\AiClient\Laravel\Documents\ViewAsPdf` on the routes that serve files. A page then asks for the same

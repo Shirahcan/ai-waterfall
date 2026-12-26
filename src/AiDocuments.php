@@ -342,6 +342,26 @@ class AiDocuments
         return $read;
     }
 
+    /**
+     * Every page's words, to search a document by: exact from the file, a scan's read from its picture once. Only call it
+     * because a person searches. Queued: poll wordsStatus(). To search what your product holds, use
+     * `Laravel\DocumentSearch\DocumentSearch`, which keeps the words and does all of this.
+     *
+     * @param  ?bool  $ai  false: no AI, so a scanned page comes back unread. Null: as your product has it (pauseWhen())
+     */
+    public function words(string $bytes, string $filename, ?bool $ai = null): DocumentWords
+    {
+        return DocumentWords::fromAnswer($this->client->postMultipart('api/v1/documents/words', [
+            ['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document'],
+            ['name' => 'ai', 'contents' => ($ai ?? AiClient::pausedReason() === null) ? '1' : '0'],
+        ], 60));
+    }
+
+    public function wordsStatus(string $id): DocumentWords
+    {
+        return DocumentWords::fromAnswer($this->client->getJson('api/v1/documents/words/'.rawurlencode($id)));
+    }
+
     /** The named sets, this product's own versions included. @return list<array{key: string, name: string, fields: list<array>, edited: bool, updated_by: ?string}> */
     public function fieldSets(): array
     {
