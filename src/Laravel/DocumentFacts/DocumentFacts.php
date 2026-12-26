@@ -77,6 +77,23 @@ final class DocumentFacts
     }
 
     /**
+     * Which of these documents anything was read from or decided about. One query.
+     *
+     * @param  list<string>  $refs
+     * @return list<string>
+     */
+    public function known(array $refs): array
+    {
+        return $refs === [] ? [] : DB::table(self::TABLE)->whereIn('document_ref', $refs)->distinct()->pluck('document_ref')->all();
+    }
+
+    /** Has a person already said what this fact is, or that there is none? A read must not write over that. */
+    public function isDecided(string $ref, string $key): bool
+    {
+        return DB::table(self::TABLE)->where('document_ref', $ref)->where('fact_key', $key)->whereNotNull('decision')->exists();
+    }
+
+    /**
      * What a person says this fact is; null when the document has none. The same value as was read confirms it, so a
      * person can only ever confirm what they saw.
      *

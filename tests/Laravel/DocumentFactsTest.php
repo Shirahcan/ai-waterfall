@@ -72,6 +72,9 @@ class DocumentFactsTest extends TestCase
         $this->assertSame(DocumentFacts::CORRECTED, $this->facts()->decide('p1', 'expiry_date', '2031-01-01', 'u1'));
         $this->assertSame([], $this->facts()->toCheck(['p1']));
 
+        $this->assertSame([true, false], [$this->facts()->isDecided('p1', 'expiry_date'), $this->facts()->isDecided('p1', 'issue_date')]);
+        $this->assertSame(['p1'], $this->facts()->known(['p1', 'p2']));
+
         $this->facts()->remember('p1', $this->passport('2029-01-01', 'unconfirmed'));
         $this->facts()->remember('p1', DocumentRead::fromAnswer(['status' => 'failed']));
         $expiry = $this->facts()->of('p1')[1];
