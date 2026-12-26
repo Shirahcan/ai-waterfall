@@ -138,6 +138,11 @@ class AiClientServiceProvider extends ServiceProvider
             __DIR__.'/../database/migrations/2026_12_22_000002_people_correct_document_languages.php' => database_path('migrations/2026_12_22_000002_people_correct_document_languages.php'),
         ], 'ai-client-document-languages');
 
+        // Who started a document job in a chat (1.117.0): published on request.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_26_000010_create_ai_document_jobs_table.php' => database_path('migrations/2026_12_26_000010_create_ai_document_jobs_table.php'),
+        ], 'ai-client-document-jobs');
+
         // Fillable documents (1.108.0): templates, requests, answers and their trail. Published on request.
         $this->publishes([
             __DIR__.'/../database/migrations/2026_12_24_000001_create_fillable_documents_tables.php' => database_path('migrations/2026_12_24_000001_create_fillable_documents_tables.php'),

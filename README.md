@@ -820,6 +820,32 @@ $views->report($ref, 'es', 'The dates are wrong', $readerId);      // fires Tran
 - When a product replaces a file under the same ref: `DocumentLanguages::forget()` and `TranslationNotes::forget()`.
 - `AI_DOCUMENT_LANGUAGES_TARGETS="en,fr"` offers fewer languages.
 
+### The routes behind the viewer, and document jobs in a chat (1.117.0)
+
+A product writes only who may open the document:
+
+```php
+TranslatedViewRoutes::mount('documents/{document}/translation', [MyController::class, 'translation']);
+
+public function translation(Request $request, string $document, TranslatedViewAnswers $answers)
+{
+    // your own permission check first, then:
+    return $answers->to($request, new TranslatedViewReader($ref, $user->id, [$user->language], mayReword: $isStaff));
+}
+```
+
+The assistant's document tools (`ChatTurnInput::$documentTools`) answer with a card that polls and downloads a job:
+
+```php
+if ($card = $result->fileResult()) {           // the message's meta; its kind is ChatTurnResult::FILE_RESULT_CARD
+    app(DocumentJobs::class)->remember($user->id, $card, $conversation->id);
+}
+DocumentJobRoutes::mount('assistant/document-jobs');   // inside the signed-in group, behind your own switch
+```
+
+- Publish the table: `php artisan vendor:publish --tag=ai-client-document-jobs`.
+- Only the person whose chat started a job polls it or gets its file; anyone else gets a 404.
+
 ### Office files seen as pages (1.111.0)
 
 Put `Shirahcan\AiClient\Laravel\Documents\ViewAsPdf` on the routes that serve files. A page then asks for the same
