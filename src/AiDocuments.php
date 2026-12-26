@@ -712,7 +712,9 @@ class AiDocuments
      *     fields: list<array{field_id: string, type: string}>,
      *     sections: list<array{key: string, caption: string, fields: list<array{field_id: string, type: string, caption: string}>}>,
      *     questions: list<array{field_id: string, label: string, spoken: string, type: string, options: ?list<array{value: string, label: string}>, required: bool, page: string}>,
-     *     values: ?array<string, ?string>}
+     *     validated: ?bool,
+     *     values: ?array<string, ?string>}  `validated` (1.143.0): whether Validate was pressed in Adobe and passed, for a
+     *     form that carries that mark; null = this file cannot say, which is NOT "it was not"
      */
     public function readForm(string $pdf, ?array $values = null): array
     {
@@ -728,7 +730,7 @@ class AiDocuments
         }
 
         return ['dynamic' => (bool) ($a['dynamic'] ?? false), 'fields' => $a['fields'], 'sections' => $a['sections'],
-            'questions' => $a['questions'], 'values' => $values === null ? null : $a['values']];
+            'questions' => $a['questions'], 'validated' => isset($a['validated']) ? (bool) $a['validated'] : null, 'values' => $values === null ? null : $a['values']];
     }
 
     /**

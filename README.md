@@ -1106,6 +1106,8 @@ has an account.
 form: `questions` (label, kind, choices, whether it is required), `sections`, every `field`, and the `values` you named.
 No AI and nothing stored. A question's `label` is what is printed beside its box and is often empty; `spoken` is what a
 screen reader says for it. The first of two with one name has no number, the second is `Name[1]`.
+`validated` (1.143.0) says whether Validate was pressed in Adobe and passed, for a form with a barcode. ⚠ `null` means this
+file cannot say (a scan, a printed copy, another form): ask the person, never read it as "no".
 
 ### Answers written into a government form (1.140.0)
 

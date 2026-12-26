@@ -30,12 +30,22 @@ class FormReadTest extends TestCase
         $answer = ['dynamic' => true, 'fields' => [['field_id' => 'form1.A', 'type' => 'text']], 'sections' => [], 'questions' => []];
         $docs = $this->client($answer, $answer + ['values' => ['form1.A' => null]])->documents();
 
-        $this->assertSame($answer + ['values' => null], $docs->readForm('%PDF-form'));
+        $this->assertSame($answer + ['validated' => null, 'values' => null], $docs->readForm('%PDF-form')); // an older service: "cannot say"
         $this->assertStringEndsWith('/api/v1/documents/form/read', (string) $this->sent[0]['request']->getUri());
         $this->assertStringNotContainsString('name="values"', (string) $this->sent[0]['request']->getBody());
 
         $this->assertSame(['form1.A' => null], $docs->readForm('%PDF-form', ['form1.A'])['values']);
         $this->assertStringContainsString('["form1.A"]', (string) $this->sent[1]['request']->getBody());
+    }
+
+    public function test_whether_it_was_validated_is_yes_no_or_unknown(): void
+    {
+        $answer = ['dynamic' => true, 'fields' => [], 'sections' => [], 'questions' => []];
+        $docs = $this->client($answer + ['validated' => true], $answer + ['validated' => false], $answer + ['validated' => null])->documents();
+
+        $this->assertTrue($docs->readForm('%PDF-form')['validated']);
+        $this->assertFalse($docs->readForm('%PDF-form')['validated']);
+        $this->assertNull($docs->readForm('%PDF-form')['validated']);
     }
 
     public function test_an_answer_with_a_part_missing_is_not_an_empty_form(): void
