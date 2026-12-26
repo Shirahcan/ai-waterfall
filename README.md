@@ -832,6 +832,21 @@ RTF or CSV file comes back as a PDF to open in a tab.
 - Extend it and override `offered()` to put it behind your own switch.
 - `$client->documents()->asPdf($bytes, 'budget.xlsx')` does the same for code that holds the bytes.
 
+### Facts read out of a document (1.113.0)
+
+```php
+$read = $client->documents()->readAndWait($bytes, 'passport.jpg', 'passport');   // from a queued job; or read() and readStatus()
+$read->get('expiry_date');      // "2031-04-15", or null: it is NOT THERE, which never means "fine"
+$read->needsALook();            // the ones a person should hold against the document first
+$read->values['expiry_date'];   // value, page, words, sure (high|medium|low), check, or (03/04/2025 read the other way)
+```
+
+- A named set ("passport", "permit", "pay_stub", "bank_statement", "language_test"; `fieldSets()` lists them) or your own
+  fields: `[['key' => 'net_pay', 'kind' => 'number', 'means' => 'the net pay for this period']]`.
+- Code checks the answer in ai-service: the quoted words must be on the page, and a passport's own check digits must be right.
+- The same file and fields are read once in seven days. Only because a person gave the document to be read, never on a timer.
+- Never put a value over something a person typed. `wasCutShort()`: only the first 12 pages were read.
+
 ### Any upload made fillable (1.108.0)
 
 ```php

@@ -229,6 +229,57 @@ class AiDocuments
         return new FormDocument(FilledDocument::fromAnswer($answer)->pdf, (int) ($answer['fields'] ?? 0), array_values((array) ($answer['left_out'] ?? [])));
     }
 
+    /**
+     * Named facts read out of a document (1.113.0): passport details, an expiry date, the amounts on a pay stub. PDF,
+     * Word (.docx), JPEG, PNG or WebP; any other Office file through asPdf() first.
+     *
+     * `$fields` is the name of a set kept in ai-service ("passport", "permit", "pay_stub", "bank_statement",
+     * "language_test") or a list of your own: `['key' => 'net_pay', 'kind' => 'number', 'means' => 'the net pay for this
+     * period']`. Kinds: text, long_text, date, number, yes_no, choice (with `options`), list.
+     *
+     * The same file and fields are read once in seven days (`$fresh` reads again). Only call it because a person gave
+     * this document to be read. Queued: poll readStatus(), or readAndWait() from a job.
+     *
+     * @param  string|list<array{key: string, kind: string, means: string, options?: list<string>, machine?: string}>  $fields
+     */
+    public function read(string $bytes, string $filename, string|array $fields, bool $fresh = false): DocumentRead
+    {
+        return DocumentRead::fromAnswer($this->client->postMultipart('api/v1/documents/read', array_values(array_filter([
+            ['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document'],
+            is_string($fields) ? ['name' => 'set', 'contents' => $fields]
+                : ['name' => 'fields', 'contents' => (string) json_encode(array_values($fields), JSON_UNESCAPED_UNICODE)],
+            $fresh ? ['name' => 'fresh', 'contents' => '1'] : null,
+        ])), 60));
+    }
+
+    public function readStatus(string $id): DocumentRead
+    {
+        return DocumentRead::fromAnswer($this->client->getJson('api/v1/documents/read/'.rawurlencode($id)));
+    }
+
+    /**
+     * read(), then the answer. ⚠ FROM A QUEUED JOB ONLY: it holds its worker for as long as the reading takes. Still
+     * pending after `$seconds`: it comes back as it is, and readStatus() has the answer later; nothing is paid twice.
+     *
+     * @param  string|list<array<string, mixed>>  $fields
+     */
+    public function readAndWait(string $bytes, string $filename, string|array $fields, int $seconds = 120, bool $fresh = false): DocumentRead
+    {
+        $read = $this->read($bytes, $filename, $fields, $fresh);
+        for ($until = microtime(true) + $seconds; $read->isPending() && microtime(true) < $until;) {
+            usleep(1_500_000);
+            $read = $this->readStatus($read->id);
+        }
+
+        return $read;
+    }
+
+    /** The named sets, this product's own versions included. @return list<array{key: string, name: string, fields: list<array>, edited: bool, updated_by: ?string}> */
+    public function fieldSets(): array
+    {
+        return array_values((array) ($this->client->getJson('api/v1/documents/field-sets')['sets'] ?? []));
+    }
+
     public function editStatus(string $id): DocumentToolRun
     {
         return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/edit/'.rawurlencode($id)));
