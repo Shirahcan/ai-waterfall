@@ -9,6 +9,7 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Shirahcan\AiClient\AiClient;
+use Shirahcan\AiClient\DocumentValue;
 
 /** 1.113.0: named facts read out of a document (plan shared-document-tools-2-2026-12-26, part 07). */
 class DocumentReadTest extends TestCase
@@ -42,6 +43,8 @@ class DocumentReadTest extends TestCase
         $this->assertNull($read->get('never_asked'));
         $this->assertSame(['pay_date'], array_keys($read->needsALook()));
         $this->assertTrue($read->wasCutShort());
+        $this->assertSame([0.95, 0.5], [$read->values['net_pay']->confidence(), $read->values['pay_date']->confidence()]);
+        $this->assertSame([0.7, 0.45], [(new DocumentValue('x', sure: 'high'))->confidence(), (new DocumentValue('x'))->confidence()]);
         $this->assertSame(['/api/v1/documents/read', '/api/v1/documents/read/r1'], array_map(fn ($s) => $s['request']->getUri()->getPath(), $this->sent));
         $this->assertStringContainsString('"means":"the net pay"', (string) $this->sent[0]['request']->getBody());
     }
