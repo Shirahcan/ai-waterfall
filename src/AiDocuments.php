@@ -2,6 +2,7 @@
 
 namespace Shirahcan\AiClient;
 
+use Shirahcan\AiClient\Exceptions\AiPausedException;
 use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
 
 /**
@@ -393,6 +394,36 @@ class AiDocuments
     public function pagesFile(string $id, int $output = 0): array
     {
         return $this->client->getBytes('api/v1/documents/pages/'.rawurlencode($id).'/file?output='.$output);
+    }
+
+    /**
+     * Where each document starts in one scan of several papers (1.124.0). A model looks at the pages; code puts every page
+     * in exactly one document. Only a proposal: a person confirms it, and pages() cuts. Only call it because a person asked.
+     * Queued: poll sortScanStatus(). For a screen, mount `Laravel\PageTools\ScanSortingRoutes`.
+     *
+     * @param  list<string>  $expected  papers waited for, so a document can be matched to one; the answer uses these words
+     * @param  list<string>  $people  whose the papers may be
+     *
+     * @throws AiPausedException while your product has paid AI paused: there is nothing to sort by without it
+     */
+    public function sortScan(string $pdf, string $filename, array $expected = [], array $people = []): SortedScan
+    {
+        if (($reason = AiClient::pausedReason()) !== null) {
+            throw new AiPausedException($reason);
+        }
+        $parts = [['name' => 'file', 'contents' => $pdf, 'filename' => $filename !== '' ? $filename : 'scan.pdf']];
+        foreach (['expected' => $expected, 'people' => $people] as $field => $words) {
+            foreach (array_values($words) as $said) {
+                $parts[] = ['name' => $field.'[]', 'contents' => (string) $said];
+            }
+        }
+
+        return SortedScan::fromAnswer($this->client->postMultipart('api/v1/documents/sort-scan', $parts, 60));
+    }
+
+    public function sortScanStatus(string $id): SortedScan
+    {
+        return SortedScan::fromAnswer($this->client->getJson('api/v1/documents/sort-scan/'.rawurlencode($id)));
     }
 
     /**

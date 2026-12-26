@@ -118,6 +118,7 @@ class AiClientServiceProvider extends ServiceProvider
 
         // Twenty photos chosen at once is one press; every one is then asked after each second or two.
         foreach ([Laravel\PageTools\PageToolRoutes::LIMITER => 60, Laravel\PageTools\PageToolRoutes::POLL_LIMITER => 600,
+            Laravel\PageTools\ScanSortingRoutes::LIMITER => 10,
             Laravel\Documents\CompareRoutes::LIMITER => 10, Laravel\Documents\CompareRoutes::POLL_LIMITER => 120] as $limiter => $aMinute) {
             if (RateLimiter::limiter($limiter) === null) {
                 RateLimiter::for($limiter, fn ($request) => Limit::perMinute($aMinute)

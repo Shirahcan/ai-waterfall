@@ -943,6 +943,24 @@ Route::middleware(['auth:...', 'my-switch'])->group(fn () => PageToolRoutes::mou
 - From your own code: `documents()->pages($files, $outputs, $maxBytes)` and `tidyPhoto()`. No AI for pages; a photo asks a
   model only when it is not plain where the paper is.
 
+### A scan of several papers, sorted into its documents (1.124.0)
+
+"Sort into documents" on the same screen. A mount of its own, because it asks a model:
+
+```php
+Route::middleware(['auth:...', 'my-switch'])->group(fn () => ScanSortingRoutes::mount());   // ai/sort-scan
+```
+
+You wait for certain papers? Add a route of your own, and each document may come back matched to one of them:
+
+```php
+return ScanSorting::answer(fn () => $sorting->start($user, $pdf, $name, expected: $labels, people: $names), 202);
+```
+
+- It only proposes. The person sees every page, changes what is wrong, and `PageToolRoutes` makes the PDFs. The scan is not changed.
+- Every page is in exactly one document whatever the model answers: code puts them there.
+- In a job: `documents()->sortScan(...)`, `sortScanStatus($id)->documents`. Only because a person asked, never on a timer.
+
 ### Can this upload be read? (1.116.0)
 
 ```php
