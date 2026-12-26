@@ -731,6 +731,36 @@ class AiDocuments
             'questions' => $a['questions'], 'values' => $values === null ? null : $a['values']];
     }
 
+    /**
+     * Answers written into a government PDF form (1.140.0): Adobe's dynamic forms, and the PDF's own boxes where there are
+     * any. No AI, answered at once, and ai-service stores neither the form nor the answers.
+     *
+     * ⚠ Read the lists: the form comes back even when some answers did not go in.
+     * `nowhere`: the form has no such box. `notAChoice`: none of that list's answers, so it was not written. `tooLong`:
+     * written whole, but the end of it cannot be read on the page.
+     *
+     * @param  array<string, ?string>  $values  field id => answer; null or "" empties the box
+     * @return array{pdf: string, written: list<string>, nowhere: list<string>, notAChoice: list<string>, tooLong: list<string>}
+     */
+    public function fillForm(string $pdf, array $values): array
+    {
+        $a = $this->client->postMultipart('api/v1/documents/form/fill', [
+            ['name' => 'file', 'contents' => $pdf, 'filename' => 'form.pdf'],
+            ['name' => 'values', 'contents' => json_encode((object) $values, JSON_THROW_ON_ERROR)],
+        ], 90);
+        $made = base64_decode((string) ($a['file'] ?? ''), true);
+        if ($made === false || ! str_starts_with($made, '%PDF')) {
+            throw new \UnexpectedValueException("ai-service's filled form came without its PDF.");
+        }
+        foreach (['written', 'nowhere', 'not_a_choice', 'too_long'] as $part) {
+            if (! is_array($a[$part] ?? null)) {
+                throw new \UnexpectedValueException("ai-service's filled form came without its {$part}.");
+            }
+        }
+
+        return ['pdf' => $made, 'written' => $a['written'], 'nowhere' => $a['nowhere'], 'notAChoice' => $a['not_a_choice'], 'tooLong' => $a['too_long']];
+    }
+
     /** Measured first; a model only settles a doubt, and never while the product has paused paid AI. */
     private function lookedAt(string $tool, string $bytes, string $filename): DocumentToolRun
     {

@@ -1107,6 +1107,14 @@ form: `questions` (label, kind, choices, whether it is required), `sections`, ev
 No AI and nothing stored. A question's `label` is what is printed beside its box and is often empty; `spoken` is what a
 screen reader says for it. The first of two with one name has no number, the second is `Name[1]`.
 
+### Answers written into a government form (1.140.0)
+
+`$made = documents()->fillForm($pdf, ['form1.Page1.Name.FamilyName' => 'Doe'])` gives the filled `pdf`, for Adobe's dynamic
+forms and plain ones. Everything else in the file stays the government's own, the Validate button included. No AI, nothing
+stored. ⚠ The form comes back even when an answer did not go in, so read `nowhere` (no such box), `notAChoice` (none of
+that list's answers) and `tooLong` (written, but its end cannot be read on the page) and say so. A tick takes `1`, `yes`
+or `true`; a list takes its choice's `value`, not its words.
+
 ### A seal inside a finished PDF (1.116.0)
 
 `documents()->seal($pdf, 'reason')` gives the sealed file, or NULL when ai-service has no certificate: keep the file and
