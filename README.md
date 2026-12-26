@@ -1015,6 +1015,10 @@ Route::middleware(['auth:...', 'my-switch'])->group(fn () => PageToolRoutes::mou
 - To put a result somewhere, take the run's id from the page: `PageToolRuns::isFor($id, $user)`, then `documents()->pagesFile($id, $output)`.
 - From your own code: `documents()->pages($files, $outputs, $maxBytes)` and `tidyPhoto()`. No AI for pages; a photo asks a
   model only when it is not plain where the paper is.
+- One file under a size limit (1.135.0): `documents()->smallerAndWait($bytes, $name, $maxBytes)` from a queued job, then
+  `smallerFile($run->id)`. A photo stays a photo. Look at `metadata['fits']` before using it.
+- A package of whole papers (1.135.0): `documents()->whole([['name' => ..., 'bytes' => ..., 'title' => 'Passport'], ...])`, up to
+  60. Give titles: they are the bookmarks, and a file lost on the way is then refused.
 
 ### A scan of several papers, sorted into its documents (1.124.0)
 

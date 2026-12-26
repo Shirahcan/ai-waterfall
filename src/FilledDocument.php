@@ -12,13 +12,19 @@ use Shirahcan\AiClient\Exceptions\AiUnavailableException;
  */
 final class FilledDocument
 {
-    /** @param  list<string>  $tight  ids of places whose text had to shrink a lot to fit */
+    /**
+     * @param  list<string>  $tight  ids of places whose text had to shrink a lot to fit
+     * @param  list<string>  $signed  whole(): files whose digital signature is only printed in here (1.135.0)
+     * @param  list<string>  $forms  whole(): government forms that show only their "Please wait" page in here (1.135.0)
+     */
     public function __construct(
         public readonly string $pdf,
         public readonly string $sha256,
         public readonly array $tight = [],
         public readonly int $pages = 0,
         public readonly int $recordPages = 0,
+        public readonly array $signed = [],
+        public readonly array $forms = [],
     ) {}
 
     public static function fromAnswer(array $a): self
@@ -29,7 +35,8 @@ final class FilledDocument
             throw new AiUnavailableException('The filled document did not arrive whole. Nothing was changed.');
         }
 
-        return new self($pdf, $hash, array_values((array) ($a['tight'] ?? [])), (int) ($a['pages'] ?? 0), (int) ($a['record_pages'] ?? 0));
+        return new self($pdf, $hash, array_values((array) ($a['tight'] ?? [])), (int) (is_array($a['pages'] ?? 0) ? count($a['pages']) : ($a['pages'] ?? 0)),
+            (int) ($a['record_pages'] ?? 0), array_values((array) ($a['signed'] ?? [])), array_values((array) ($a['forms'] ?? [])));
     }
 
     public static function isUnchanged(string $bytes, string $sha256): bool

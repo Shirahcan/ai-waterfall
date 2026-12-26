@@ -613,14 +613,59 @@ class AiDocuments
     /**
      * Whole PDFs and photos one after another as one PDF TO READ (1.127.0). No AI, nothing stored, answered at once. Form
      * answers and signatures are printed where they stand, so a digital signature is only a picture in it: keep the
-     * files themselves. To choose, turn or leave out pages, use pages().
+     * files themselves (`signed` and `forms` name them). To choose, turn or leave out pages, use pages().
      *
-     * @param  list<array{name: string, bytes: string}>  $files  1 to 20, 15 MB each, 40 MB together
+     * With titles (1.135.0) each file is called that in the bookmarks, and a file lost on the way is refused instead of
+     * missing from the result. Always give them for a package somebody files.
+     *
+     * @param  list<array{name: string, bytes: string, title?: ?string}>  $files  1 to 60, 40 MB together
      */
     public function whole(array $files): FilledDocument
     {
-        return FilledDocument::fromAnswer($this->client->postMultipart('api/v1/documents/whole', array_map(fn ($f) => ['name' => 'files[]',
-            'contents' => $f['bytes'], 'filename' => $f['name'] !== '' ? $f['name'] : 'document'], array_values($files)), 180));
+        $files = array_values($files);
+        $parts = array_map(fn ($f) => ['name' => 'files[]', 'contents' => $f['bytes'], 'filename' => $f['name'] !== '' ? $f['name'] : 'document'], $files);
+        $titles = array_map(fn ($f) => isset($f['title']) ? mb_substr((string) $f['title'], 0, 300) : null, $files);
+        if (array_filter($titles, fn ($t) => $t !== null) !== []) {
+            $parts[] = ['name' => 'titles', 'contents' => (string) json_encode($titles, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)];
+        }
+
+        return FilledDocument::fromAnswer($this->client->postMultipart('api/v1/documents/whole', $parts, 180));
+    }
+
+    /**
+     * One file made to fit a size, still what it was (1.135.0): a PDF keeps its form answers and bookmarks, a photo comes back
+     * as a JPEG. No AI. Its `metadata`: format (pdf, jpg), pages, original_bytes, bytes, fits (false: as small as it stays
+     * readable, and still over). A signed, locked or government form file fails with the reason. Queued: poll smallerStatus().
+     */
+    public function smaller(string $bytes, string $filename, int $maxBytes): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->postMultipart('api/v1/documents/smaller', [
+            ['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document'],
+            ['name' => 'max_bytes', 'contents' => (string) $maxBytes],
+        ], 120));
+    }
+
+    public function smallerStatus(string $id): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/smaller/'.rawurlencode($id)));
+    }
+
+    /** @return array{bytes: string, content_type: string, filename: ?string} */
+    public function smallerFile(string $id): array
+    {
+        return $this->client->getBytes('api/v1/documents/smaller/'.rawurlencode($id).'/file');
+    }
+
+    /** smaller(), then the answer. ⚠ FROM A QUEUED JOB ONLY, as readAndWait(). Still pending after `$seconds`: as it is. */
+    public function smallerAndWait(string $bytes, string $filename, int $maxBytes, int $seconds = 300): DocumentToolRun
+    {
+        $run = $this->smaller($bytes, $filename, $maxBytes);
+        for ($until = microtime(true) + $seconds; $run->isPending() && microtime(true) < $until;) {
+            usleep(1_500_000);
+            $run = $this->smallerStatus($run->id);
+        }
+
+        return $run;
     }
 
     /**
