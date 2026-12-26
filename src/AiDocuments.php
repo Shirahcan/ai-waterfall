@@ -766,6 +766,30 @@ class AiDocuments
         return $this->filledForm('finish', $pdf, $values, $more);
     }
 
+    /**
+     * A government form checked by its OWN rules (1.142.0): the scripts behind its Validate button, run by ai-service, and
+     * every problem they find at once, in the form's own words. No AI, answered at once, nothing stored.
+     *
+     * ⚠ It is a check, not the validation the government asks for: it makes no barcode and marks nothing. Say so where you
+     * show it. NULL: the form carries no rules of its own, which is NOT "nothing is wrong".
+     *
+     * @return null|array{complete: bool, validated: bool,
+     *     problems: list<array{field_id: string, kind: string, label: string, place: string, question: string, said: list<string>}>}
+     *     `validated`: the copy says somebody has already pressed Validate in Adobe and passed. `kind`: missing | wrong
+     */
+    public function checkForm(string $pdf): ?array
+    {
+        $a = $this->client->postMultipart('api/v1/documents/form/check', [['name' => 'file', 'contents' => $pdf, 'filename' => 'form.pdf']], 90);
+        if (($a['has_rules'] ?? null) === false) {
+            return null;
+        }
+        if (! is_bool($a['complete'] ?? null) || ! is_array($a['problems'] ?? null) || $a['complete'] !== ($a['problems'] === [])) {
+            throw new \UnexpectedValueException("ai-service's form check came without its answer.");
+        }
+
+        return ['complete' => $a['complete'], 'validated' => ($a['validated'] ?? false) === true, 'problems' => $a['problems']];
+    }
+
     private function filledForm(string $how, string $pdf, array $values, array $more = []): array
     {
         $a = $this->client->postMultipart('api/v1/documents/form/'.$how, [

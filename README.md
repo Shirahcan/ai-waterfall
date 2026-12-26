@@ -1117,6 +1117,13 @@ or `true`; a list takes its choice's `value`, not its words.
 `finishForm($pdf, $values, ['F[0].Signature[0]' => $png])` (1.141.0) gives the same form signed and final. It refuses a form
 Adobe draws or one with a barcode, and a signature whose box is not there.
 
+### A government form checked by its own rules (1.142.0)
+
+`documents()->checkForm($pdf)` runs the scripts behind the form's own Validate button, without Adobe, and gives `complete`
+and every one of its `problems` at once (`field_id`, `kind`: missing or wrong, `question` and `said` in the form's own
+words). ⚠ It is a check only: it makes no barcode and marks nothing, so tell people they still press Validate in Adobe.
+`null` means the form carries no rules, never "nothing is wrong". `validated` says the copy was already validated in Adobe.
+
 ### A seal inside a finished PDF (1.116.0)
 
 `documents()->seal($pdf, 'reason')` gives the sealed file, or NULL when ai-service has no certificate: keep the file and

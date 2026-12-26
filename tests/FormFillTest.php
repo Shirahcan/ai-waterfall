@@ -56,6 +56,29 @@ class FormFillTest extends TestCase
         $this->assertSame(2, substr_count($body, 'name="signatures[]"'));
     }
 
+    /** 1.142.0 */
+    public function test_a_form_is_checked_by_its_own_rules(): void
+    {
+        $problem = ['field_id' => 'form1.A', 'kind' => 'missing', 'label' => 'Family name', 'place' => '', 'question' => '1. Family name', 'said' => []];
+        $said = $this->client(['has_rules' => true, 'complete' => false, 'validated' => false, 'problems' => [$problem]])->documents()->checkForm('%PDF-form');
+        $this->assertSame(['complete' => false, 'validated' => false, 'problems' => [$problem]], $said);
+        $this->assertStringEndsWith('/api/v1/documents/form/check', (string) $this->sent[0]['request']->getUri());
+        $this->assertNull($this->client(['has_rules' => false])->documents()->checkForm('%PDF-form'));
+    }
+
+    /** An answer that contradicts itself, or none, is never "your form is fine". */
+    public function test_a_check_without_its_answer_is_refused(): void
+    {
+        foreach ([[], ['has_rules' => true], ['has_rules' => true, 'complete' => false, 'problems' => []], ['has_rules' => true, 'complete' => true]] as $answer) {
+            try {
+                $this->client($answer)->documents()->checkForm('%PDF-form');
+                $this->fail('It was taken for an answer.');
+            } catch (\UnexpectedValueException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     /** @return array<string, array{0: array<string, mixed>}> */
     public static function broken(): array
     {
