@@ -2,6 +2,8 @@
 
 namespace Shirahcan\AiClient;
 
+use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
+
 /**
  * Document tools on ai-service (1.98.0; plan document-tools-2026-12-21). First: a document's language, so a product
  * can offer a translated view to a reader who does not read it.
@@ -14,6 +16,9 @@ namespace Shirahcan\AiClient;
  */
 class AiDocuments
 {
+    /** The key a document read is canned under ({@see AiClient::cannedWhen()}). */
+    public const READ_TASK = 'shared.document.read_data';
+
     public function __construct(private AiClient $client) {}
 
     public function language(string $bytes, string $filename): DocumentLanguage
@@ -244,6 +249,12 @@ class AiDocuments
      */
     public function read(string $bytes, string $filename, string|array $fields, bool $fresh = false): DocumentRead
     {
+        // A test walk's stand-in reading: {"values": {"expiry_date": {"value": "2025-06-30", ...}}}.
+        if (is_array($canned = $this->client->cannedAnswer(self::READ_TASK))) {
+            return DocumentRead::fromAnswer(['id' => AiClient::CANNED, 'status' => DocumentToolRun::READY,
+                'metadata' => ['provider' => AiClient::CANNED, 'model' => AiClient::CANNED]] + $canned);
+        }
+
         return DocumentRead::fromAnswer($this->client->postMultipart('api/v1/documents/read', array_values(array_filter([
             ['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document'],
             is_string($fields) ? ['name' => 'set', 'contents' => $fields]
@@ -322,5 +333,114 @@ class AiDocuments
     public function generateFile(string $id): array
     {
         return $this->client->getBytes('api/v1/documents/generate/'.rawurlencode($id).'/file');
+    }
+
+    /**
+     * PDFs put together from pages (1.116.0): join, split, reorder, turn, leave out, make smaller. No AI. One PDF for each
+     * output. A signed, locked or government form file fails with the reason. Queued: poll pagesStatus(); its
+     * `metadata.outputs` has each one's name, pages, bytes and `fits` (false: as small as it stays readable, and still
+     * over `$maxBytes`). For a screen a person arranges pages on, mount `PageToolRoutes` instead.
+     *
+     * @param  list<array{name: string, bytes: string}>  $files  1 to 20 PDFs or photos, 40 MB together
+     * @param  list<array{name?: string, pages: list<array{file: int, page: int, rotate?: int}>}>  $outputs  `file` from 0, `page` from 1
+     */
+    public function pages(array $files, array $outputs, ?int $maxBytes = null): DocumentToolRun
+    {
+        $parts = array_map(fn ($f) => ['name' => 'files[]', 'contents' => $f['bytes'], 'filename' => $f['name'] !== '' ? $f['name'] : 'document'], array_values($files));
+        $parts[] = ['name' => 'outputs', 'contents' => (string) json_encode(array_values($outputs), JSON_UNESCAPED_UNICODE)];
+        if ($maxBytes !== null) {
+            $parts[] = ['name' => 'max_bytes', 'contents' => (string) $maxBytes];
+        }
+
+        return DocumentToolRun::fromAnswer($this->client->postMultipart('api/v1/documents/pages', $parts, 120));
+    }
+
+    public function pagesStatus(string $id): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/pages/'.rawurlencode($id)));
+    }
+
+    /** @return array{bytes: string, content_type: string, filename: ?string} */
+    public function pagesFile(string $id, int $output = 0): array
+    {
+        return $this->client->getBytes('api/v1/documents/pages/'.rawurlencode($id).'/file?output='.$output);
+    }
+
+    /**
+     * A phone photo of a paper as a clean page (1.116.0): cut to the paper, straight, evenly lit. A model is asked where the
+     * paper is only when that is not plain to see; not sure, and the photo is kept whole (`metadata.cropped` false).
+     * JPEG, PNG, WebP or HEIC. Queued: poll tidyPhotoStatus().
+     */
+    public function tidyPhoto(string $bytes, string $filename): DocumentToolRun
+    {
+        return $this->lookedAt('photo', $bytes, $filename);
+    }
+
+    public function tidyPhotoStatus(string $id): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/photo/'.rawurlencode($id)));
+    }
+
+    /** @return array{bytes: string, content_type: string, filename: ?string} */
+    public function tidyPhotoFile(string $id): array
+    {
+        return $this->client->getBytes('api/v1/documents/photo/'.rawurlencode($id).'/file');
+    }
+
+    /**
+     * Whether a PDF or photo can be read (1.116.0). `metadata`: verdict (good, look, poor), problems, and the pages they are
+     * on. ⚠ It advises, it never refuses: the only copy of a paper may be a bad one. To check what people upload, use
+     * `CheckDocumentQualityJob`, which keeps the answer beside the document. Queued: poll qualityStatus().
+     */
+    public function quality(string $bytes, string $filename): DocumentToolRun
+    {
+        return $this->lookedAt('quality', $bytes, $filename);
+    }
+
+    public function qualityStatus(string $id): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/quality/'.rawurlencode($id)));
+    }
+
+    /**
+     * A seal inside a finished PDF (1.116.0): any reader then says whether the file changed since. No AI, answered at once.
+     * Null when ai-service has no certificate to seal with: say so, never call that file sealed.
+     */
+    public function seal(string $pdf, string $reason = ''): ?FilledDocument
+    {
+        try {
+            return FilledDocument::fromAnswer($this->client->postMultipart('api/v1/documents/seal', [
+                ['name' => 'file', 'contents' => $pdf, 'filename' => 'document.pdf'],
+                ['name' => 'reason', 'contents' => $reason],
+            ], 60));
+        } catch (AiRequestRefusedException $e) {
+            if ($e->errorCode === 'no_certificate') {
+                return null;
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Whether a PDF somebody brings is sealed, unchanged since, and sealed by us.
+     *
+     * @return array{sealed: bool, unchanged: ?bool, ours: ?bool, by: ?string, at: ?string}
+     */
+    public function checkSeal(string $pdf): array
+    {
+        $a = $this->client->postMultipart('api/v1/documents/seal/check', [['name' => 'file', 'contents' => $pdf, 'filename' => 'document.pdf']], 60);
+
+        return ['sealed' => (bool) ($a['sealed'] ?? false), 'unchanged' => $a['unchanged'] ?? null, 'ours' => $a['ours'] ?? null,
+            'by' => $a['by'] ?? null, 'at' => $a['at'] ?? null];
+    }
+
+    /** Measured first; a model only settles a doubt, and never while the product has paused paid AI. */
+    private function lookedAt(string $tool, string $bytes, string $filename): DocumentToolRun
+    {
+        return DocumentToolRun::fromAnswer($this->client->postMultipart('api/v1/documents/'.$tool, [
+            ['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document'],
+            ['name' => 'look', 'contents' => AiClient::pausedReason() === null ? 'auto' : 'never'],
+        ], 60));
     }
 }

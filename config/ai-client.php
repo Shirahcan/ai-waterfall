@@ -153,6 +153,11 @@ return [
         'scans_keep_their_look' => (bool) env('AI_DOCUMENT_LANGUAGES_SCANS_KEEP_THEIR_LOOK', false),
     ],
 
+    // Whether an upload can be read (1.116.0): the queue of the check. Somebody is waiting on the page, so not a slow lane.
+    'document_quality' => [
+        'queue' => env('AI_DOCUMENT_QUALITY_QUEUE'),
+    ],
+
     // Fillable documents (1.108.0): the queue that makes the finished file. Empty: the default queue.
     'fillable' => [
         'queue' => env('AI_FILLABLE_QUEUE'),
