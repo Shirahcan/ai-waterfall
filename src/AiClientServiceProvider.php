@@ -116,6 +116,14 @@ class AiClientServiceProvider extends ServiceProvider
                 ->by('read-aloud-poll:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
         }
 
+        // Twenty photos chosen at once is one press; every one is then asked after each second or two.
+        foreach ([Laravel\PageTools\PageToolRoutes::LIMITER => 60, Laravel\PageTools\PageToolRoutes::POLL_LIMITER => 600] as $limiter => $aMinute) {
+            if (RateLimiter::limiter($limiter) === null) {
+                RateLimiter::for($limiter, fn ($request) => Limit::perMinute($aMinute)
+                    ->by($limiter.':'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+            }
+        }
+
         if ($this->app->runningInConsole()) {
             $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class, Laravel\DocumentLanguages\DetectDocumentLanguagesCommand::class]);
         }
@@ -137,6 +145,11 @@ class AiClientServiceProvider extends ServiceProvider
             // 1.107.0: corrections, reports and each reader's language.
             __DIR__.'/../database/migrations/2026_12_22_000002_people_correct_document_languages.php' => database_path('migrations/2026_12_22_000002_people_correct_document_languages.php'),
         ], 'ai-client-document-languages');
+
+        // Whether each upload can be read (1.116.0). Published on request.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_26_000002_create_ai_document_qualities_table.php' => database_path('migrations/2026_12_26_000002_create_ai_document_qualities_table.php'),
+        ], 'ai-client-document-quality');
 
         // Fillable documents (1.108.0): templates, requests, answers and their trail. Published on request.
         $this->publishes([

@@ -847,6 +847,37 @@ $read->values['expiry_date'];   // value, page, words, sure (high|medium|low), c
 - The same file and fields are read once in seven days. Only because a person gave the document to be read, never on a timer.
 - Never put a value over something a person typed. `wasCutShort()`: only the first 12 pages were read.
 
+### Page tools: join, split, reorder, turn, make smaller, clean a photo (1.116.0)
+
+A product adds one line inside its signed-in group, behind its own switch, and draws `PageTools` from
+`@shirahcan/ai-ui/documents`. There is no table and no job: the work is queued in ai-service, kept there seven days, and
+opens only for the person who asked.
+
+```php
+Route::middleware(['auth:...', 'my-switch'])->group(fn () => PageToolRoutes::mount());   // ai/page-tools/{pages,photo}
+```
+
+- To put a result somewhere, take the run's id from the page: `PageToolRuns::isFor($id, $user)`, then `documents()->pagesFile($id, $output)`.
+- From your own code: `documents()->pages($files, $outputs, $maxBytes)` and `tidyPhoto()`. No AI for pages; a photo asks a
+  model only when it is not plain where the paper is.
+
+### Can this upload be read? (1.116.0)
+
+```php
+// php artisan vendor:publish --tag=ai-client-document-quality && php artisan migrate; bind DocumentLanguageSource (above)
+CheckDocumentQualityJob::dispatch($ref);              // when a person has just sent it, never on a timer
+app(DocumentQualities::class)->notes($refs);          // by ref: only what is worth saying, for ai-ui's DocumentQualityNote
+app(DocumentQualities::class)->forget($ref);          // replaced under the same ref, or deleted
+```
+
+⚠ It advises. Never refuse a document on it. `AI_DOCUMENT_QUALITY_QUEUE` names a queue your workers serve: somebody is waiting.
+
+### A seal inside a finished PDF (1.116.0)
+
+`documents()->seal($pdf, 'reason')` gives the sealed file, or NULL when ai-service has no certificate: keep the file and
+never call it sealed. ⚠ Seal LAST: anything done to the file afterwards breaks the seal, which is its purpose.
+`checkSeal($pdf)` says `sealed`, `unchanged` and `ours` for a copy somebody brings.
+
 ### Any upload made fillable (1.108.0)
 
 ```php
