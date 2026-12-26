@@ -919,6 +919,7 @@ tables with `vendor:publish --tag=ai-client-document-notes`.
 ```php
 DocumentNoteRoutes::mount('documents/{document}/notes', [MyController::class, 'notes']);   // for ai-ui's DocumentNotes
 app(DocumentNotes::class)->open($refs, team: true);   // by ref: how many are open, for a badge on a list
+app(DocumentNotes::class)->tally($refs, team: false);  // the finished ones counted too (1.123.0)
 app(DocumentNotes::class)->send($ref, $person);       // every open private note: a file sent back takes its notes along
 app(DocumentNotes::class)->forget($ref);              // the document was deleted
 ```

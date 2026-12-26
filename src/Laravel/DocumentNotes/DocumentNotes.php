@@ -48,9 +48,21 @@ final class DocumentNotes
      */
     public function open(array $refs, bool $team): array
     {
-        return $refs === [] ? [] : DB::table(self::TABLE)->whereIn('document_ref', $refs)->whereNull('done_at')
-            ->when(! $team, fn ($q) => $q->whereNotNull('sent_at'))
-            ->groupBy('document_ref')->selectRaw('document_ref, count(*) as n')->pluck('n', 'document_ref')->map(fn ($n) => (int) $n)->all();
+        return array_filter(array_map(fn (array $t) => $t['open'], $this->tally($refs, $team)));
+    }
+
+    /**
+     * The same with the finished ones counted too, so a list can still offer to read them (1.123.0).
+     *
+     * @param  list<string>  $refs
+     * @return array<string, array{open: int, all: int}> by ref; a document with none is absent
+     */
+    public function tally(array $refs, bool $team): array
+    {
+        return $refs === [] ? [] : DB::table(self::TABLE)->whereIn('document_ref', $refs)
+            ->when(! $team, fn ($q) => $q->whereNotNull('sent_at'))->groupBy('document_ref')
+            ->selectRaw('document_ref, count(*) as every, sum(case when done_at is null then 1 else 0 end) as waiting')->get()
+            ->mapWithKeys(fn ($r) => [$r->document_ref => ['open' => (int) $r->waiting, 'all' => (int) $r->every]])->all();
     }
 
     /** @param  array{page: int, x: float, y: float, w?: ?float, h?: ?float}  $place */

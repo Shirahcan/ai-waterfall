@@ -87,6 +87,8 @@ class DocumentNotesTest extends TestCase
         $this->assertSame(['answered', $id], self::$happened[1]);
         $this->assertSame([[], ['p1' => 1]], [$this->notes()->open(['p1', 'p2'], false), $this->notes()->open(['p1', 'p2'], true)]);
 
+        $this->assertSame(['p1' => ['open' => 0, 'all' => 1]], $this->notes()->tally(['p1', 'p2'], false));
+
         // They cannot place, send, reword or remove one, nor reach a private one.
         foreach ([['POST', ''], ['POST', '/send'], ['PUT', "/$id"], ['DELETE', "/$id"]] as [$method, $end]) {
             $this->json($method, 'papers/p1/notes'.$end, ['page' => 1, 'x' => 0, 'y' => 0, 'text' => 'x'])->assertForbidden();
