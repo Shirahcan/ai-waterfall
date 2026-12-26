@@ -280,6 +280,35 @@ class AiDocuments
         return array_values((array) ($this->client->getJson('api/v1/documents/field-sets')['sets'] ?? []));
     }
 
+    /**
+     * What changed between two versions of a document (1.115.0): PDF, Word, a scan or a photo, in any mix. Code finds the
+     * changes; a model only says what each means, in `$language`. Only call it because a person asked. Queued: poll
+     * comparisonStatus(). For a screen, use `Laravel\Documents\Comparisons` and ai-ui's `CompareView`.
+     *
+     * While your product has paid AI paused (AiClient::pauseWhen()), it is compared without any: the changes in text files
+     * are all there, unexplained, and scanned pages come back as unread.
+     */
+    public function compare(string $before, string $beforeName, string $after, string $afterName, string $language = 'English'): DocumentComparison
+    {
+        return DocumentComparison::fromAnswer($this->client->postMultipart('api/v1/documents/compare', [
+            ['name' => 'before', 'contents' => $before, 'filename' => $beforeName !== '' ? $beforeName : 'document'],
+            ['name' => 'after', 'contents' => $after, 'filename' => $afterName !== '' ? $afterName : 'document'],
+            ['name' => 'language', 'contents' => $language],
+            ['name' => 'ai', 'contents' => AiClient::pausedReason() !== null ? '0' : '1'],
+        ], 60));
+    }
+
+    public function comparisonStatus(string $id): DocumentComparison
+    {
+        return DocumentComparison::fromAnswer($this->client->getJson('api/v1/documents/compare/'.rawurlencode($id)));
+    }
+
+    /** One side as the PDF every position refers to. @return array{bytes: string, content_type: string, filename: ?string} */
+    public function comparisonFile(string $id, string $side): array
+    {
+        return $this->client->getBytes('api/v1/documents/compare/'.rawurlencode($id).'/file?side='.rawurlencode($side));
+    }
+
     public function editStatus(string $id): DocumentToolRun
     {
         return DocumentToolRun::fromAnswer($this->client->getJson('api/v1/documents/edit/'.rawurlencode($id)));

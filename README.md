@@ -847,6 +847,26 @@ $read->values['expiry_date'];   // value, page, words, sure (high|medium|low), c
 - The same file and fields are read once in seven days. Only because a person gave the document to be read, never on a timer.
 - Never put a value over something a person typed. `wasCutShort()`: only the first 12 pages were read.
 
+### What changed between two versions (1.115.0)
+
+`Laravel\Documents\Comparisons` with ai-ui's `CompareView`: three routes of yours, no table.
+
+```php
+// POST: check that the reader may open BOTH files first
+return response()->json($comparisons->start((string) $user->id, ['bytes' => $a, 'name' => 'Agreement sent.docx'],
+    ['bytes' => $b, 'name' => 'Agreement signed.pdf'], about: ['case' => $case->id]), 202);
+// GET {id}: ask again every few seconds until status is ready or failed
+return response()->json($comparisons->state((string) $user->id, $id));
+// GET {id}/file?side=before|after: the pages the marks are drawn on
+return response($comparisons->file((string) $user->id, $id, $request->query('side')), 200, ['Content-Type' => 'application/pdf']);
+```
+
+- PDF, Word, a scan or a photo, in any mix. Code finds the changes; a model only says what each one means.
+- The `id` is sealed to the reader who asked. `about()` gives back what you passed, to check again that they may see it.
+- "Nothing changed" (`comparison.same`) is only true when every page of both was read; `unread` names the pages that were not.
+- Only because a person asked, never on a timer. Deleted after seven days.
+- In a job or a tool: `$client->documents()->compare(...)`, `comparisonStatus($id)->changes()`.
+
 ### Any upload made fillable (1.108.0)
 
 ```php
