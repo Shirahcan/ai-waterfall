@@ -34,14 +34,17 @@ final class CheckUploads
             return $next($request);
         }
         // Before the route has it: a route may move the file away.
-        $held = array_map(fn (UploadedFile $file): ?string => $this->quietly(fn () => $this->checks->hold($file)), $files);
         $this->store->startListening();
+        $held = array_map(fn (UploadedFile $file): ?string => $this->quietly(fn () => $this->checks->hold($file)), $files);
         $accepted = false;
         try {
             $response = $next($request);
             $accepted = $response->isSuccessful();
         } finally {
             $own = $this->store->askedSinceListening();
+            if (! $accepted) {
+                $this->quietly(fn () => $this->store->forgetStoredSinceListening());
+            }
             if (! $accepted || $own !== []) {
                 $this->quietly(fn () => array_map($this->checks->release(...), array_filter($held)));
             }

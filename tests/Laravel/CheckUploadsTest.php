@@ -42,6 +42,13 @@ class CheckUploadsTest extends TestCase
             });
             Route::post('takes-many', fn () => response()->json(['ok' => true]));
             Route::post('refuses', fn () => response()->json(['message' => 'No.'], 422));
+            foreach (['stores' => 200, 'stores-then-refuses' => 422] as $path => $status) {
+                Route::post($path, function (DocumentQualities $store) use ($status) {
+                    $store->stored('doc-1', (string) file_get_contents(request()->file('file')->getRealPath()));
+
+                    return response()->json(['ok' => true], $status);
+                });
+            }
             Route::post('asks-itself', function (DocumentQualities $store) {
                 $store->ask('checklist:7');
 
@@ -96,6 +103,38 @@ class CheckUploadsTest extends TestCase
         $this->assertCount(3, $passes);
         $this->assertSame('', $passes[1]);
         $this->assertCount(2, $this->waiting());
+    }
+
+    /** The note used to be the sender's alone, in that tab, and was gone the next day. */
+    public function test_the_answer_belongs_to_the_document_wherever_and_whenever_it_is_stored(): void
+    {
+        $store = app(DocumentQualities::class);
+        $bytes = "\xFF\xD8\xFF a photo";
+        $this->post('stores', ['file' => $this->photo()])->assertOk();
+        $this->assertSame([], $store->notesOnStored(['doc-1']), 'nobody else is told it is being looked at');
+        $job = Queue::pushed(CheckDocumentQualityJob::class)->first();
+        $store->checking($job->ref, 'q1', hash('sha256', $bytes));
+        $store->remember($job->ref, ['verdict' => 'poor', 'problems' => ['blurry']]);
+        $this->assertSame(['blurry'], $store->notesOnStored(['doc-1', null, 'never-checked'])['doc-1']['problems']);
+
+        // A copy, or the same file kept days later: no upload around it, and no second check.
+        $this->travel(9)->days();
+        $store->startListening();
+        $store->stored('copy', $bytes);
+        $store->stored('other', 'a file nobody checked');
+        $this->assertSame('poor', $store->notesOnStored(['copy', 'other'])['copy']['verdict']);
+        $this->assertNull($store->state('stored:other'));
+        Queue::assertPushed(CheckDocumentQualityJob::class, 1);
+
+        $store->removed('copy');
+        $this->assertSame(['doc-1'], array_keys($store->notesOnStored(['copy', 'doc-1'])));
+    }
+
+    public function test_a_document_stored_by_an_upload_that_was_then_refused_waits_for_nothing(): void
+    {
+        $this->post('stores-then-refuses', ['file' => $this->photo()])->assertStatus(422);
+
+        $this->assertNull(app(DocumentQualities::class)->state('stored:doc-1'));
     }
 
     /** ai-service refuses one over 15 MB, and every such upload was reported as an error. */

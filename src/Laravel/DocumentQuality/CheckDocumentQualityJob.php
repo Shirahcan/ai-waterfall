@@ -78,7 +78,7 @@ class CheckDocumentQualityJob implements ShouldQueue
 
             return null;
         }
-        $store->checking($this->ref);
+        $store->checking($this->ref, null, hash('sha256', $file['bytes']));
 
         return $ai->documents()->quality($file['bytes'], $file['name']);
     }

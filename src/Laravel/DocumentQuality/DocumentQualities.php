@@ -21,12 +21,96 @@ final class DocumentQualities
 
     public const FAILED = 'failed';
 
+    /** A file where the product stores it, by the id it is stored under (1.138.0): {@see stored()}. */
+    public const STORED = 'stored:';
+
     /** @var list<string> asked about during this request ({@see CheckUploads}); one store a request, bound as scoped */
     private array $asked = [];
 
+    /** @var array<string, true> the files this request brought, by hash: they are about to be checked */
+    private array $arriving = [];
+
+    /** @var list<string> */
+    private array $storedSinceListening = [];
+
     public function startListening(): void
     {
-        $this->asked = [];
+        $this->asked = $this->arriving = $this->storedSinceListening = [];
+    }
+
+    public function arriving(string $bytes): void
+    {
+        $this->arriving[hash('sha256', $bytes)] = true;
+    }
+
+    /** The upload was refused after all: nothing is said of what it stored. */
+    public function forgetStoredSinceListening(): void
+    {
+        array_map($this->forget(...), $this->storedSinceListening);
+        $this->storedSinceListening = [];
+    }
+
+    /**
+     * The product has just stored this file under this id (1.138.0). Call it from the ONE place your files are stored
+     * through, for every file: the answer then belongs to the document, for everybody who can open it, on any device.
+     *
+     * It is found by the file itself, so it also holds for a copy, and for a file kept only later (an application sent
+     * after its papers were chosen). A file nobody checked gets nothing. Never fatal, and it asks nothing of a model.
+     */
+    public function stored(string $id, string $bytes): void
+    {
+        try {
+            $hash = hash('sha256', $bytes);
+            if (isset($this->arriving[$hash])) {
+                $this->checking(self::STORED.$id, null, $hash);
+                $this->storedSinceListening[] = self::STORED.$id;
+
+                return;
+            }
+            $known = DB::table(self::TABLE)->where('content_hash', $hash)->where(fn ($q) => $q->where('status', self::READY)
+                ->orWhere(fn ($r) => $r->where('status', self::CHECKING)->where('updated_at', '>=', now()->subMinutes(10))))
+                ->orderByDesc('checked_at')->first();
+            if ($known !== null) {
+                $this->write(self::STORED.$id, ['content_hash' => $hash] + self::answerOf($known));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** The stored document was deleted. Never fatal. */
+    public function removed(string $id): void
+    {
+        try {
+            $this->forget(self::STORED.$id);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
+     * What to say beside these stored documents, by the id each is stored under: found, never "checking", because whoever
+     * reads it need not be the person who has just sent it.
+     *
+     * @param  iterable<string|null>  $ids
+     * @return array<string, array<string, mixed>>
+     */
+    public function notesOnStored(iterable $ids): array
+    {
+        $refs = [];
+        foreach ($ids as $id) {
+            if ((string) $id !== '') {
+                $refs[self::STORED.$id] = (string) $id;
+            }
+        }
+        $out = [];
+        foreach ($this->notes(array_keys($refs)) as $ref => $note) {
+            if ($note['status'] === self::READY) {
+                $out[$refs[$ref]] = $note;
+            }
+        }
+
+        return $out;
     }
 
     /** @return list<string> */
@@ -84,9 +168,10 @@ final class DocumentQualities
         return $row === null ? null : ['status' => (string) $row->status, 'check_id' => $row->check_id];
     }
 
-    public function checking(string $ref, ?string $checkId = null): void
+    /** @param  ?string  $hash  SHA-256 of the file, once known: its answer goes to every stored copy of it */
+    public function checking(string $ref, ?string $checkId = null, ?string $hash = null): void
     {
-        $this->write($ref, ['status' => self::CHECKING, 'check_id' => $checkId, 'error' => null]);
+        $this->write($ref, ['status' => self::CHECKING, 'check_id' => $checkId, 'error' => null] + ($hash === null ? [] : ['content_hash' => $hash]));
     }
 
     /** @param  array{verdict?: string, problems?: list<string>, pages?: list<array{page: int, problems: list<string>}>}  $said */
@@ -97,17 +182,36 @@ final class DocumentQualities
             'problems' => json_encode(array_values((array) ($said['problems'] ?? []))),
             'pages' => json_encode(array_values(array_filter((array) ($said['pages'] ?? []), fn ($p) => ($p['problems'] ?? []) !== []))),
             'check_id' => null, 'error' => null, 'checked_at' => now()]);
+        $this->tellStored($ref);
     }
 
     public function failed(string $ref, string $why): void
     {
         $this->write($ref, ['status' => self::FAILED, 'check_id' => null, 'error' => mb_substr($why, 0, 255)]);
+        $this->tellStored($ref);
     }
 
     /** A document replaced under its ref, or deleted: the old answer must not describe the new file. */
     public function forget(string $ref): void
     {
         DB::table(self::TABLE)->where('document_ref', $ref)->delete();
+    }
+
+    /** The stored documents that wait for this file's answer get it. */
+    private function tellStored(string $ref): void
+    {
+        $row = DB::table(self::TABLE)->where('document_ref', $ref)->first();
+        if (($row->content_hash ?? null) !== null) {
+            DB::table(self::TABLE)->where('content_hash', $row->content_hash)->where('status', self::CHECKING)
+                ->where('document_ref', 'like', self::STORED.'%')->update(self::answerOf($row) + ['updated_at' => now()]);
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private static function answerOf(object $row): array
+    {
+        return ['status' => $row->status, 'verdict' => $row->verdict, 'problems' => $row->problems, 'pages' => $row->pages,
+            'check_id' => null, 'error' => $row->error, 'checked_at' => $row->checked_at];
     }
 
     /** @param  array<string, mixed>  $values */

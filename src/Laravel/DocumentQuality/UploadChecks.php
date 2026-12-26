@@ -39,6 +39,7 @@ final class UploadChecks
         $ref = self::PREFIX.Str::lower(Str::random(40));
         File::ensureDirectoryExists(self::folder(), 0700);
         File::put(self::path($ref), $bytes);
+        $this->store->arriving($bytes);
 
         return $ref;
     }
@@ -117,8 +118,9 @@ final class UploadChecks
                 File::delete($file->getPathname());
             }
         }
-        // The answer is for the person who is on the page, not a record of the document.
-        DB::table(DocumentQualities::TABLE)->where('document_ref', 'like', self::PREFIX.'%')->where('updated_at', '<', now()->subDay())->delete();
+        // This answer is the sender's; the stored document has its own (DocumentQualities::stored()). Kept a month, because
+        // some files are stored only when an application is sent, days after they were chosen.
+        DB::table(DocumentQualities::TABLE)->where('document_ref', 'like', self::PREFIX.'%')->where('updated_at', '<', now()->subDays(30))->delete();
     }
 
     private static function folder(): string

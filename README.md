@@ -1091,6 +1091,11 @@ it in a middleware of your own that holds your switch), call `UploadCheckRoutes:
 has an account.
 
 - A file over 15 MB, ai-service's own limit, is not looked at and has no pass (1.137.0; it was sent, refused and reported).
+- **The note stays with the document (1.138.0).** Publish the tag again and migrate (one added column), then call
+  `app(DocumentQualities::class)->stored($storedId, $bytes)` in the one place your files are stored through, for every
+  file, and `removed($storedId)` where they are deleted. `notesOnStored($ids)` then says it to everybody who can open the
+  document, on any device; draw it with ai-ui's `UploadCheckNote` (`quality`, `reviewer`). It is found by the file itself, so
+  copies have it too, and so does a file stored only later (up to a month). Give `notesOnStored` only ids that reader may open.
 - A copy waits on this machine until the check has taken it, then it is deleted. The worker must be on the same machine.
 - The upload's answer carries `X-Upload-Checks`: a sealed pass for each file. Forward or expose that header if you proxy.
 - A route that calls `DocumentQualities::ask()` for its own document is checked once, and the pass is for that answer.
