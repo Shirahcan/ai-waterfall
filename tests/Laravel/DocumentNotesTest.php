@@ -197,12 +197,15 @@ class DocumentNotesTest extends TestCase
         $this->mock(AiDocuments::class, function ($m) {
             $m->shouldReceive('noteDraft')->once()->with('%PDF-lease', 'document.pdf', ['page' => 4, 'x' => 0.6, 'y' => 0.8, 'w' => null, 'h' => null], 'Lease', 'sign', 'fr')
                 ->andReturn(['id' => 'run-1', 'status' => 'queued', 'note' => null]);
-            $m->shouldReceive('noteDraftStatus')->once()->with('run-1')->andReturn(['id' => 'run-1', 'status' => 'ready', 'note' => 'Signez ici.']);
+            $m->shouldReceive('noteDraftStatus')->twice()->with('run-1')
+                ->andReturn(['id' => 'run-1', 'status' => 'running', 'note' => null], ['id' => 'run-1', 'status' => 'ready', 'note' => 'Signez ici.']);
         });
         $draft = $this->postJson('papers/p1/notes/draft', ['page' => 4, 'x' => 0.6, 'y' => 0.8, 'text' => ' sign ', 'locale' => 'fr'])
-            ->assertOk()->assertJsonPath('data.ready', false)->json('data.draft');
+            ->assertOk()->assertJsonPath('data.ready', false)->assertJsonMissingPath('data.pending')->json('data.draft');
         $this->assertStringNotContainsString('run-1', $draft);
-        $this->getJson('papers/p1/notes/draft?draft='.urlencode($draft))->assertOk()->assertJsonPath('data.ready', true)->assertJsonPath('data.text', 'Signez ici.');
+        // Still being written: 202 `pending`, so whoever asks may ask the same address again.
+        $this->getJson('papers/p1/notes/draft?draft='.urlencode($draft))->assertStatus(202)->assertJsonPath('data.pending', true)->assertJsonPath('data.ready', false);
+        $this->getJson('papers/p1/notes/draft?draft='.urlencode($draft))->assertOk()->assertJsonMissingPath('data.pending')->assertJsonPath('data.ready', true)->assertJsonPath('data.text', 'Signez ici.');
         $this->assertSame(0, DB::table(DocumentNotes::TABLE)->count());
 
         $this->getJson('papers/p2/notes/draft?draft='.urlencode($draft))->assertNotFound();

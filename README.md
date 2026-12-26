@@ -975,6 +975,7 @@ itself is not changed. An Office file is laid out as a PDF first.
 
 A drafted note (1.128.0): with `drafts: true` and `about: 'Lease'` beside `file:`, the team can ask for a note about the place
 they pointed at (`AiDocuments::noteDraft()`, queued, ai-ui 1.216.0). It is only proposed: they read it, change it and save it.
+Asking after it answers 202 with `pending: true` until it is written (1.136.0), as every queued answer does.
 In a walk: `# ai-canned: shared.document.note_draft=...` with `{"note": "..."}`.
 
 - Your action decides who may open the document and hands `DocumentNoteAnswers` a `DocumentNoteReader`: are they the team, may

@@ -161,11 +161,16 @@ class DocumentNoteAnswers
             return $this->refuse('That draft is not there any more. Ask for a new one.', 404);
         }
 
-        return $this->proposed($who, fn () => app(AiDocuments::class)->noteDraftStatus($id));
+        return $this->proposed($who, fn () => app(AiDocuments::class)->noteDraftStatus($id), asked: true);
     }
 
-    /** @param  \Closure(): array{id: string, status: string, note: ?string}  $ask */
-    private function proposed(DocumentNoteReader $who, \Closure $ask): JsonResponse
+    /**
+     * Asked again while it is being written, it answers 202 `pending` (1.136.0): whoever asks (the page, a test walk) may
+     * simply ask the same address again. The first answer does not, since asking THAT again would start another draft.
+     *
+     * @param  \Closure(): array{id: string, status: string, note: ?string}  $ask
+     */
+    private function proposed(DocumentNoteReader $who, \Closure $ask, bool $asked = false): JsonResponse
     {
         try {
             $draft = $ask();
@@ -180,8 +185,11 @@ class DocumentNoteAnswers
             return $this->refuse('A note could not be drafted for this place. You can write it yourself.', 422);
         }
 
+        $ready = $draft['status'] === DocumentToolRun::READY;
+        $pending = $asked && ! $ready;
+
         return new JsonResponse(['success' => true, 'data' => ['draft' => Crypt::encryptString((string) json_encode([$who->ref, $who->person, $draft['id']])),
-            'ready' => $draft['status'] === DocumentToolRun::READY, 'text' => $draft['note']]]);
+            'ready' => $ready, 'text' => $draft['note']] + ($pending ? ['pending' => true] : [])], $pending ? 202 : 200);
     }
 
     /** @return array{page: int, x: float, y: float, w: ?float, h: ?float}  a box that runs off the page ends at its edge */
