@@ -846,6 +846,28 @@ DocumentJobRoutes::mount('assistant/document-jobs');   // inside the signed-in g
 - Publish the table: `php artisan vendor:publish --tag=ai-client-document-jobs`.
 - Only the person whose chat started a job polls it or gets its file; anyone else gets a 404.
 
+### The same file sent twice (1.125.0)
+
+No AI and no call to ai-service: a hash of each file, in your own database, under the same refs as its language.
+
+```bash
+php artisan vendor:publish --tag=ai-client-document-fingerprints && php artisan migrate
+php artisan ai:documents-fingerprint --dry-run   # then without it, once: the files you already hold
+```
+
+```php
+$prints = app(DocumentFingerprints::class);
+$prints->rememberFile($ref, $upload->getRealPath());   // at upload; remember($ref, $bytes) when you hold the bytes
+$prints->copy($ref, $newRef);                          // you copied a file yourself
+$prints->forget($ref);                                 // deleted, or replaced under the same ref
+
+$prints->same($shown, $mayOpen);   // ['doc-1' => ['doc-7']]: doc-7 is exactly the same file as doc-1
+```
+
+- ⚠ `$mayOpen` is your permission check: pass only documents THIS reader may open. Naming any other tells them it exists.
+- It informs and never blocks: one file may answer two requests. ai-ui's `SameFileNote` draws it.
+- The backfill reads files through your `DocumentLanguageSource`.
+
 ### Office files seen as pages (1.111.0)
 
 Put `Shirahcan\AiClient\Laravel\Documents\ViewAsPdf` on the routes that serve files. A page then asks for the same

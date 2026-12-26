@@ -127,7 +127,7 @@ class AiClientServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class, Laravel\DocumentLanguages\DetectDocumentLanguagesCommand::class]);
+            $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class, Laravel\DocumentLanguages\DetectDocumentLanguagesCommand::class, Laravel\DocumentFingerprints\FingerprintDocumentsCommand::class]);
         }
 
         $this->publishes([
@@ -166,6 +166,11 @@ class AiClientServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../database/migrations/2026_12_26_000030_create_ai_document_notes_tables.php' => database_path('migrations/2026_12_26_000030_create_ai_document_notes_tables.php'),
         ], 'ai-client-document-notes');
+
+        // Each product document's fingerprint (1.125.0): the same file sent twice. Published on request.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_26_000001_create_ai_document_fingerprints_table.php' => database_path('migrations/2026_12_26_000001_create_ai_document_fingerprints_table.php'),
+        ], 'ai-client-document-fingerprints');
 
         // Fillable documents (1.108.0): templates, requests, answers and their trail. Published on request.
         $this->publishes([
