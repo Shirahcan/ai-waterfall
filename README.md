@@ -1114,6 +1114,8 @@ forms and plain ones. Everything else in the file stays the government's own, th
 stored. ⚠ The form comes back even when an answer did not go in, so read `nowhere` (no such box), `notAChoice` (none of
 that list's answers) and `tooLong` (written, but its end cannot be read on the page) and say so. A tick takes `1`, `yes`
 or `true`; a list takes its choice's `value`, not its words.
+`finishForm($pdf, $values, ['F[0].Signature[0]' => $png])` (1.141.0) gives the same form signed and final. It refuses a form
+Adobe draws or one with a barcode, and a signature whose box is not there.
 
 ### A seal inside a finished PDF (1.116.0)
 

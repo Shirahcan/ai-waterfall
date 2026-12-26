@@ -744,9 +744,34 @@ class AiDocuments
      */
     public function fillForm(string $pdf, array $values): array
     {
-        $a = $this->client->postMultipart('api/v1/documents/form/fill', [
+        return $this->filledForm('fill', $pdf, $values);
+    }
+
+    /**
+     * The same, signed and final (1.141.0): the answers and the drawn signatures are the page, and nobody can type in it any
+     * more. A form Adobe draws, or one with a barcode, is REFUSED (an AiException says so): made final it would be destroyed.
+     * So is a signature whose box the form does not have: the file would look finished, and be unsigned.
+     *
+     * @param  array<string, ?string>  $values
+     * @param  array<string, string>  $signatures  field id => a picture's bytes (PNG or JPEG)
+     * @return array{pdf: string, written: list<string>, nowhere: list<string>, notAChoice: list<string>, tooLong: list<string>}
+     */
+    public function finishForm(string $pdf, array $values, array $signatures = []): array
+    {
+        $more = [['name' => 'signed', 'contents' => json_encode(array_map('strval', array_keys($signatures)), JSON_THROW_ON_ERROR)]];
+        foreach (array_values($signatures) as $n => $picture) {
+            $more[] = ['name' => 'signatures[]', 'contents' => $picture, 'filename' => "signature{$n}.png"];
+        }
+
+        return $this->filledForm('finish', $pdf, $values, $more);
+    }
+
+    private function filledForm(string $how, string $pdf, array $values, array $more = []): array
+    {
+        $a = $this->client->postMultipart('api/v1/documents/form/'.$how, [
             ['name' => 'file', 'contents' => $pdf, 'filename' => 'form.pdf'],
             ['name' => 'values', 'contents' => json_encode((object) $values, JSON_THROW_ON_ERROR)],
+            ...$more,
         ], 90);
         $made = base64_decode((string) ($a['file'] ?? ''), true);
         if ($made === false || ! str_starts_with($made, '%PDF')) {

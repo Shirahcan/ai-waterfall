@@ -42,6 +42,20 @@ class FormFillTest extends TestCase
         $this->assertStringContainsString("\r\n{}\r\n", (string) $this->sent[0]['request']->getBody());
     }
 
+    /** 1.141.0 */
+    public function test_a_signed_form_sends_each_picture_with_its_place(): void
+    {
+        $made = $this->client(['file' => base64_encode('%PDF-final')] + self::ANSWER)->documents()
+            ->finishForm('%PDF-form', ['form1.A' => '1'], ['F[0].One[0]' => 'first-picture', 'F[0].Two[0]' => 'second-picture']);
+
+        $this->assertSame('%PDF-final', $made['pdf']);
+        $body = (string) $this->sent[0]['request']->getBody();
+        $this->assertStringEndsWith('/api/v1/documents/form/finish', (string) $this->sent[0]['request']->getUri());
+        $this->assertStringContainsString('["F[0].One[0]","F[0].Two[0]"]', $body);
+        $this->assertLessThan(strpos($body, 'second-picture'), strpos($body, 'first-picture'));
+        $this->assertSame(2, substr_count($body, 'name="signatures[]"'));
+    }
+
     /** @return array<string, array{0: array<string, mixed>}> */
     public static function broken(): array
     {
