@@ -348,7 +348,8 @@ class BulkLettersTest extends TestCase
         $put(['is' => 'other', 'name' => 'Erin Boss', 'email' => 'nope']);
         $this->send($id, 2)->assertStatus(422)->assertJsonPath('message', 'Write the name and email address of "Employer".');
         $put(['is' => 'other', 'name' => 'Erin Boss', 'email' => 'erin@example.test']);
-        $this->putJson("cases/c1/letters/{$id}", ['sign' => true])->assertJsonPath('data.letter.may_sign', false);
+        $this->putJson("cases/c1/letters/{$id}", ['sign' => true])->assertJsonPath('data.letter.may_sign', false)
+            ->assertJsonPath('data.letter.parts.1.other', ['name' => 'Erin Boss', 'email' => 'erin@example.test'])->assertJsonPath('data.letter.parts.1.name', 'Employer');
         $this->send($id, 2)->assertStatus(422);
         $this->putJson("cases/c1/letters/{$id}", ['sign' => false]);
         $this->send($id, 2)->assertOk();

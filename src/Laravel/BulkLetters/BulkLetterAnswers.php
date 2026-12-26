@@ -170,8 +170,13 @@ class BulkLetterAnswers
     {
         $names = array_column($letter->version->roles, 'name', 'key');
 
-        return array_map(fn (string $key) => ['key' => $key, 'name' => $names[$key], 'signs' => (bool) array_filter($letter->version->blanks,
-            fn (array $b) => ($b['role'] ?? null) === $key && $b['type'] === 'signature')] + ($letter->set('roles', [])[$key] ?? ['is' => null]), $letter->parts());
+        return array_map(function (string $key) use ($letter, $names) {
+            $role = $letter->set('roles', [])[$key] ?? ['is' => null];
+
+            return ['key' => $key, 'name' => $names[$key], 'is' => $role['is'],
+                'signs' => (bool) array_filter($letter->version->blanks, fn (array $b) => ($b['role'] ?? null) === $key && $b['type'] === 'signature'),
+                'other' => $role['is'] === 'other' ? ['name' => $role['name'], 'email' => $role['email']] : null];
+        }, $letter->parts());
     }
 
     /**
