@@ -23,6 +23,7 @@ use Shirahcan\AiClient\Laravel\Fillable\FillableTemplates;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableParticipant;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableRequest;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableVersion;
+use Shirahcan\AiClient\Laravel\Fillable\DigitalSeal;
 use Shirahcan\AiClient\Laravel\Fillable\SealFillableRequestJob;
 use Shirahcan\AiClient\Laravel\Fillable\Trail;
 
@@ -209,6 +210,31 @@ class FillableRequestsTest extends TestCase
             return;
         }
         $this->fail("Expected a failure saying: {$said}");
+    }
+
+    public function test_a_finished_document_is_sealed_when_the_product_wants_it_and_never_held_back_by_it(): void
+    {
+        $this->app->bind(DigitalSeal::class, fn ($app) => new class($app->make(AiClient::class)) extends DigitalSeal
+        {
+            protected function wanted(): bool
+            {
+                return true;
+            }
+        });
+        $answer = fn (string $pdf) => new Response(200, [], json_encode(['pdf' => base64_encode($pdf), 'sha256' => hash('sha256', $pdf)]));
+        foreach ([
+            [DigitalSeal::SEALED, $answer('%PDF-with-seal'), '%PDF-with-seal'],
+            [DigitalSeal::NO_CERTIFICATE, new Response(409, [], '{"error":"no_certificate","message":"None."}'), '%PDF-filled'],
+            [DigitalSeal::FAILED, new Response(503, [], '{"error":"worker_unavailable","message":"Not now."}'), '%PDF-filled'],
+        ] as [$became, $said, $kept]) {
+            $request = $this->draft(FillableRequest::TOGETHER);
+            $request->update(['status' => FillableRequest::SEALING]);
+            $this->app->instance(AiClient::class, new AiClient('http://127.0.0.1:8007', 'k', 60, new Guzzle(['handler' => HandlerStack::create(new MockHandler([$answer('%PDF-filled'), $said])), 'base_uri' => 'http://127.0.0.1:8007/'])));
+            $this->app->call([new SealFillableRequestJob((string) $request->id), 'handle']);
+            $request->refresh();
+            $this->assertSame([FillableRequest::COMPLETED, hash('sha256', $kept), $kept, $became],
+                [$request->status, $request->result_sha256, $this->kept[$request->result_ref], DigitalSeal::on($request)]);
+        }
     }
 
     public function test_together_everybody_is_invited_and_one_refusal_ends_it(): void

@@ -957,6 +957,9 @@ app(DocumentQualities::class)->forget($ref);          // replaced under the same
 
 `documents()->seal($pdf, 'reason')` gives the sealed file, or NULL when ai-service has no certificate: keep the file and
 never call it sealed. ⚠ Seal LAST: anything done to the file afterwards breaks the seal, which is its purpose.
+A document everybody has filled in and signed is sealed for you (1.122.0) once you bind a `Fillable\DigitalSeal` whose
+`wanted()` says yes; `DigitalSeal::on($request)` then says `sealed`, `no_certificate` or `failed`. It never holds the
+document back. For a PDF you finish yourself: `[$filled, $became] = app(DigitalSeal::class)->onto($filled, 'reason')`.
 `checkSeal($pdf)` says `sealed`, `unchanged` and `ours` for a copy somebody brings.
 
 ### Any upload made fillable (1.108.0)

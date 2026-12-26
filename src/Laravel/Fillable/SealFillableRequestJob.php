@@ -41,7 +41,7 @@ final class SealFillableRequestJob implements ShouldQueue
         return [30, 120, 600, 1800, 3600, 7200, 10800];
     }
 
-    public function handle(AiClient $client, FillableFiles $files, FillableNotices $notices, SigningRecord $record, Trail $trail): void
+    public function handle(AiClient $client, FillableFiles $files, FillableNotices $notices, SigningRecord $record, Trail $trail, DigitalSeal $seal): void
     {
         $request = FillableRequest::query()->find($this->requestId);
         if ($request === null || $request->status !== FillableRequest::SEALING) {
@@ -55,16 +55,20 @@ final class SealFillableRequestJob implements ShouldQueue
         if (! $trail->intact($request) || ! FillableRequests::answersUnchanged($request)) {
             throw new RuntimeException("The answers or the record of events for request {$this->requestId} were changed; it is not sealed.");
         }
-        $filled = $client->documents()->fillPlaces($pdf, (new AnswerSheet($request))->items(), $record->build($request, $trail->head($request)));
+        $page = $record->build($request, $trail->head($request));
+        $page['intro'] = trim(($page['intro'] ?? '').' '.$seal->howToCheck());
+        $filled = $client->documents()->fillPlaces($pdf, (new AnswerSheet($request))->items(), $page);
+        $tight = $filled->tight;
+        [$filled, $sealed] = $seal->onto($filled, 'Finished by everybody it was sent to');
         $ref = $files->put($filled->pdf, $request->title.'.pdf');
 
-        $done = DB::transaction(function () use ($request, $filled, $ref, $trail) {
+        $done = DB::transaction(function () use ($request, $filled, $tight, $sealed, $ref, $trail) {
             $row = FillableRequest::query()->whereKey($request->getKey())->lockForUpdate()->first();
             if ($row->status !== FillableRequest::SEALING) {
                 return null;  // the same job ran twice at once; the first one's file stands
             }
             $row->update(['status' => FillableRequest::COMPLETED, 'ended_at' => now(), 'result_ref' => $ref, 'result_sha256' => $filled->sha256]);
-            $trail->add($row, 'completed', details: array_filter(['result' => $filled->sha256, 'tight' => $filled->tight]));
+            $trail->add($row, 'completed', details: array_filter(['result' => $filled->sha256, 'tight' => $tight, 'seal' => $sealed]));
 
             return $row;
         });
