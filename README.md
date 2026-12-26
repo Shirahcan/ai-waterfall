@@ -1015,6 +1015,26 @@ name does not name the paper itself: a payslip is matched to "Proof of funds" on
 - Every page is in exactly one document whatever the model answers: code puts them there.
 - In a job: `documents()->sortScan(...)`, `sortScanStatus($id)->documents`. Only because a person asked, never on a timer.
 
+### One letter for many people (1.132.0)
+
+A checked fillable document, filled in for each of up to 200 people and sent to each: an offer letter for forty workers. ai-ui's
+`src/documents/bulk` (1.220.0) is the screen. Publish `ai-client-bulk-letters` (it needs the `ai-client-fillable` tables), bind
+`BulkLetterHost`, schedule `ai:bulk-letters-purge` daily, and mount it behind your own action:
+
+```php
+BulkLetterRoutes::mount('cases/{case}/letters-to-many', [MyController::class, 'letters']);
+return app(BulkLetterAnswers::class)->to($request, $subjectRef, $askedByRef);   // in that action, once you checked who may
+```
+
+- People come from what you offer (`BulkLetterHost::people`) or a spreadsheet (.xlsx, .csv). A model only says which column is
+  which blank, is never told a cell, and the person confirms it: `documents()->table()`. Filling is code.
+- Nothing goes out with a hole: whoever lacks something is left out by name. `3/4/2027` is never guessed at: the person says which
+  number is the month. Each person is sent theirs once, `AI_BULK_LETTERS_A_MINUTE` at a time; one failure stops nobody else.
+- Each copy is an ordinary `FillableRequest`. When the sender signs too, their own saved signature may go on every copy, and the
+  words they agreed to are in each record. `mark()` must only ever give the asker THEIR OWN signature.
+- A document nobody signs: `FillableRequests::send($request, $from, asLetter: true)`. It ends through `FillableNotices::ended()` with no record
+  page; `$request->isLetter()` tells you, so your email does not say that it was signed.
+
 ### Loose pages put in reading order (1.129.0)
 
 Ten photos of one lease, taken in any order. ai-ui's `PageTools` (1.217.0) shows "Put these in order" once you give it this address. A mount of its own, because it asks a model:

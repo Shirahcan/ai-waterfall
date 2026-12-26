@@ -170,6 +170,12 @@ return [
         'link_days' => (int) env('AI_TRANSLATION_PACKS_LINK_DAYS', 30),
     ],
 
+    // One letter for many people (1.132.0). `a_minute`: how many go out, so a mail provider's limit is never met.
+    'bulk_letters' => [
+        'queue' => env('AI_BULK_LETTERS_QUEUE'),
+        'a_minute' => (int) env('AI_BULK_LETTERS_A_MINUTE', 30),
+    ],
+
     // Each person's assistant panel state (1.104.0): pushed on the product's own per-person private channel ({id} is
     // the account id), as this event name. Portify authorises `user.{id}`.
     'panel' => [

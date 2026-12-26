@@ -55,11 +55,14 @@ final class SealFillableRequestJob implements ShouldQueue
         if (! $trail->intact($request) || ! FillableRequests::answersUnchanged($request)) {
             throw new RuntimeException("The answers or the record of events for request {$this->requestId} were changed; it is not sealed.");
         }
-        $page = $record->build($request, $trail->head($request));
-        $page['intro'] = trim(($page['intro'] ?? '').' '.$seal->howToCheck());
+        $page = [];
+        if (! ($letter = $request->isLetter())) { // a record of who signed has no place on what nobody signed
+            $page = $record->build($request, $trail->head($request));
+            $page['intro'] = trim(($page['intro'] ?? '').' '.$seal->howToCheck());
+        }
         $filled = $client->documents()->fillPlaces($pdf, (new AnswerSheet($request))->items(), $page);
         $tight = $filled->tight;
-        [$filled, $sealed] = $seal->onto($filled, 'Finished by everybody it was sent to');
+        [$filled, $sealed] = $seal->onto($filled, $letter ? 'As it was sent' : 'Finished by everybody it was sent to');
         $ref = $files->put($filled->pdf, $request->title.'.pdf');
 
         $done = DB::transaction(function () use ($request, $filled, $tight, $sealed, $ref, $trail) {

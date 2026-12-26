@@ -5,6 +5,7 @@ namespace Shirahcan\AiClient\Laravel\Fillable;
 use Illuminate\Support\Collection;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableAnswer;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableRequest;
+use Shirahcan\AiClient\Laravel\Fillable\Models\FillableVersion;
 
 /**
  * One request's answers against its layout: what is asked, what is still missing, what gets printed (fillable 04b).
@@ -23,6 +24,22 @@ final class AnswerSheet
     {
         $this->blanks = $request->version->blanksById();
         $this->answers = ($answers ?? $request->answers()->get())->keyBy('blank_id')->all();
+    }
+
+    /**
+     * The same rules for answers that belong to no request yet: a page to look at before anything is sent (1.132.0).
+     *
+     * @param  list<array<string, mixed>>  $blanks
+     * @param  array<string, mixed>  $answers  by blank id
+     */
+    public static function of(array $blanks, array $answers): self
+    {
+        $request = (new FillableRequest)->setRelation('version', new FillableVersion(['blanks' => $blanks]));
+
+        return new self($request, new Collection(array_map(
+            fn (string $id, mixed $value) => new FillableAnswer(['blank_id' => $id, 'value' => $value, 'source' => FillableAnswer::PERSON]),
+            array_map(strval(...), array_keys($answers)), array_values($answers),
+        )));
     }
 
     /** @return array<string, mixed>|null */

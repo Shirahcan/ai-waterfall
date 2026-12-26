@@ -486,6 +486,28 @@ class AiDocuments
     }
 
     /**
+     * A spreadsheet of people read as rows (1.132.0): .xlsx or .csv. Code reads the cells; a model matches the columns to
+     * `$wanted` and is told only their names and what a cell looks like, never a cell. Only because a person brought it.
+     * Queued: poll tableStatus(). For a screen, mount `Laravel\BulkLetters\BulkLetterRoutes`.
+     *
+     * @param  list<string>  $wanted  what is needed from each row, in words: "Email address", "Start date (a date)"
+     */
+    public function table(string $bytes, string $filename, array $wanted = []): ReadTable
+    {
+        $parts = [['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'people.csv']];
+        foreach (array_values($wanted) as $said) {
+            $parts[] = ['name' => 'wanted[]', 'contents' => mb_substr((string) $said, 0, 300)];
+        }
+
+        return ReadTable::fromAnswer($this->client->postMultipart('api/v1/documents/table', $parts, 60));
+    }
+
+    public function tableStatus(string $id): ReadTable
+    {
+        return ReadTable::fromAnswer($this->client->getJson('api/v1/documents/table/'.rawurlencode($id)));
+    }
+
+    /**
      * Loose pages put in reading order (1.129.0). Printed page numbers are ordered by code; a model reads what is less
      * plain. Only a proposal: a person looks at it, and pages() makes the PDF. Only call it because a person asked.
      * Queued: poll orderPagesStatus(). For a screen, mount `Laravel\PageTools\PageOrderingRoutes`.

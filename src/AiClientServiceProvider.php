@@ -127,7 +127,7 @@ class AiClientServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class, Laravel\DocumentLanguages\DetectDocumentLanguagesCommand::class, Laravel\DocumentFingerprints\FingerprintDocumentsCommand::class, Laravel\TranslationPacks\PurgeTranslationPacksCommand::class]);
+            $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class, Laravel\DocumentLanguages\DetectDocumentLanguagesCommand::class, Laravel\DocumentFingerprints\FingerprintDocumentsCommand::class, Laravel\TranslationPacks\PurgeTranslationPacksCommand::class, Laravel\BulkLetters\PurgeBulkLettersCommand::class]);
         }
 
         $this->publishes([
@@ -176,6 +176,11 @@ class AiClientServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../database/migrations/2026_12_26_000040_create_ai_translation_packs_table.php' => database_path('migrations/2026_12_26_000040_create_ai_translation_packs_table.php'),
         ], 'ai-client-translation-packs');
+
+        // One letter for many people (1.132.0). Published on request; needs the fillable documents tables.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_26_000050_create_ai_bulk_letters_tables.php' => database_path('migrations/2026_12_26_000050_create_ai_bulk_letters_tables.php'),
+        ], 'ai-client-bulk-letters');
 
         // Fillable documents (1.108.0): templates, requests, answers and their trail. Published on request.
         $this->publishes([

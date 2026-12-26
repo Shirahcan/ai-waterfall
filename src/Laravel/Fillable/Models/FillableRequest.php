@@ -54,4 +54,13 @@ class FillableRequest extends Model
     {
         return $this->hasMany(FillableEvent::class, 'request_id')->orderBy('number');
     }
+
+    /**
+     * Nobody was asked to do anything: it is given to people as it is, so nothing may say that anybody signed it
+     * (1.132.0; {@see \Shirahcan\AiClient\Laravel\Fillable\FillableRequests::send()}).
+     */
+    public function isLetter(): bool
+    {
+        return $this->participants()->where('does', '!=', FillableParticipant::COPY)->doesntExist();
+    }
 }

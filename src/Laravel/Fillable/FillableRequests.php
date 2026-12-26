@@ -100,10 +100,14 @@ final class FillableRequests
         });
     }
 
-    /** @param  array{actor?: string, ip?: string, agent?: string}  $from */
-    public function send(FillableRequest $request, array $from = []): FillableRequest
+    /**
+     * @param  array{actor?: string, ip?: string, agent?: string}  $from
+     * @param  bool  $asLetter  nobody fills it in, signs or approves it: it is made and given to them as it is (1.132.0).
+     *                          Said on purpose, so a forgotten signer is still refused
+     */
+    public function send(FillableRequest $request, array $from = [], bool $asLetter = false): FillableRequest
     {
-        return $this->step($request, [FillableRequest::DRAFT], function (FillableRequest $request) use ($from) {
+        return $this->step($request, [FillableRequest::DRAFT], function (FillableRequest $request) use ($from, $asLetter) {
             if ($request->expires_at?->isPast()) {
                 throw new CannotDoThat('The last day to finish has already passed.');
             }
@@ -111,7 +115,7 @@ final class FillableRequests
             if ($missing !== []) {
                 throw new CannotDoThat('Finish your own part first: '.implode(' ', $missing), $missing);
             }
-            if (! $request->participants()->where('does', '!=', FillableParticipant::COPY)->exists()) {
+            if ($request->participants()->doesntExist() || (! $asLetter && $request->isLetter())) {
                 throw new CannotDoThat('Add somebody to fill it in, sign it or approve it.');
             }
             $request->update(['status' => FillableRequest::SENT, 'sent_at' => now()]);
@@ -238,7 +242,16 @@ final class FillableRequests
         foreach ($turn->where('status', FillableParticipant::WAITING) as $who) {
             $who->update(['status' => FillableParticipant::INVITED, 'invited_at' => now()]);
             $this->trail->add($request, 'invited', $who);
-            DB::afterCommit(fn () => $this->notices->invite($who));
+            DB::afterCommit(fn () => $this->invite($who));
+        }
+    }
+
+    /** Somebody who finished, or a request that ended, before the sending was saved is not asked to sign (1.132.0). */
+    private function invite(FillableParticipant $who): void
+    {
+        $now = $who->fresh();
+        if ($now?->status === FillableParticipant::INVITED && $now->request->status === FillableRequest::SENT) {
+            $this->notices->invite($now);
         }
     }
 
