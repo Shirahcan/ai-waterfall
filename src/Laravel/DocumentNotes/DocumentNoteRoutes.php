@@ -20,6 +20,8 @@ final class DocumentNoteRoutes
         'show' => ['GET', ''],
         'add' => ['POST', ''],
         'copy' => ['GET', '/copy'],
+        'draft' => ['POST', '/draft'],
+        'drafted' => ['GET', '/draft'],
         'send' => ['POST', '/send'],
         'reword' => ['PUT', '/{note}'],
         'remove' => ['DELETE', '/{note}'],

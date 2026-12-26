@@ -5,6 +5,7 @@ namespace Shirahcan\AiClient\Tests\Laravel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Orchestra\Testbench\TestCase;
+use Shirahcan\AiClient\AiClient;
 use Shirahcan\AiClient\AiClientServiceProvider;
 use Shirahcan\AiClient\AiDocuments;
 use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
@@ -24,6 +25,8 @@ class DocumentNotesTest extends TestCase
 
     public static ?\Closure $file = null;
 
+    public static bool $drafts = false;
+
     /** @var list<array{string, string}> */
     public static array $happened = [];
 
@@ -42,7 +45,7 @@ class DocumentNotesTest extends TestCase
     {
         parent::setUp();
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
-        [self::$team, self::$mayWrite, self::$sentTo, self::$happened, self::$file] = [true, true, 'Maria Garcia', [], null];
+        [self::$team, self::$mayWrite, self::$sentTo, self::$happened, self::$file, self::$drafts] = [true, true, 'Maria Garcia', [], null, false];
         DocumentNoteRoutes::mount('papers/{paper}/notes', [PaperNotesController::class, 'notes']);
     }
 
@@ -183,6 +186,46 @@ class DocumentNotesTest extends TestCase
         $this->assertStringNotContainsString('disk', (string) $this->getJson('papers/p1/notes/copy')->assertStatus(503)->getContent());
     }
 
+    public function test_a_drafted_note_is_proposed_to_the_one_who_asked_and_kept_nowhere(): void
+    {
+        $this->getJson('papers/p1/notes')->assertJsonPath('data.drafts', false);
+        self::$file = fn () => ['%PDF-lease', 'lease.pdf'];
+        $this->postJson('papers/p1/notes/draft', ['page' => 4, 'x' => 0.6, 'y' => 0.8])->assertForbidden();
+
+        self::$drafts = true;
+        $this->getJson('papers/p1/notes')->assertJsonPath('data.drafts', true);
+        $this->mock(AiDocuments::class, function ($m) {
+            $m->shouldReceive('noteDraft')->once()->with('%PDF-lease', 'document.pdf', ['page' => 4, 'x' => 0.6, 'y' => 0.8, 'w' => null, 'h' => null], 'Lease', 'sign', 'fr')
+                ->andReturn(['id' => 'run-1', 'status' => 'queued', 'note' => null]);
+            $m->shouldReceive('noteDraftStatus')->once()->with('run-1')->andReturn(['id' => 'run-1', 'status' => 'ready', 'note' => 'Signez ici.']);
+        });
+        $draft = $this->postJson('papers/p1/notes/draft', ['page' => 4, 'x' => 0.6, 'y' => 0.8, 'text' => ' sign ', 'locale' => 'fr'])
+            ->assertOk()->assertJsonPath('data.ready', false)->json('data.draft');
+        $this->assertStringNotContainsString('run-1', $draft);
+        $this->getJson('papers/p1/notes/draft?draft='.urlencode($draft))->assertOk()->assertJsonPath('data.ready', true)->assertJsonPath('data.text', 'Signez ici.');
+        $this->assertSame(0, DB::table(DocumentNotes::TABLE)->count());
+
+        $this->getJson('papers/p2/notes/draft?draft='.urlencode($draft))->assertNotFound();
+        $this->getJson('papers/p1/notes/draft?draft=made-up')->assertNotFound();
+        self::$team = false;
+        $this->getJson('papers/p1/notes')->assertJsonPath('data.drafts', false);
+        $this->getJson('papers/p1/notes/draft?draft='.urlencode($draft))->assertForbidden();
+    }
+
+    public function test_paused_ai_says_write_it_yourself(): void
+    {
+        self::$file = fn () => ['%PDF-lease', 'lease.pdf'];
+        self::$drafts = true;
+        AiClient::pauseWhen(fn () => 'a test session');
+        try {
+            $this->app->instance(AiDocuments::class, new AiDocuments(new AiClient('https://ai.test', 'k')));
+            $this->postJson('papers/p1/notes/draft', ['page' => 1, 'x' => 0.5, 'y' => 0.5])->assertStatus(503)
+                ->assertJsonPath('message', 'A note cannot be drafted right now. You can write it yourself.');
+        } finally {
+            AiClient::pauseWhen(null);
+        }
+    }
+
     private function notes(): DocumentNotes
     {
         return $this->app->make(DocumentNotes::class);
@@ -197,6 +240,6 @@ class PaperNotesController
             mayWrite: DocumentNotesTest::$mayWrite, names: fn (array $ids) => array_combine($ids, array_map(fn ($i) => "Name of $i", $ids)),
             sentTo: DocumentNotesTest::$sentTo, happened: function (string $what, string $id) {
                 DocumentNotesTest::$happened[] = [$what, $id];
-            }, file: DocumentNotesTest::$file));
+            }, file: DocumentNotesTest::$file, drafts: DocumentNotesTest::$drafts, about: 'Lease'));
     }
 }

@@ -17,6 +17,8 @@ final class DocumentNoteReader
      *                                                     so the product can tell the other side. After the change is kept
      * @param  ?\Closure(): array{0: string, 1: string}  $file  the document's bytes and name, for "Download with the notes"
      *                                                       (1.126.0). Called only when it is asked for; null: not offered
+     * @param  bool  $drafts  the team may ask the assistant to draft a note about a place (1.128.0). Needs `file`
+     * @param  ?string  $about  what the document is, as the reader would call it, for that draft
      */
     public function __construct(
         public readonly string $ref,
@@ -27,5 +29,7 @@ final class DocumentNoteReader
         public readonly ?string $sentTo = null,
         public readonly ?\Closure $happened = null,
         public readonly ?\Closure $file = null,
+        public readonly bool $drafts = false,
+        public readonly ?string $about = null,
     ) {}
 }

@@ -17,6 +17,9 @@ use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
  */
 class AiDocuments
 {
+    /** The key a drafted note is canned under: {"note": "Please sign on this line."}. */
+    public const NOTE_DRAFT_TASK = 'shared.document.note_draft';
+
     /** The key a document read is canned under ({@see AiClient::cannedWhen()}). */
     public const READ_TASK = 'shared.document.read_data';
 
@@ -253,6 +256,39 @@ class AiDocuments
             ['name' => 'title', 'contents' => mb_substr($title, 0, 200)],
             ['name' => 'page_word', 'contents' => $pageWord],
         ], 60))->pdf;
+    }
+
+    /**
+     * A note drafted about a place somebody pointed at on a page (1.128.0), from what is seen there and the few words they
+     * may have written (`$said`). Only call it because a person asked; they read and change it before anybody else sees it.
+     * Queued: poll noteDraftStatus(). A PDF or a picture; an Office file through asPdf() first.
+     *
+     * @param  array{page: int, x: float, y: float, w?: ?float, h?: ?float}  $place  fractions of the page
+     * @param  ?string  $about  what the document is, as the reader would call it ("Lease")
+     * @return array{id: string, status: string, note: ?string}  `note` null once ready: nothing there is plainly to be done
+     */
+    public function noteDraft(string $bytes, string $filename, array $place, ?string $about = null, ?string $said = null, string $locale = 'en'): array
+    {
+        if (is_array($canned = $this->client->cannedAnswer(self::NOTE_DRAFT_TASK))) {
+            return self::draft(['id' => AiClient::CANNED, 'status' => DocumentToolRun::READY] + $canned);
+        }
+        $parts = [['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document']];
+        foreach (array_filter($place + ['about' => $about, 'said' => $said, 'locale' => $locale], fn ($v) => $v !== null && $v !== '') as $name => $value) {
+            $parts[] = ['name' => $name, 'contents' => (string) $value];
+        }
+
+        return self::draft($this->client->postMultipart('api/v1/documents/note-draft', $parts, 60));
+    }
+
+    /** @return array{id: string, status: string, note: ?string} */
+    public function noteDraftStatus(string $id): array
+    {
+        return self::draft($this->client->getJson('api/v1/documents/note-draft/'.rawurlencode($id)));
+    }
+
+    private static function draft(array $a): array
+    {
+        return ['id' => (string) ($a['id'] ?? ''), 'status' => (string) ($a['status'] ?? DocumentToolRun::FAILED), 'note' => isset($a['note']) ? (string) $a['note'] : null];
     }
 
     /**

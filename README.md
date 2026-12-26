@@ -951,6 +951,10 @@ offers it (ai-ui 1.209.0). The copy has numbered marks on its pages and the note
 private one says "Only your team". It is made by ai-service (`AiDocuments::withNotes()`), kept nowhere, and the document
 itself is not changed. An Office file is laid out as a PDF first.
 
+A drafted note (1.128.0): with `drafts: true` and `about: 'Lease'` beside `file:`, the team can ask for a note about the place
+they pointed at (`AiDocuments::noteDraft()`, queued, ai-ui 1.216.0). It is only proposed: they read it, change it and save it.
+In a walk: `# ai-canned: shared.document.note_draft=...` with `{"note": "..."}`.
+
 - Your action decides who may open the document and hands `DocumentNoteAnswers` a `DocumentNoteReader`: are they the team, may
   they write, names for account ids, who a note is sent to, and `happened('sent'|'answered', $noteId)` to tell the other side.
 - A note is the team's until it is sent; what the team said under it before then stays theirs. Sent words do not change.

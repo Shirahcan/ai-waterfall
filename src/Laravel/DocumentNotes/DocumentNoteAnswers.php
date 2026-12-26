@@ -5,7 +5,11 @@ namespace Shirahcan\AiClient\Laravel\DocumentNotes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\RateLimiter;
 use Shirahcan\AiClient\AiDocuments;
+use Shirahcan\AiClient\DocumentToolRun;
+use Shirahcan\AiClient\Exceptions\AiPausedException;
 use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
 use Throwable;
 
@@ -23,6 +27,8 @@ class DocumentNoteAnswers
     public const LONGEST = 2000;
 
     public const MOST = 200;
+
+    private const DRAFTS_AN_HOUR = 60;
 
     /** The words printed on a copy, in the languages ai-ui's panel speaks. */
     private const PRINTED = [
@@ -51,6 +57,8 @@ class DocumentNoteAnswers
         return match ($step) {
             'add' => $this->add($request, $who),
             'send' => $this->send($request, $who),
+            'draft' => $this->draft($request, $who),
+            'drafted' => $this->drafted($request, $who),
             default => $this->change($step, $request, $who),
         };
     }
@@ -58,7 +66,7 @@ class DocumentNoteAnswers
     private function show(DocumentNoteReader $who): JsonResponse
     {
         return new JsonResponse(['success' => true, 'data' => ['team' => $who->team, 'may_write' => $who->mayWrite, 'sent_to' => $who->team ? $who->sentTo : null,
-            'copy' => $who->file !== null, 'notes' => $this->seen($who)]]);
+            'copy' => $who->file !== null, 'drafts' => self::mayDraft($who), 'notes' => $this->seen($who)]]);
     }
 
     /** @return list<array<string, mixed>>  the notes as this person sees them, in the order they are numbered */
@@ -92,13 +100,8 @@ class DocumentNoteAnswers
             'answers' => array_map(fn (array $a) => $print($a, $who->team && ($a['team_only'] ?? false) ? $say['team'] : null), $n['answers'])]
             + $print($n, implode(', ', array_filter([$who->team && $n['sent_at'] === null ? $say['team'] : null, $n['done_at'] !== null ? $say['done'] : null])) ?: null), $notes);
         try {
-            [$bytes, $name] = ($who->file)();
-            $documents = app(AiDocuments::class);
-            $picture = @getimagesizefromstring($bytes) !== false;
-            if (! $picture && ! str_starts_with($bytes, '%PDF-')) {
-                $bytes = $documents->asPdf($bytes, $name);
-            }
-            $pdf = $documents->withNotes($bytes, $picture ? $name : 'document.pdf', $printed, sprintf($say['title'], $name), $say['page']);
+            [$bytes, $name, $sent] = $this->pages($who);
+            $pdf = app(AiDocuments::class)->withNotes($bytes, $sent, $printed, sprintf($say['title'], $name), $say['page']);
         } catch (AiRequestRefusedException $e) {  // in words for the person: damaged, locked
             return $this->refuse($e->getMessage(), 422);
         } catch (Throwable $e) {
@@ -110,22 +113,99 @@ class DocumentNoteAnswers
         return new JsonResponse(['success' => true, 'data' => ['name' => pathinfo($name, PATHINFO_FILENAME).' (notes).pdf', 'pdf' => base64_encode($pdf)]]);
     }
 
-    private function add(Request $request, DocumentNoteReader $who): JsonResponse
+    /** @return array{string, string, string}  the document as a PDF or a picture, its own name, and the name to send it by */
+    private function pages(DocumentNoteReader $who): array
+    {
+        [$bytes, $name] = ($who->file)();
+        $picture = @getimagesizefromstring($bytes) !== false;
+        if (! $picture && ! str_starts_with($bytes, '%PDF-')) {
+            $bytes = app(AiDocuments::class)->asPdf($bytes, $name);
+        }
+
+        return [$bytes, $name, $picture ? $name : 'document.pdf'];
+    }
+
+    private static function mayDraft(DocumentNoteReader $who): bool
+    {
+        return $who->drafts && $who->file !== null && $who->team && $who->mayWrite;
+    }
+
+    /** A note about the place pointed at, proposed (1.128.0). Nothing is kept: it becomes a note only when the person saves it. */
+    private function draft(Request $request, DocumentNoteReader $who): JsonResponse
+    {
+        $place = $this->place($request);
+        $said = trim((string) ($request->validate(['text' => ['nullable', 'string', 'max:'.self::LONGEST]])['text'] ?? ''));
+        if (! self::mayDraft($who)) {
+            return $this->refuse('Notes cannot be drafted for this document. You can write it yourself.', 403);
+        }
+        if (! RateLimiter::attempt('ai-note-draft:'.$who->person, self::DRAFTS_AN_HOUR, fn () => true, 3600)) {
+            return $this->refuse('That is many drafts in one hour. Write this one yourself, or try again later.', 429);
+        }
+
+        return $this->proposed($who, function () use ($who, $place, $said, $request) {
+            [$bytes, , $sent] = $this->pages($who);
+
+            return app(AiDocuments::class)->noteDraft($bytes, $sent, $place, $who->about, $said !== '' ? $said : null, $request->input('locale') === 'fr' ? 'fr' : 'en');
+        });
+    }
+
+    private function drafted(Request $request, DocumentNoteReader $who): JsonResponse
+    {
+        try {
+            [$ref, $person, $id] = json_decode(Crypt::decryptString((string) $request->query('draft')), true);
+        } catch (Throwable) {
+            [$ref, $person, $id] = [null, null, null];
+        }
+        // Somebody's draft, on this document, is theirs alone.
+        if ($id === null || $ref !== $who->ref || $person !== $who->person) {
+            return $this->refuse('That draft is not there any more. Ask for a new one.', 404);
+        }
+
+        return $this->proposed($who, fn () => app(AiDocuments::class)->noteDraftStatus($id));
+    }
+
+    /** @param  \Closure(): array{id: string, status: string, note: ?string}  $ask */
+    private function proposed(DocumentNoteReader $who, \Closure $ask): JsonResponse
+    {
+        try {
+            $draft = $ask();
+        } catch (AiRequestRefusedException $e) {
+            return $this->refuse($e->getMessage(), 422);
+        } catch (Throwable $e) {
+            $e instanceof AiPausedException || report($e);  // paused is the product's own choice, not a fault
+
+            return $this->refuse('A note cannot be drafted right now. You can write it yourself.', 503);
+        }
+        if ($draft['status'] === DocumentToolRun::FAILED) {
+            return $this->refuse('A note could not be drafted for this place. You can write it yourself.', 422);
+        }
+
+        return new JsonResponse(['success' => true, 'data' => ['draft' => Crypt::encryptString((string) json_encode([$who->ref, $who->person, $draft['id']])),
+            'ready' => $draft['status'] === DocumentToolRun::READY, 'text' => $draft['note']]]);
+    }
+
+    /** @return array{page: int, x: float, y: float, w: ?float, h: ?float}  a box that runs off the page ends at its edge */
+    private function place(Request $request): array
     {
         $place = $request->validate([
             'page' => ['required', 'integer', 'min:1', 'max:5000'],
             'x' => ['required', 'numeric', 'between:0,1'], 'y' => ['required', 'numeric', 'between:0,1'],
             'w' => ['nullable', 'required_with:h', 'numeric', 'between:0,1'], 'h' => ['nullable', 'required_with:w', 'numeric', 'between:0,1'],
         ]);
+        $box = isset($place['w'], $place['h']);
+
+        return ['page' => (int) $place['page'], 'x' => (float) $place['x'], 'y' => (float) $place['y'],
+            'w' => $box ? min((float) $place['w'], 1 - (float) $place['x']) : null, 'h' => $box ? min((float) $place['h'], 1 - (float) $place['y']) : null];
+    }
+
+    private function add(Request $request, DocumentNoteReader $who): JsonResponse
+    {
+        $place = $this->place($request);
         $text = $this->words($request);
         if (count($this->notes->of($who->ref, true)) >= self::MOST) {
             return $this->refuse('This document already has '.self::MOST.' notes, which is as many as it can hold.', 422);
         }
-        // A box that runs off the page ends at its edge.
-        $box = isset($place['w'], $place['h']);
-        $this->notes->add($who->ref, ['page' => (int) $place['page'], 'x' => (float) $place['x'], 'y' => (float) $place['y'],
-            'w' => $box ? min((float) $place['w'], 1 - (float) $place['x']) : null, 'h' => $box ? min((float) $place['h'], 1 - (float) $place['y']) : null],
-            $text, $who->person);
+        $this->notes->add($who->ref, $place, $text, $who->person);
 
         return $this->show($who);
     }
