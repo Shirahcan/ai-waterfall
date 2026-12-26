@@ -51,9 +51,10 @@ class DocumentReadTest extends TestCase
 
     public function test_a_named_set_and_a_fresh_read(): void
     {
-        $read = $this->client(['id' => 'r2', 'status' => 'failed', 'error' => 'The document is locked with a password.'])
+        $read = $this->client(['id' => 'r2', 'status' => 'failed', 'error' => 'The document is locked with a password.', 'metadata' => ['because' => 'file']])
             ->documents()->readAndWait('%PDF-', '', 'passport', fresh: true);
         $this->assertSame([true, 'The document is locked with a password.', []], [$read->isFailed(), $read->error, $read->values]);
+        $this->assertTrue($read->isTheFilesFault());
         $body = (string) $this->sent[0]['request']->getBody();
         $this->assertMatchesRegularExpression('/name="set".*passport.*name="fresh"/s', $body);
         $this->assertStringNotContainsString('name="fields"', $body);
