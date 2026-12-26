@@ -68,6 +68,8 @@ class CheckDocumentQualityJob implements ShouldQueue
         $file = $source->bytes($this->ref);
         // A Word or Excel file has nothing to be blurred, so nothing is kept about it.
         if ($file === null || ! self::canBeChecked($file['bytes'])) {
+            $store->forget($this->ref);
+
             return null;
         }
         $store->checking($this->ref);

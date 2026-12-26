@@ -159,10 +159,15 @@ class PageToolsTest extends TestCase
     {
         Queue::fake();
         $this->answers([500, []]);
+        $store = app(DocumentQualities::class);
         foreach (['word', 'gone'] as $ref) {
+            $store->ask($ref);
+            $this->assertSame('checking', $store->notes([$ref])[$ref]['status'], 'said at once, before a worker has it');
             $this->check($ref);
-            $this->assertNull(app(DocumentQualities::class)->state($ref));
+            $this->assertNull($store->state($ref));
         }
+        Queue::assertPushed(CheckDocumentQualityJob::class, 2);
+        Queue::fake();
         $this->check('photo');
         $this->assertSame('failed', app(DocumentQualities::class)->state('photo')['status']);
         $this->assertSame([], app(DocumentQualities::class)->notes(['photo']));

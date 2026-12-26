@@ -929,7 +929,7 @@ Route::middleware(['auth:...', 'my-switch'])->group(fn () => PageToolRoutes::mou
 
 ```php
 // php artisan vendor:publish --tag=ai-client-document-quality && php artisan migrate; bind DocumentLanguageSource (above)
-CheckDocumentQualityJob::dispatch($ref);              // when a person has just sent it, never on a timer
+app(DocumentQualities::class)->ask($ref);             // when a person has just sent it, never on a timer (1.120.0)
 app(DocumentQualities::class)->notes($refs);          // by ref: only what is worth saying, for ai-ui's DocumentQualityNote
 app(DocumentQualities::class)->forget($ref);          // replaced under the same ref, or deleted
 ```

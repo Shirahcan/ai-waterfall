@@ -22,6 +22,21 @@ final class DocumentQualities
     public const FAILED = 'failed';
 
     /**
+     * A person has just sent this document (1.120.0). It reads "checking" from now, not from when a worker gets to it, or a
+     * screen that looks again only while something is being checked would never look. Queued after the commit: the
+     * product's row is what says where the file is. Never fatal to the upload.
+     */
+    public function ask(string $ref): void
+    {
+        try {
+            $this->checking($ref);
+            CheckDocumentQualityJob::dispatch($ref)->afterCommit();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
      * What to say about these documents, and only about the ones there is something to say of: being checked now, or not
      * easy to read. One query for a whole list.
      *
