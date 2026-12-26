@@ -873,6 +873,20 @@ $read->values['expiry_date'];   // value, page, words, sure (high|medium|low), c
 - The same file and fields are read once in seven days. Only because a person gave the document to be read, never on a timer.
 - Never put a value over something a person typed. `wasCutShort()`: only the first 12 pages were read.
 
+### What was read, shown to a person who can set it right (1.118.0)
+
+```php
+// php artisan vendor:publish --tag=ai-client-document-facts && php artisan migrate
+app(DocumentFacts::class)->remember($ref, $read);            // after a read, in the job that made it
+app(DocumentFacts::class)->toCheck($refs, ['expiry_date']);  // by ref: how many wait for a look, for a badge on a list
+app(DocumentFacts::class)->forget($ref);                     // replaced under the same ref, or deleted
+DocumentFactRoutes::mount('documents/{document}/facts', [MyController::class, 'facts']);   // for ai-ui's DocumentFacts
+```
+
+- Your action decides who may open the document and hands `DocumentFactAnswers` a `DocumentFactReader`: may they set it right,
+  which facts they see, and `decided`, called in the same transaction to write your own column.
+- A person's answer is never replaced by a later read. Values and words are encrypted; `forget()` when the document is deleted.
+
 ### Page tools: join, split, reorder, turn, make smaller, clean a photo (1.116.0)
 
 A product adds one line inside its signed-in group, behind its own switch, and draws `PageTools` from
