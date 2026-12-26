@@ -1080,6 +1080,15 @@ app(DocumentQualities::class)->forget($ref);          // replaced under the same
 
 ⚠ It advises. Never refuse a document on it. `AI_DOCUMENT_QUALITY_QUEUE` names a queue your workers serve: somebody is waiting.
 
+**Every upload, with nothing to write for each screen (1.134.0).** Put `CheckUploads` on the routes that take documents (wrap
+it in a middleware of your own that holds your switch), call `UploadCheckRoutes::mount()`, and use ai-ui's
+`receiveUploadChecks` and `UploadCheckNotes` (1.222). It covers a file with no row of its own, and one sent before the person
+has an account.
+
+- A copy waits on this machine until the check has taken it, then it is deleted. The worker must be on the same machine.
+- The upload's answer carries `X-Upload-Checks`: a sealed pass for each file. Forward or expose that header if you proxy.
+- A route that calls `DocumentQualities::ask()` for its own document is checked once, and the pass is for that answer.
+
 ### A seal inside a finished PDF (1.116.0)
 
 `documents()->seal($pdf, 'reason')` gives the sealed file, or NULL when ai-service has no certificate: keep the file and

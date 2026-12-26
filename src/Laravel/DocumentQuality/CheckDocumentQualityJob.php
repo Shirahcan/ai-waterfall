@@ -65,7 +65,10 @@ class CheckDocumentQualityJob implements ShouldQueue
 
     private function first(AiClient $ai, DocumentQualities $store, DocumentLanguageSource $source): ?\Shirahcan\AiClient\DocumentToolRun
     {
-        $file = $source->bytes($this->ref);
+        // A copy set aside by CheckUploads is ours, not the product's, and is gone once it has been read.
+        $checks = app(UploadChecks::class);
+        $file = UploadChecks::owns($this->ref) ? $checks->bytes($this->ref) : $source->bytes($this->ref);
+        $checks->release($this->ref);
         // A Word or Excel file has nothing to be blurred, so nothing is kept about it.
         if ($file === null || ! self::canBeChecked($file['bytes'])) {
             $store->forget($this->ref);
@@ -85,7 +88,7 @@ class CheckDocumentQualityJob implements ShouldQueue
         return $id === null ? null : $ai->documents()->qualityStatus($id);
     }
 
-    private static function canBeChecked(string $bytes): bool
+    public static function canBeChecked(string $bytes): bool
     {
         return str_starts_with($bytes, '%PDF-') || str_starts_with($bytes, "\xFF\xD8\xFF") || str_starts_with($bytes, "\x89PNG")
             || (str_starts_with($bytes, 'RIFF') && substr($bytes, 8, 4) === 'WEBP') || (substr($bytes, 4, 4) === 'ftyp');

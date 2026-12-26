@@ -21,6 +21,20 @@ final class DocumentQualities
 
     public const FAILED = 'failed';
 
+    /** @var list<string> asked about during this request ({@see CheckUploads}); one store a request, bound as scoped */
+    private array $asked = [];
+
+    public function startListening(): void
+    {
+        $this->asked = [];
+    }
+
+    /** @return list<string> */
+    public function askedSinceListening(): array
+    {
+        return array_values(array_unique($this->asked));
+    }
+
     /**
      * A person has just sent this document (1.120.0). It reads "checking" from now, not from when a worker gets to it, or a
      * screen that looks again only while something is being checked would never look. Queued after the commit: the
@@ -31,6 +45,7 @@ final class DocumentQualities
         try {
             $this->checking($ref);
             CheckDocumentQualityJob::dispatch($ref)->afterCommit();
+            $this->asked[] = $ref;
         } catch (\Throwable $e) {
             report($e);
         }

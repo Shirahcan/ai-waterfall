@@ -73,6 +73,8 @@ class AiClientServiceProvider extends ServiceProvider
          * service is the authority; a copy that outlives the request is a second one.
          */
         $this->app->scoped(HeldConversations::class, fn () => new HeldConversations);
+        // One a request, so the upload middleware hears what the route itself asked about.
+        $this->app->scoped(\Shirahcan\AiClient\Laravel\DocumentQuality\DocumentQualities::class);
         // P21d: the same rule for turns - one read per request, never kept longer.
         $this->app->scoped(\Shirahcan\AiClient\Laravel\Conversations\HeldTurns::class, fn () => new \Shirahcan\AiClient\Laravel\Conversations\HeldTurns);
 
@@ -119,6 +121,7 @@ class AiClientServiceProvider extends ServiceProvider
         // Twenty photos chosen at once is one press; every one is then asked after each second or two.
         foreach ([Laravel\PageTools\PageToolRoutes::LIMITER => 60, Laravel\PageTools\PageToolRoutes::POLL_LIMITER => 600,
             Laravel\PageTools\ScanSortingRoutes::LIMITER => 10, Laravel\PageTools\PageOrderingRoutes::LIMITER => 10,
+            Laravel\DocumentQuality\UploadCheckRoutes::LIMITER => 120,
             Laravel\Documents\CompareRoutes::LIMITER => 10, Laravel\Documents\CompareRoutes::POLL_LIMITER => 120] as $limiter => $aMinute) {
             if (RateLimiter::limiter($limiter) === null) {
                 RateLimiter::for($limiter, fn ($request) => Limit::perMinute($aMinute)
