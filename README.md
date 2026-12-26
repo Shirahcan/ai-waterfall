@@ -820,6 +820,32 @@ $views->report($ref, 'es', 'The dates are wrong', $readerId);      // fires Tran
 - When a product replaces a file under the same ref: `DocumentLanguages::forget()` and `TranslationNotes::forget()`.
 - `AI_DOCUMENT_LANGUAGES_TARGETS="en,fr"` offers fewer languages.
 
+### The routes behind the viewer, and document jobs in a chat (1.117.0)
+
+A product writes only who may open the document:
+
+```php
+TranslatedViewRoutes::mount('documents/{document}/translation', [MyController::class, 'translation']);
+
+public function translation(Request $request, string $document, TranslatedViewAnswers $answers)
+{
+    // your own permission check first, then:
+    return $answers->to($request, new TranslatedViewReader($ref, $user->id, [$user->language], mayReword: $isStaff));
+}
+```
+
+The assistant's document tools (`ChatTurnInput::$documentTools`) answer with a card that polls and downloads a job:
+
+```php
+if ($card = $result->fileResult()) {           // the message's meta; its kind is ChatTurnResult::FILE_RESULT_CARD
+    app(DocumentJobs::class)->remember($user->id, $card, $conversation->id);
+}
+DocumentJobRoutes::mount('assistant/document-jobs');   // inside the signed-in group, behind your own switch
+```
+
+- Publish the table: `php artisan vendor:publish --tag=ai-client-document-jobs`.
+- Only the person whose chat started a job polls it or gets its file; anyone else gets a 404.
+
 ### Office files seen as pages (1.111.0)
 
 Put `Shirahcan\AiClient\Laravel\Documents\ViewAsPdf` on the routes that serve files. A page then asks for the same
@@ -841,31 +867,66 @@ $read->needsALook();            // the ones a person should hold against the doc
 $read->values['expiry_date'];   // value, page, words, sure (high|medium|low), check, or (03/04/2025 read the other way)
 ```
 
-- A named set ("passport", "permit", "pay_stub", "bank_statement", "language_test"; `fieldSets()` lists them) or your own
+- A named set ("any_document", "passport", "permit", "pay_stub", "bank_statement", "language_test"; `fieldSets()` lists them) or your own
   fields: `[['key' => 'net_pay', 'kind' => 'number', 'means' => 'the net pay for this period']]`.
 - Code checks the answer in ai-service: the quoted words must be on the page, and a passport's own check digits must be right.
 - The same file and fields are read once in seven days. Only because a person gave the document to be read, never on a timer.
 - Never put a value over something a person typed. `wasCutShort()`: only the first 12 pages were read.
 
-### What changed between two versions (1.115.0)
+### What changed between two versions (1.119.0)
 
-`Laravel\Documents\Comparisons` with ai-ui's `CompareView`: three routes of yours, no table.
+Two files a person brings need one line, and ai-ui's `CompareTool`. No table, no job.
 
 ```php
-// POST: check that the reader may open BOTH files first
-return response()->json($comparisons->start((string) $user->id, ['bytes' => $a, 'name' => 'Agreement sent.docx'],
+Route::middleware(['auth:...', 'my-switch'])->group(fn () => CompareRoutes::mount());   // ai/compare
+```
+
+Two files YOU hold (two agreements of a case) need one route more, and ai-ui's `CompareView`:
+
+```php
+abort_unless($mayOpenBoth, 403);
+return ComparisonsController::answer(fn () => $comparisons->start($user, ['bytes' => $a, 'name' => 'Agreement sent.docx'],
     ['bytes' => $b, 'name' => 'Agreement signed.pdf'], about: ['case' => $case->id]), 202);
-// GET {id}: ask again every few seconds until status is ready or failed
-return response()->json($comparisons->state((string) $user->id, $id));
-// GET {id}/file?side=before|after: the pages the marks are drawn on
-return response($comparisons->file((string) $user->id, $id, $request->query('side')), 200, ['Content-Type' => 'application/pdf']);
+
+Comparisons::allowWhile(fn ($user, array $about) => ...);   // in a provider: asked again at every look
 ```
 
 - PDF, Word, a scan or a photo, in any mix. Code finds the changes; a model only says what each one means.
-- The `id` is sealed to the reader who asked. `about()` gives back what you passed, to check again that they may see it.
+- The `id` is sealed to the person who asked, whichever way it was started.
 - "Nothing changed" (`comparison.same`) is only true when every page of both was read; `unread` names the pages that were not.
 - Only because a person asked, never on a timer. Deleted after seven days.
 - In a job or a tool: `$client->documents()->compare(...)`, `comparisonStatus($id)->changes()`.
+
+### Page tools: join, split, reorder, turn, make smaller, clean a photo (1.116.0)
+
+A product adds one line inside its signed-in group, behind its own switch, and draws `PageTools` from
+`@shirahcan/ai-ui/documents`. There is no table and no job: the work is queued in ai-service, kept there seven days, and
+opens only for the person who asked.
+
+```php
+Route::middleware(['auth:...', 'my-switch'])->group(fn () => PageToolRoutes::mount());   // ai/page-tools/{pages,photo}
+```
+
+- To put a result somewhere, take the run's id from the page: `PageToolRuns::isFor($id, $user)`, then `documents()->pagesFile($id, $output)`.
+- From your own code: `documents()->pages($files, $outputs, $maxBytes)` and `tidyPhoto()`. No AI for pages; a photo asks a
+  model only when it is not plain where the paper is.
+
+### Can this upload be read? (1.116.0)
+
+```php
+// php artisan vendor:publish --tag=ai-client-document-quality && php artisan migrate; bind DocumentLanguageSource (above)
+CheckDocumentQualityJob::dispatch($ref);              // when a person has just sent it, never on a timer
+app(DocumentQualities::class)->notes($refs);          // by ref: only what is worth saying, for ai-ui's DocumentQualityNote
+app(DocumentQualities::class)->forget($ref);          // replaced under the same ref, or deleted
+```
+
+⚠ It advises. Never refuse a document on it. `AI_DOCUMENT_QUALITY_QUEUE` names a queue your workers serve: somebody is waiting.
+
+### A seal inside a finished PDF (1.116.0)
+
+`documents()->seal($pdf, 'reason')` gives the sealed file, or NULL when ai-service has no certificate: keep the file and
+never call it sealed. ⚠ Seal LAST: anything done to the file afterwards breaks the seal, which is its purpose.
+`checkSeal($pdf)` says `sealed`, `unchanged` and `ours` for a copy somebody brings.
 
 ### Any upload made fillable (1.108.0)
 

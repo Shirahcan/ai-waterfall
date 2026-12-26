@@ -39,4 +39,17 @@ final class DocumentValue
     {
         return $this->check === self::UNCONFIRMED || $this->sure === 'low' || $this->or !== null || $this->printed !== null;
     }
+
+    /**
+     * How far to trust it, 0 to 1, for a caller that keeps a number (1.113.1). From what code could check, never the
+     * model's own number: a printed or machine-read fact is high, one nobody could confirm is not, and a date that
+     * could be read two ways, or one the page disagrees with, is never above a half.
+     */
+    public function confidence(): float
+    {
+        $sure = ['high' => 0.95, 'medium' => 0.8][$this->sure] ?? 0.45;
+        $sure = $this->check === self::UNCONFIRMED ? min($sure, 0.7) : $sure;
+
+        return $this->or !== null || $this->printed !== null ? min($sure, 0.5) : $sure;
+    }
 }

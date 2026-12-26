@@ -14,6 +14,9 @@ final class ChatTurnResult
     /** The card ai-service's engine puts the answer's suggested next steps in (its `FollowUps`, 2026-11-03). */
     public const FOLLOW_UPS_CARD = 'follow_ups';
 
+    /** A document job's result: the shared panel draws it as a file card (message kind `file_result`). */
+    public const FILE_RESULT_CARD = 'file_result';
+
     /**
      * @param  list<array{type: string, payload: array<string, mixed>}>  $cards
      * @param  list<array{name: string, ok: bool}>  $toolCalls
@@ -75,6 +78,34 @@ final class ChatTurnResult
         $followUps = $this->followUps();
 
         return $followUps === [] ? $meta : [...($meta ?? []), 'follow_ups' => $followUps];
+    }
+
+    /**
+     * The document job this answer started (1.117.0), as the `meta` of a `file_result` message the shared panel draws, or
+     * null. Hand it to {@see \Shirahcan\AiClient\Laravel\DocumentJobs\DocumentJobs::remember()}, or nobody can poll it.
+     * `job`, never `kind`: a product reads a card with a `kind` as an action to confirm.
+     *
+     * @return ?array{job?: string, id?: string, status?: string, filename?: string, message?: string}
+     */
+    public function fileResult(): ?array
+    {
+        $found = null;
+        foreach ($this->cards as $card) {
+            if ($card['type'] === self::FILE_RESULT_CARD) {
+                $found = $card['payload'];
+            }
+        }
+        if ($found === null) {
+            return null;
+        }
+        $said = [];
+        foreach (['job', 'id', 'status', 'filename', 'message'] as $key) {
+            if (is_scalar($found[$key] ?? null) && (string) $found[$key] !== '') {
+                $said[$key] = (string) $found[$key];
+            }
+        }
+
+        return $said;
     }
 
     /** @param  array<string, mixed>  $final */

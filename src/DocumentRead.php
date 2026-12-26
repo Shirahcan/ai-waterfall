@@ -40,6 +40,12 @@ final class DocumentRead
         return $this->status === DocumentToolRun::FAILED;
     }
 
+    /** The file itself (damaged, locked): reading it again fails the same way, so a person sends another copy. */
+    public function isTheFilesFault(): bool
+    {
+        return $this->isFailed() && ($this->metadata['because'] ?? null) === 'file';
+    }
+
     public function isPending(): bool
     {
         return in_array($this->status, [DocumentToolRun::QUEUED, DocumentToolRun::WORKING], true);

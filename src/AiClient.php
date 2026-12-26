@@ -2124,7 +2124,7 @@ class AiClient
      * nothing is billed ({@see AiRender}). Paused, it read as "busy, try later", so a test walk waited for a picture that
      * could never come.
      */
-    private const PAID_PATHS = '#^api/v1/(research/(run|render|search|fetch)|render/(?!snapshot$)|anonymize$|anonymize/preview$|documents/fillable$)#';
+    private const PAID_PATHS = '#^api/v1/(research/(run|render|search|fetch)|render/(?!snapshot$)|anonymize$|anonymize/preview$|documents/fillable$|documents/read$)#';
 
     /** @var (\Closure(): ?string)|null */
     private static ?\Closure $pausedWhen = null;
@@ -2162,6 +2162,12 @@ class AiClient
     public static function cannedWhen(?\Closure $answer): void
     {
         self::$cannedWhen = $answer;
+    }
+
+    /** The canned answer for a call that is no task call of its own (1.113.3: a document read), or null. */
+    public function cannedAnswer(string $key): mixed
+    {
+        return $this->cannedFor(['task' => $key], '')?->data;
     }
 
     /**
