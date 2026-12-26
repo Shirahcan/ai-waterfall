@@ -98,6 +98,18 @@ class CheckUploadsTest extends TestCase
         $this->assertCount(2, $this->waiting());
     }
 
+    /** ai-service refuses one over 15 MB, and every such upload was reported as an error. */
+    public function test_a_file_too_large_to_be_looked_at_is_not_sent(): void
+    {
+        $large = "\xFF\xD8\xFF".str_repeat('x', CheckDocumentQualityJob::MAX_BYTES);
+        $answer = $this->post('takes', ['file' => UploadedFile::fake()->createWithContent('scan.jpg', $large)])->assertCreated();
+
+        $this->assertNull($answer->headers->get(CheckUploads::HEADER));
+        $this->assertSame([], $this->waiting());
+        Queue::assertNothingPushed();
+        $this->assertFalse(CheckDocumentQualityJob::canBeChecked($large), 'nor one the product asks about itself');
+    }
+
     public function test_a_refused_upload_leaves_nothing(): void
     {
         $answer = $this->post('refuses', ['file' => $this->photo()])->assertStatus(422);

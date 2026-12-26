@@ -28,6 +28,9 @@ class CheckDocumentQualityJob implements ShouldQueue
     /** The person is still on the page. */
     public const POLL_SECONDS = 5;
 
+    /** ai-service's own limit on a document it is asked to look at. */
+    public const MAX_BYTES = 15 * 1024 * 1024;
+
     private const POLLS = 36;
 
     public int $tries = 1;
@@ -69,7 +72,7 @@ class CheckDocumentQualityJob implements ShouldQueue
         $checks = app(UploadChecks::class);
         $file = UploadChecks::owns($this->ref) ? $checks->bytes($this->ref) : $source->bytes($this->ref);
         $checks->release($this->ref);
-        // A Word or Excel file has nothing to be blurred, so nothing is kept about it.
+        // A Word or Excel file has nothing to be blurred, and one too large is not looked at: nothing is kept about either.
         if ($file === null || ! self::canBeChecked($file['bytes'])) {
             $store->forget($this->ref);
 
@@ -88,8 +91,13 @@ class CheckDocumentQualityJob implements ShouldQueue
         return $id === null ? null : $ai->documents()->qualityStatus($id);
     }
 
+    /** A picture or a PDF ai-service will take. A larger one was sent, refused and reported as an error on every upload (1.137.0). */
     public static function canBeChecked(string $bytes): bool
     {
+        if (strlen($bytes) > self::MAX_BYTES) {
+            return false;
+        }
+
         return str_starts_with($bytes, '%PDF-') || str_starts_with($bytes, "\xFF\xD8\xFF") || str_starts_with($bytes, "\x89PNG")
             || (str_starts_with($bytes, 'RIFF') && substr($bytes, 8, 4) === 'WEBP') || (substr($bytes, 4, 4) === 'ftyp');
     }

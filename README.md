@@ -1090,6 +1090,7 @@ it in a middleware of your own that holds your switch), call `UploadCheckRoutes:
 `receiveUploadChecks` and `UploadCheckNotes` (1.222). It covers a file with no row of its own, and one sent before the person
 has an account.
 
+- A file over 15 MB, ai-service's own limit, is not looked at and has no pass (1.137.0; it was sent, refused and reported).
 - A copy waits on this machine until the check has taken it, then it is deleted. The worker must be on the same machine.
 - The upload's answer carries `X-Upload-Checks`: a sealed pass for each file. Forward or expose that header if you proxy.
 - A route that calls `DocumentQualities::ask()` for its own document is checked once, and the pass is for that answer.

@@ -23,14 +23,12 @@ final class UploadChecks
     /** A copy nobody came for: the worker was down. */
     private const LEFT_BEHIND_SECONDS = 3600;
 
-    private const MAX_BYTES = 30 * 1024 * 1024;
-
     public function __construct(private readonly DocumentQualities $store) {}
 
     /** Set a copy aside. Null: not something that can be blurred, too large, or it could not be kept. */
     public function hold(UploadedFile $file): ?string
     {
-        if (! $file->isValid() || $file->getSize() > self::MAX_BYTES) {
+        if (! $file->isValid() || $file->getSize() > CheckDocumentQualityJob::MAX_BYTES) {
             return null;
         }
         $bytes = (string) file_get_contents($file->getRealPath());
