@@ -230,6 +230,22 @@ class TranslationPacksTest extends TestCase
             ->assertJsonMissingPath('data.answers.signature')->assertJsonPath('data.answers.member_number', '1');
     }
 
+    public function test_a_document_whose_language_nobody_said_is_named_by_the_translator(): void
+    {
+        foreach (['es' => false, null => true] as $from => $isAsked) {
+            [$pack, $door, $as] = $this->atWork();
+            $pack->update(['from_language' => $from === '' ? null : $from]);
+            $this->service->append(self::statement());
+            $this->postJson("$door/standing", ['standing' => 'certified_here', 'independent' => true], $as)->assertOk();
+            $asked = json_decode((string) $this->service->getLastRequest()->getBody(), true);
+            $labels = array_column($asked['fields'], 'label', 'id');
+            $this->assertSame($isAsked, isset($labels['from_language']));
+            $this->assertSame($isAsked ? 'I am fluent in the language of the document and English.' : 'I am fluent in Spanish and English.', $labels['fluent']);
+            $this->assertStringNotContainsString('{from}', implode(' ', $asked['paragraphs']));
+            $pack->delete();
+        }
+    }
+
     public function test_what_comes_back_is_one_file_and_accepting_puts_it_to_use_once(): void
     {
         $pack = $this->finished();

@@ -9,7 +9,8 @@ use InvalidArgumentException;
  * EDIT, with where it was read and when: this package knows no authority's rule, and a product with none configured
  * cannot ask for a translation. `fromArray()` refuses a rule that does not say enough, naming everything missing.
  *
- * `{document}`, `{from}` and `{to}` in the declaration's words become the document's name and the two languages.
+ * `{document}`, `{from}` and `{to}` in the declaration's words become the document's name and the two languages. When the
+ * document's language is not known, `{from}` is "the language named below" and the declaration asks for it (1.131.0).
  */
 final class TranslationRule
 {

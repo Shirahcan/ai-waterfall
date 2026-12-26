@@ -330,7 +330,9 @@ final class TranslationPacks
     /** @return array<string, mixed> for `AiDocuments::statement` */
     private static function statementFor(TranslationPack $pack, TranslationRule $rule, string $standing): array
     {
-        $names = ['{document}' => $pack->title, '{from}' => $pack->from_language === null ? 'its own language' : Languages::name($pack->from_language),
+        // A signed statement names the language. When nobody told us which it is, the translator says it.
+        $known = $pack->from_language === null ? null : Languages::name($pack->from_language);
+        $names = ['{document}' => $pack->title, '{from}' => $known ?? 'the language named below',
             '{to}' => Languages::name($pack->to_language)];
         $field = fn (string $id, string $label, string $type = 'text', bool $required = true) => ['id' => $id, 'label' => $label, 'type' => $type,
             'required' => $required, 'role' => self::ROLE];
@@ -341,10 +343,11 @@ final class TranslationPacks
             'paragraphs' => array_map(fn (string $p) => strtr($p, $names), $rule->declaration),
             'fields' => array_values(array_filter([
                 $field('name', 'Full name'),
+                $known === null ? $field('from_language', 'Language of the document') : null,
                 $certified ? $field('association', 'Professional association of translators') : null,
                 $certified ? $field('member_number', 'Membership or certification number') : null,
                 $field('contact', 'Phone number or email address'),
-                $field('fluent', 'I am fluent in '.$names['{from}'].' and '.$names['{to}'].'.', 'checkbox'),
+                $field('fluent', 'I am fluent in '.($known ?? 'the language of the document').' and '.$names['{to}'].'.', 'checkbox'),
                 $field('accurate', 'My translation is complete and accurate, and includes every stamp and seal on the document.', 'checkbox'),
                 $field('independent', 'I am not any of these: '.implode(', ', array_column($rule->barred, 'label')).'.', 'checkbox'),
                 $certified ? $field('stamped', 'My seal or stamp, showing my membership number, is on the translation.', 'checkbox')
