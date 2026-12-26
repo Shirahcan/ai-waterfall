@@ -34,11 +34,12 @@ final class ScanSorting extends Controller
     /**
      * @param  list<string>  $expected  the papers waited for, in the words the person knows them by, up to 100
      * @param  list<string>  $people  whose they may be, up to 20
+     * @param  list<?string>  $about  what each of `$expected` asks for, in the same order (1.130.0)
      * @return array{id: string, status: string, step: int, steps: int, pages: int, error: ?string, documents: ?list<array<string, mixed>>}
      */
-    public function start(Authenticatable $person, string $pdf, string $name, array $expected = [], array $people = []): array
+    public function start(Authenticatable $person, string $pdf, string $name, array $expected = [], array $people = [], array $about = []): array
     {
-        $run = $this->client->documents()->sortScan($pdf, $name, $expected, $people);
+        $run = $this->client->documents()->sortScan($pdf, $name, $expected, $people, $about);
         PageToolRuns::keep($run->id, $person);
 
         return self::told($run);

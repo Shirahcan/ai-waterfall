@@ -459,16 +459,19 @@ class AiDocuments
      *
      * @param  list<string>  $expected  papers waited for, so a document can be matched to one; the answer uses these words
      * @param  list<string>  $people  whose the papers may be
+     * @param  list<?string>  $about  what each of `$expected` asks for, in the same order (1.130.0): "Bank statements or pay
+     *                               stubs" lets a payslip be matched to "Proof of funds". Cut to 300 characters
      *
      * @throws AiPausedException while your product has paid AI paused: there is nothing to sort by without it
      */
-    public function sortScan(string $pdf, string $filename, array $expected = [], array $people = []): SortedScan
+    public function sortScan(string $pdf, string $filename, array $expected = [], array $people = [], array $about = []): SortedScan
     {
         if (($reason = AiClient::pausedReason()) !== null) {
             throw new AiPausedException($reason);
         }
         $parts = [['name' => 'file', 'contents' => $pdf, 'filename' => $filename !== '' ? $filename : 'scan.pdf']];
-        foreach (['expected' => $expected, 'people' => $people] as $field => $words) {
+        $about = array_map(fn ($said) => mb_substr((string) $said, 0, 300), $about);
+        foreach (['expected' => $expected, 'people' => $people, 'expected_about' => $about] as $field => $words) {
             foreach (array_values($words) as $said) {
                 $parts[] = ['name' => $field.'[]', 'contents' => (string) $said];
             }

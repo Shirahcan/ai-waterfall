@@ -1005,8 +1005,11 @@ Route::middleware(['auth:...', 'my-switch'])->group(fn () => ScanSortingRoutes::
 You wait for certain papers? Add a route of your own, and each document may come back matched to one of them:
 
 ```php
-return ScanSorting::answer(fn () => $sorting->start($user, $pdf, $name, expected: $labels, people: $names), 202);
+return ScanSorting::answer(fn () => $sorting->start($user, $pdf, $name, expected: $labels, people: $names, about: $asks), 202);
 ```
+
+`about` (1.130.0) is what each paper asks for, in the order of `expected`, null where there is nothing to say. Give it when a
+name does not name the paper itself: a payslip is matched to "Proof of funds" only when that is known to take pay stubs.
 
 - It only proposes. The person sees every page, changes what is wrong, and `PageToolRoutes` makes the PDFs. The scan is not changed.
 - Every page is in exactly one document whatever the model answers: code puts them there.

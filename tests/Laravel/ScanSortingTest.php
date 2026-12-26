@@ -80,12 +80,14 @@ class ScanSortingTest extends TestCase
     public function test_a_product_says_which_papers_it_waits_for_and_whose(): void
     {
         $this->answers([202, ['id' => 's2', 'status' => 'queued']]);
-        $answer = ScanSorting::answer(fn () => app(ScanSorting::class)->start(self::person(7), '%PDF-', '', ['Passport of Maria', 'Work permit'], ['Maria Garcia']), 202);
+        $answer = ScanSorting::answer(fn () => app(ScanSorting::class)->start(self::person(7), '%PDF-', '', ['Passport of Maria', 'Work permit'], ['Maria Garcia'], [null, 'The permit '.str_repeat('é', 400)]), 202);
         $this->assertSame(202, $answer->getStatusCode());
         $body = (string) $this->sent[0]['request']->getBody();
         $this->assertSame(2, substr_count($body, 'name="expected[]"'));
         $this->assertStringContainsString('Passport of Maria', $body);
         $this->assertSame(1, substr_count($body, 'name="people[]"'));
+        $this->assertSame(2, substr_count($body, 'name="expected_about[]"'), 'one for each paper, or they would shift onto the wrong one');
+        $this->assertSame(300 - mb_strlen('The permit '), substr_count($body, 'é'));
         $this->assertTrue(PageToolRuns::isFor('s2', self::person(7)));
     }
 
