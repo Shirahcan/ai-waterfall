@@ -19,6 +19,7 @@ final class DocumentNoteRoutes
     public const STEPS = [
         'show' => ['GET', ''],
         'add' => ['POST', ''],
+        'copy' => ['GET', '/copy'],
         'send' => ['POST', '/send'],
         'reword' => ['PUT', '/{note}'],
         'remove' => ['DELETE', '/{note}'],

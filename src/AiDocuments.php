@@ -236,6 +236,26 @@ class AiDocuments
     }
 
     /**
+     * A copy of a PDF or a photo with numbered marks where people left notes, and the notes at the end (1.126.0). No AI,
+     * nothing stored, and what you send in is not changed. Any Office file through asPdf() first.
+     *
+     * `$notes` in the order they are numbered: `['page' => 4, 'x' => 0.6, 'y' => 0.8, 'w' => null, 'h' => null, 'text' =>
+     * 'Sign here', 'by' => 'Dara', 'at' => 'Dec 26, 2026', 'flag' => 'Done', 'answers' => [['by', 'at', 'text']]]`; places
+     * are fractions of the page. `by`, `at` and `flag` are printed as you write them.
+     *
+     * @param  list<array<string, mixed>>  $notes
+     */
+    public function withNotes(string $bytes, string $filename, array $notes, string $title = 'Notes', string $pageWord = 'Page'): string
+    {
+        return FilledDocument::fromAnswer($this->client->postMultipart('api/v1/documents/notes-copy', [
+            ['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document'],
+            ['name' => 'notes', 'contents' => (string) json_encode(array_values($notes), JSON_UNESCAPED_UNICODE)],
+            ['name' => 'title', 'contents' => mb_substr($title, 0, 200)],
+            ['name' => 'page_word', 'contents' => $pageWord],
+        ], 60))->pdf;
+    }
+
+    /**
      * Named facts read out of a document (1.113.0): passport details, an expiry date, the amounts on a pay stub. PDF,
      * Word (.docx), JPEG, PNG or WebP; any other Office file through asPdf() first.
      *

@@ -15,6 +15,8 @@ final class DocumentNoteReader
      * @param  ?string  $sentTo  whom a note is sent to, as the team would say it ("Maria Garcia"); null: nobody to send to
      * @param  ?\Closure(string, string): void  $happened  told what a person did ('sent' or 'answered') and the note's id,
      *                                                     so the product can tell the other side. After the change is kept
+     * @param  ?\Closure(): array{0: string, 1: string}  $file  the document's bytes and name, for "Download with the notes"
+     *                                                       (1.126.0). Called only when it is asked for; null: not offered
      */
     public function __construct(
         public readonly string $ref,
@@ -24,5 +26,6 @@ final class DocumentNoteReader
         public readonly ?\Closure $names = null,
         public readonly ?string $sentTo = null,
         public readonly ?\Closure $happened = null,
+        public readonly ?\Closure $file = null,
     ) {}
 }

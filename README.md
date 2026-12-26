@@ -946,6 +946,11 @@ app(DocumentNotes::class)->send($ref, $person);       // every open private note
 app(DocumentNotes::class)->forget($ref);              // the document was deleted
 ```
 
+"Download with the notes" (1.126.0): give `DocumentNoteReader` a `file:` closure that returns `[bytes, name]`, and the panel
+offers it (ai-ui 1.209.0). The copy has numbered marks on its pages and the notes at the end, as this person sees them; a
+private one says "Only your team". It is made by ai-service (`AiDocuments::withNotes()`), kept nowhere, and the document
+itself is not changed. An Office file is laid out as a PDF first.
+
 - Your action decides who may open the document and hands `DocumentNoteAnswers` a `DocumentNoteReader`: are they the team, may
   they write, names for account ids, who a note is sent to, and `happened('sent'|'answered', $noteId)` to tell the other side.
 - A note is the team's until it is sent; what the team said under it before then stays theirs. Sent words do not change.

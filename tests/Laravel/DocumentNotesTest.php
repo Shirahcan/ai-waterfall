@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Orchestra\Testbench\TestCase;
 use Shirahcan\AiClient\AiClientServiceProvider;
+use Shirahcan\AiClient\AiDocuments;
+use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
 use Shirahcan\AiClient\Laravel\DocumentNotes\DocumentNoteAnswers;
 use Shirahcan\AiClient\Laravel\DocumentNotes\DocumentNoteReader;
 use Shirahcan\AiClient\Laravel\DocumentNotes\DocumentNoteRoutes;
@@ -19,6 +21,8 @@ class DocumentNotesTest extends TestCase
     public static bool $mayWrite = true;
 
     public static ?string $sentTo = 'Maria Garcia';
+
+    public static ?\Closure $file = null;
 
     /** @var list<array{string, string}> */
     public static array $happened = [];
@@ -38,7 +42,7 @@ class DocumentNotesTest extends TestCase
     {
         parent::setUp();
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
-        [self::$team, self::$mayWrite, self::$sentTo, self::$happened] = [true, true, 'Maria Garcia', []];
+        [self::$team, self::$mayWrite, self::$sentTo, self::$happened, self::$file] = [true, true, 'Maria Garcia', [], null];
         DocumentNoteRoutes::mount('papers/{paper}/notes', [PaperNotesController::class, 'notes']);
     }
 
@@ -136,6 +140,49 @@ class DocumentNotesTest extends TestCase
         $this->assertSame(0, DB::table(DocumentNotes::TABLE)->count());
     }
 
+    public function test_a_copy_has_what_this_person_sees_and_only_where_the_product_gives_the_file(): void
+    {
+        $this->add();
+        $sent = $this->add(['page' => 5, 'text' => 'And the date']);
+        $this->postJson('papers/p1/notes/send', ['ids' => [$sent]])->assertOk();
+        $this->getJson('papers/p1/notes')->assertJsonPath('data.copy', false);
+        $this->getJson('papers/p1/notes/copy')->assertNotFound();
+
+        DB::table(DocumentNotes::TABLE)->update(['created_at' => '2026-12-26 05:40:00']);
+        self::$file = fn () => ["PK\x03\x04 a Word file", 'Lease draft.docx'];
+        $asked = [];
+        $this->mock(AiDocuments::class, function ($m) use (&$asked) {
+            $m->shouldReceive('asPdf')->with("PK\x03\x04 a Word file", 'Lease draft.docx')->andReturn('%PDF-laid out');
+            $m->shouldReceive('withNotes')->andReturnUsing(function (...$with) use (&$asked) {
+                $asked[] = $with;
+
+                return '%PDF-copy';
+            });
+        });
+        $this->getJson('papers/p1/notes')->assertJsonPath('data.copy', true);
+        $this->getJson('papers/p1/notes/copy?tz=America/Toronto')->assertOk()->assertJsonPath('data', ['name' => 'Lease draft (notes).pdf', 'pdf' => base64_encode('%PDF-copy')]);
+        self::$team = false;
+        self::$mayWrite = false;
+        $this->getJson('papers/p1/notes/copy?locale=fr&tz=nowhere')->assertOk();
+
+        [[$pdf, , $team, $title], [, , $client, $titre]] = $asked;
+        $this->assertSame(['%PDF-laid out', 'Notes on Lease draft.docx', 'Notes sur Lease draft.docx'], [$pdf, $title, $titre]);
+        $this->assertSame([['Sign here', 'Only your team', 'Dec 26, 2026, 12:40 AM'], ['And the date', null, 'Dec 26, 2026, 12:40 AM']],
+            array_map(fn ($n) => [$n['text'], $n['flag'], $n['at']], $team));
+        $this->assertSame(['And the date'], array_column($client, 'text'));
+    }
+
+    public function test_a_copy_that_cannot_be_made_says_why_or_that_nothing_changed(): void
+    {
+        $this->add();
+        self::$file = fn () => ['%PDF-locked', 'a.pdf'];
+        $this->mock(AiDocuments::class)->shouldReceive('withNotes')
+            ->andThrow(new AiRequestRefusedException('The PDF is password-protected.'))->once();
+        $this->getJson('papers/p1/notes/copy')->assertStatus(422)->assertJsonPath('message', 'The PDF is password-protected.');
+        self::$file = fn () => throw new \RuntimeException('disk secret');
+        $this->assertStringNotContainsString('disk', (string) $this->getJson('papers/p1/notes/copy')->assertStatus(503)->getContent());
+    }
+
     private function notes(): DocumentNotes
     {
         return $this->app->make(DocumentNotes::class);
@@ -150,6 +197,6 @@ class PaperNotesController
             mayWrite: DocumentNotesTest::$mayWrite, names: fn (array $ids) => array_combine($ids, array_map(fn ($i) => "Name of $i", $ids)),
             sentTo: DocumentNotesTest::$sentTo, happened: function (string $what, string $id) {
                 DocumentNotesTest::$happened[] = [$what, $id];
-            }));
+            }, file: DocumentNotesTest::$file));
     }
 }

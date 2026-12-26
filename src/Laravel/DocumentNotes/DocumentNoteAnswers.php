@@ -4,6 +4,10 @@ namespace Shirahcan\AiClient\Laravel\DocumentNotes;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Shirahcan\AiClient\AiDocuments;
+use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
+use Throwable;
 
 /**
  * The answers behind ai-ui's `DocumentNotes` (1.121.0). The product has already decided that this person may open this
@@ -20,6 +24,12 @@ class DocumentNoteAnswers
 
     public const MOST = 200;
 
+    /** The words printed on a copy, in the languages ai-ui's panel speaks. */
+    private const PRINTED = [
+        'en' => ['title' => 'Notes on %s', 'page' => 'Page', 'done' => 'Done', 'team' => 'Only your team', 'when' => 'MMM D, YYYY, h:mm A'],
+        'fr' => ['title' => 'Notes sur %s', 'page' => 'Page', 'done' => 'Réglée', 'team' => 'Votre équipe seulement', 'when' => 'D MMM YYYY, HH:mm'],
+    ];
+
     public function __construct(private DocumentNotes $notes) {}
 
     public function to(Request $request, DocumentNoteReader $who): JsonResponse
@@ -27,6 +37,9 @@ class DocumentNoteAnswers
         $step = (string) $request->route()?->getAction(self::STEP);
         if ($step === 'show' || $step === '') {
             return $this->show($who);
+        }
+        if ($step === 'copy') {
+            return $this->copy($request, $who);
         }
         if (! $who->mayWrite) {
             return $this->refuse('You can read the notes on this document, but not add to them.', 403);
@@ -44,6 +57,13 @@ class DocumentNoteAnswers
 
     private function show(DocumentNoteReader $who): JsonResponse
     {
+        return new JsonResponse(['success' => true, 'data' => ['team' => $who->team, 'may_write' => $who->mayWrite, 'sent_to' => $who->team ? $who->sentTo : null,
+            'copy' => $who->file !== null, 'notes' => $this->seen($who)]]);
+    }
+
+    /** @return list<array<string, mixed>>  the notes as this person sees them, in the order they are numbered */
+    private function seen(DocumentNoteReader $who): array
+    {
         $notes = $this->notes->of($who->ref, $who->team);
         $ids = [];
         foreach ($notes as $n) {
@@ -53,8 +73,41 @@ class DocumentNoteAnswers
         // An account id never reaches the page: a name, and whether it is their own.
         $said = fn (array $s) => ['by' => $names[$s['by']] ?? null, 'mine' => $s['by'] === $who->person] + $s;
 
-        return new JsonResponse(['success' => true, 'data' => ['team' => $who->team, 'may_write' => $who->mayWrite, 'sent_to' => $who->team ? $who->sentTo : null,
-            'notes' => array_map(fn (array $n) => ['answers' => array_map($said, $n['answers'])] + array_diff_key($said($n), ['done_by' => 1]), $notes)]]);
+        return array_values(array_map(fn (array $n) => ['answers' => array_map($said, $n['answers'])] + array_diff_key($said($n), ['done_by' => 1]), $notes));
+    }
+
+    /** The document with what this person sees printed on it (1.126.0). `tz` and `locale` are their screen's. */
+    private function copy(Request $request, DocumentNoteReader $who): JsonResponse
+    {
+        $notes = $this->seen($who);
+        if ($who->file === null || $notes === []) {
+            return $this->refuse('There are no notes to put on a copy.', 404);
+        }
+        $locale = $request->query('locale') === 'fr' ? 'fr' : 'en';
+        $say = self::PRINTED[$locale];
+        $tz = in_array($request->query('tz'), timezone_identifiers_list(\DateTimeZone::ALL_WITH_BC), true) ? $request->query('tz') : 'UTC';
+        $print = fn (array $s, ?string $flag) => ['text' => $s['text'], 'by' => $s['by'], 'flag' => $flag,
+            'at' => $s['at'] ? Carbon::parse($s['at'], 'UTC')->tz($tz)->locale($locale)->isoFormat($say['when']) : null];
+        $printed = array_map(fn (array $n) => ['page' => $n['page'], 'x' => $n['x'], 'y' => $n['y'], 'w' => $n['w'], 'h' => $n['h'],
+            'answers' => array_map(fn (array $a) => $print($a, $who->team && ($a['team_only'] ?? false) ? $say['team'] : null), $n['answers'])]
+            + $print($n, implode(', ', array_filter([$who->team && $n['sent_at'] === null ? $say['team'] : null, $n['done_at'] !== null ? $say['done'] : null])) ?: null), $notes);
+        try {
+            [$bytes, $name] = ($who->file)();
+            $documents = app(AiDocuments::class);
+            $picture = @getimagesizefromstring($bytes) !== false;
+            if (! $picture && ! str_starts_with($bytes, '%PDF-')) {
+                $bytes = $documents->asPdf($bytes, $name);
+            }
+            $pdf = $documents->withNotes($bytes, $picture ? $name : 'document.pdf', $printed, sprintf($say['title'], $name), $say['page']);
+        } catch (AiRequestRefusedException $e) {  // in words for the person: damaged, locked
+            return $this->refuse($e->getMessage(), 422);
+        } catch (Throwable $e) {
+            report($e);
+
+            return $this->refuse('The copy could not be made right now. The document and its notes are unchanged; try again in a moment.', 503);
+        }
+
+        return new JsonResponse(['success' => true, 'data' => ['name' => pathinfo($name, PATHINFO_FILENAME).' (notes).pdf', 'pdf' => base64_encode($pdf)]]);
     }
 
     private function add(Request $request, DocumentNoteReader $who): JsonResponse
