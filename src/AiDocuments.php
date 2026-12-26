@@ -16,6 +16,9 @@ use Shirahcan\AiClient\Exceptions\AiRequestRefusedException;
  */
 class AiDocuments
 {
+    /** The key a document read is canned under ({@see AiClient::cannedWhen()}). */
+    public const READ_TASK = 'shared.document.read_data';
+
     public function __construct(private AiClient $client) {}
 
     public function language(string $bytes, string $filename): DocumentLanguage
@@ -246,6 +249,12 @@ class AiDocuments
      */
     public function read(string $bytes, string $filename, string|array $fields, bool $fresh = false): DocumentRead
     {
+        // A test walk's stand-in reading: {"values": {"expiry_date": {"value": "2025-06-30", ...}}}.
+        if (is_array($canned = $this->client->cannedAnswer(self::READ_TASK))) {
+            return DocumentRead::fromAnswer(['id' => AiClient::CANNED, 'status' => DocumentToolRun::READY,
+                'metadata' => ['provider' => AiClient::CANNED, 'model' => AiClient::CANNED]] + $canned);
+        }
+
         return DocumentRead::fromAnswer($this->client->postMultipart('api/v1/documents/read', array_values(array_filter([
             ['name' => 'file', 'contents' => $bytes, 'filename' => $filename !== '' ? $filename : 'document'],
             is_string($fields) ? ['name' => 'set', 'contents' => $fields]

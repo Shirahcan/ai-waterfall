@@ -10,6 +10,7 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Shirahcan\AiClient\AiClient;
 use Shirahcan\AiClient\DocumentValue;
+use Shirahcan\AiClient\Exceptions\AiPausedException;
 
 /** 1.113.0: named facts read out of a document (plan shared-document-tools-2-2026-12-26, part 07). */
 class DocumentReadTest extends TestCase
@@ -63,6 +64,25 @@ class DocumentReadTest extends TestCase
     public function test_one_that_takes_too_long_comes_back_pending(): void
     {
         $this->assertTrue($this->client(['id' => 'r3', 'status' => 'queued'])->documents()->readAndWait('x', 'a.pdf', 'permit', 0)->isPending());
+    }
+
+    public function test_a_test_walk_gets_its_stand_in_and_a_paused_person_costs_nothing(): void
+    {
+        $client = $this->client();
+        try {
+            AiClient::pauseWhen(fn () => 'a test walk');
+            AiClient::cannedWhen(fn (string $key) => $key === 'shared.document.read_data' ? ['values' => ['expiry_date' => ['value' => '2025-06-30']]] : null);
+            $read = $client->documents()->readAndWait('x', 'a.pdf', 'any_document');
+            $this->assertSame([true, '2025-06-30', 'canned'], [$read->isReady(), $read->get('expiry_date'), $read->metadata['provider']]);
+
+            AiClient::cannedWhen(null);
+            $this->expectException(AiPausedException::class);
+            $client->documents()->read('x', 'a.pdf', 'any_document');
+        } finally {
+            AiClient::cannedWhen(null);
+            AiClient::pauseWhen(null);
+            $this->assertSame([], $this->sent);
+        }
     }
 
     public function test_the_named_sets(): void
