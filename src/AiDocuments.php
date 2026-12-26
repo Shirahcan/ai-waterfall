@@ -483,6 +483,32 @@ class AiDocuments
     }
 
     /**
+     * Loose pages put in reading order (1.129.0). Printed page numbers are ordered by code; a model reads what is less
+     * plain. Only a proposal: a person looks at it, and pages() makes the PDF. Only call it because a person asked.
+     * Queued: poll orderPagesStatus(). For a screen, mount `Laravel\PageTools\PageOrderingRoutes`.
+     *
+     * @param  list<array{name: string, bytes: string}>  $files  1 to 20 PDFs or photos, 40 MB together
+     * @param  list<array{file: int, page: int, rotate?: int}>  $pages  2 to 60, as they stand now; `file` from 0, `page` from 1
+     *
+     * @throws AiPausedException while your product has paid AI paused
+     */
+    public function orderPages(array $files, array $pages): OrderedPages
+    {
+        if (($reason = AiClient::pausedReason()) !== null) {
+            throw new AiPausedException($reason);
+        }
+        $parts = array_map(fn ($f) => ['name' => 'files[]', 'contents' => $f['bytes'], 'filename' => $f['name'] !== '' ? $f['name'] : 'document'], array_values($files));
+        $parts[] = ['name' => 'pages', 'contents' => (string) json_encode(array_values($pages))];
+
+        return OrderedPages::fromAnswer($this->client->postMultipart('api/v1/documents/order-pages', $parts, 120));
+    }
+
+    public function orderPagesStatus(string $id): OrderedPages
+    {
+        return OrderedPages::fromAnswer($this->client->getJson('api/v1/documents/order-pages/'.rawurlencode($id)));
+    }
+
+    /**
      * A phone photo of a paper as a clean page (1.116.0): cut to the paper, straight, evenly lit. A model is asked where the
      * paper is only when that is not plain to see; not sure, and the photo is kept whole (`metadata.cropped` false).
      * JPEG, PNG, WebP or HEIC. Queued: poll tidyPhotoStatus().

@@ -68,7 +68,7 @@ final class ScanSorting extends Controller
     }
 
     /** @param  Closure(): array<string, mixed>  $ask */
-    public static function answer(Closure $ask, int $status = 200): JsonResponse
+    public static function answer(Closure $ask, int $status = 200, string $sorry = 'This scan cannot be sorted right now. It is unchanged, and you can still split it yourself.'): JsonResponse
     {
         try {
             return response()->json(['success' => true, 'message' => 'Success', 'data' => $ask()], $status);
@@ -81,7 +81,7 @@ final class ScanSorting extends Controller
                 report($e);
             }
 
-            return response()->json(['success' => false, 'message' => 'This scan cannot be sorted right now. It is unchanged, and you can still split it yourself.'], 503);
+            return response()->json(['success' => false, 'message' => $sorry], 503);
         }
     }
 

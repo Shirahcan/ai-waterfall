@@ -1012,6 +1012,18 @@ return ScanSorting::answer(fn () => $sorting->start($user, $pdf, $name, expected
 - Every page is in exactly one document whatever the model answers: code puts them there.
 - In a job: `documents()->sortScan(...)`, `sortScanStatus($id)->documents`. Only because a person asked, never on a timer.
 
+### Loose pages put in reading order (1.129.0)
+
+Ten photos of one lease, taken in any order. ai-ui's `PageTools` (1.217.0) shows "Put these in order" once you give it this address. A mount of its own, because it asks a model:
+
+```php
+Route::middleware(['auth:...', 'my-switch'])->group(fn () => PageOrderingRoutes::mount());   // ai/order-pages
+```
+
+- Pages that all say "3 of 7" are ordered by code. Anything less plain is read by a model: first and last words, dates, kind of page.
+- It only proposes. Every page comes back exactly once whatever the model answers, one it could not see stays beside the page before it, and one Undo puts everything back.
+- In a job: `documents()->orderPages($files, $pages)`, `orderPagesStatus($id)->pages`, 2 to 60 pages. Only because a person asked, never on a timer.
+
 ### Can this upload be read? (1.116.0)
 
 ```php
