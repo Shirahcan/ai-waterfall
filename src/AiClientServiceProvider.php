@@ -161,6 +161,11 @@ class AiClientServiceProvider extends ServiceProvider
             __DIR__.'/../database/migrations/2026_12_26_000020_create_ai_document_facts_table.php' => database_path('migrations/2026_12_26_000020_create_ai_document_facts_table.php'),
         ], 'ai-client-document-facts');
 
+        // Notes people leave on a page of a document, and the answers to them (1.121.0). Published on request.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_26_000030_create_ai_document_notes_tables.php' => database_path('migrations/2026_12_26_000030_create_ai_document_notes_tables.php'),
+        ], 'ai-client-document-notes');
+
         // Fillable documents (1.108.0): templates, requests, answers and their trail. Published on request.
         $this->publishes([
             __DIR__.'/../database/migrations/2026_12_24_000001_create_fillable_documents_tables.php' => database_path('migrations/2026_12_24_000001_create_fillable_documents_tables.php'),

@@ -911,6 +911,23 @@ DocumentFactRoutes::mount('documents/{document}/facts', [MyController::class, 'f
   which facts they see, and `decided`, called in the same transaction to write your own column.
 - A person's answer is never replaced by a later read. Values and words are encrypted; `forget()` when the document is deleted.
 
+### Notes on a page (1.121.0)
+
+"Sign HERE": a note on a point or a box of a page, answered and marked done. The file is never changed. Publish the two
+tables with `vendor:publish --tag=ai-client-document-notes`.
+
+```php
+DocumentNoteRoutes::mount('documents/{document}/notes', [MyController::class, 'notes']);   // for ai-ui's DocumentNotes
+app(DocumentNotes::class)->open($refs, team: true);   // by ref: how many are open, for a badge on a list
+app(DocumentNotes::class)->send($ref, $person);       // every open private note: a file sent back takes its notes along
+app(DocumentNotes::class)->forget($ref);              // the document was deleted
+```
+
+- Your action decides who may open the document and hands `DocumentNoteAnswers` a `DocumentNoteReader`: are they the team, may
+  they write, names for account ids, who a note is sent to, and `happened('sent'|'answered', $noteId)` to tell the other side.
+- A note is the team's until it is sent; what the team said under it before then stays theirs. Sent words do not change.
+- `$ref` names ONE file: another file sent in its place starts clean and the old notes stay with the old one.
+
 ### Page tools: join, split, reorder, turn, make smaller, clean a photo (1.116.0)
 
 A product adds one line inside its signed-in group, behind its own switch, and draws `PageTools` from
