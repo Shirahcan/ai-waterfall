@@ -483,6 +483,40 @@ class AiDocuments
     }
 
     /**
+     * A page of your own words with places to fill in and sign (1.127.0): a declaration, a consent. No AI, nothing stored.
+     * Its blanks have the shape a checked fillable document has, so `Laravel\Fillable` and ai-ui's `/fillable` take them.
+     *
+     * @param  array{title: string, paragraphs: list<string>, fields: list<array{id: string, label: string, type: string, role?: string, required?: bool}>, footer?: string, paper?: string}  $statement
+     * @return array{pdf: string, pages: list<array{width: float, height: float}>, blanks: list<array<string, mixed>>} `pdf` as bytes
+     */
+    public function statement(array $statement): array
+    {
+        $answer = $this->client->postJson('api/v1/documents/statement', $statement);
+
+        return ['pdf' => FilledDocument::fromAnswer($answer)->pdf, 'pages' => (array) $answer['pages'], 'blanks' => (array) $answer['blanks']];
+    }
+
+    /** The words of a PDF as a Word file, to be corrected (1.127.0). No AI, nothing stored. A picture of words gives none. */
+    public function asWord(string $pdf): string
+    {
+        return (string) base64_decode((string) ($this->client->postMultipart('api/v1/documents/as-word',
+            [['name' => 'file', 'contents' => $pdf, 'filename' => 'document.pdf']], 90)['docx'] ?? ''), true);
+    }
+
+    /**
+     * Whole PDFs and photos one after another as one PDF TO READ (1.127.0). No AI, nothing stored, answered at once. Form
+     * answers and signatures are printed where they stand, so a digital signature is only a picture in it: keep the
+     * files themselves. To choose, turn or leave out pages, use pages().
+     *
+     * @param  list<array{name: string, bytes: string}>  $files  1 to 20, 15 MB each, 40 MB together
+     */
+    public function whole(array $files): FilledDocument
+    {
+        return FilledDocument::fromAnswer($this->client->postMultipart('api/v1/documents/whole', array_map(fn ($f) => ['name' => 'files[]',
+            'contents' => $f['bytes'], 'filename' => $f['name'] !== '' ? $f['name'] : 'document'], array_values($files)), 180));
+    }
+
+    /**
      * A seal inside a finished PDF (1.116.0): any reader then says whether the file changed since. No AI, answered at once.
      * Null when ai-service has no certificate to seal with: say so, never call that file sealed.
      */

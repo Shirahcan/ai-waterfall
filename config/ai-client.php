@@ -163,6 +163,13 @@ return [
         'queue' => env('AI_FILLABLE_QUEUE'),
     ],
 
+    // A document given to a human translator (1.127.0). `disk` must be private; empty: the default one.
+    'translation_packs' => [
+        'queue' => env('AI_TRANSLATION_PACKS_QUEUE'),
+        'disk' => env('AI_TRANSLATION_PACKS_DISK'),
+        'link_days' => (int) env('AI_TRANSLATION_PACKS_LINK_DAYS', 30),
+    ],
+
     // Each person's assistant panel state (1.104.0): pushed on the product's own per-person private channel ({id} is
     // the account id), as this event name. Portify authorises `user.{id}`.
     'panel' => [

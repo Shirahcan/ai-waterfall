@@ -127,7 +127,7 @@ class AiClientServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class, Laravel\DocumentLanguages\DetectDocumentLanguagesCommand::class, Laravel\DocumentFingerprints\FingerprintDocumentsCommand::class]);
+            $this->commands([Laravel\Tools\RegisterToolHostCommand::class, Laravel\Tasks\SyncTasksCommand::class, Laravel\Assistant\SyncAssistantCommand::class, Laravel\Assistant\SyncSpecializationsCommand::class, Laravel\Eval\EvalCommand::class, Laravel\Knowledge\KnowledgeSyncCommand::class, Laravel\DoctorCommand::class, Laravel\DocumentLanguages\DetectDocumentLanguagesCommand::class, Laravel\DocumentFingerprints\FingerprintDocumentsCommand::class, Laravel\TranslationPacks\PurgeTranslationPacksCommand::class]);
         }
 
         $this->publishes([
@@ -171,6 +171,11 @@ class AiClientServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../database/migrations/2026_12_26_000001_create_ai_document_fingerprints_table.php' => database_path('migrations/2026_12_26_000001_create_ai_document_fingerprints_table.php'),
         ], 'ai-client-document-fingerprints');
+
+        // A document given to a human translator (1.127.0). Published on request.
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_26_000040_create_ai_translation_packs_table.php' => database_path('migrations/2026_12_26_000040_create_ai_translation_packs_table.php'),
+        ], 'ai-client-translation-packs');
 
         // Fillable documents (1.108.0): templates, requests, answers and their trail. Published on request.
         $this->publishes([

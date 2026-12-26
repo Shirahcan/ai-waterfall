@@ -956,6 +956,26 @@ itself is not changed. An Office file is laid out as a PDF first.
 - A note is the team's until it is sent; what the team said under it before then stays theirs. Sent words do not change.
 - `$ref` names ONE file: another file sent in its place starts clean and the old notes stay with the old one.
 
+### A document given to a human translator (1.127.0)
+
+`Laravel\TranslationPacks`: one document goes to one translator by a private link and a code sent to their address, with
+our own translation as a DRAFT in Word. Their file, a declaration they sign on screen and, where the rule asks, their
+affidavit come back as one PDF for the sender to accept or send back. Our translation is never the certified one. Publish
+the table with `vendor:publish --tag=ai-client-translation-packs`, schedule `ai:translation-packs-purge` daily, and bind:
+
+```php
+$this->app->bind(TranslationPackHost::class, MyHost::class);  // the rule your admins keep, your emails, the page's address
+TranslationPackRoutes::mount('cases/{case}/documents/{ref}/translation', [MyController::class, 'translation']);  // ai-ui GetTranslated
+Route::middleware('throttle:60,1')->group(fn () => TranslationPackRoutes::mountDoor('translate-for/{token}'));     // ai-ui TranslatorPage
+app(TranslationPacks::class)->latest($subjectRef);            // by document: for a badge on a list
+app(TranslationPacks::class)->forget($subjectRef, $ref);      // the document was deleted
+```
+
+⚠ The rule is DATA (`TranslationRule::problems()` says what is missing): who may not translate, what a certified
+translator is, when an affidavit is needed, where it was read and when. With none set, nothing can be sent.
+
+`$ai->documents()->statement([...])`, `->asWord($pdf)` and `->whole($files)` are the pieces it stands on; no AI in them.
+
 ### Page tools: join, split, reorder, turn, make smaller, clean a photo (1.116.0)
 
 A product adds one line inside its signed-in group, behind its own switch, and draws `PageTools` from
