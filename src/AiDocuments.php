@@ -701,6 +701,36 @@ class AiDocuments
             'by' => $a['by'] ?? null, 'at' => $a['at'] ?? null];
     }
 
+    /**
+     * What a government PDF form asks, and what it holds for the ids given (1.139.0). Adobe's dynamic forms too, whose
+     * pages no other reader can open. No AI, answered at once, and ai-service stores nothing.
+     *
+     * An answer without its parts is refused rather than read as "this form asks nothing".
+     *
+     * @param  ?list<string>  $values  field ids to read back; null = only what the form asks
+     * @return array{dynamic: bool,
+     *     fields: list<array{field_id: string, type: string}>,
+     *     sections: list<array{key: string, caption: string, fields: list<array{field_id: string, type: string, caption: string}>}>,
+     *     questions: list<array{field_id: string, label: string, spoken: string, type: string, options: ?list<array{value: string, label: string}>, required: bool, page: string}>,
+     *     values: ?array<string, ?string>}
+     */
+    public function readForm(string $pdf, ?array $values = null): array
+    {
+        $parts = [['name' => 'file', 'contents' => $pdf, 'filename' => 'form.pdf']];
+        if ($values !== null) {
+            $parts[] = ['name' => 'values', 'contents' => json_encode(array_values($values), JSON_THROW_ON_ERROR)];
+        }
+        $a = $this->client->postMultipart('api/v1/documents/form/read', $parts, 60);
+        foreach (['fields', 'sections', 'questions', ...($values !== null ? ['values'] : [])] as $part) {
+            if (! is_array($a[$part] ?? null)) {
+                throw new \UnexpectedValueException("ai-service's form reading came without its {$part}.");
+            }
+        }
+
+        return ['dynamic' => (bool) ($a['dynamic'] ?? false), 'fields' => $a['fields'], 'sections' => $a['sections'],
+            'questions' => $a['questions'], 'values' => $values === null ? null : $a['values']];
+    }
+
     /** Measured first; a model only settles a doubt, and never while the product has paused paid AI. */
     private function lookedAt(string $tool, string $bytes, string $filename): DocumentToolRun
     {

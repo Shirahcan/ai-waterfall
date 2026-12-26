@@ -1100,6 +1100,13 @@ has an account.
 - The upload's answer carries `X-Upload-Checks`: a sealed pass for each file. Forward or expose that header if you proxy.
 - A route that calls `DocumentQualities::ask()` for its own document is checked once, and the pass is for that answer.
 
+### What a government form asks and holds (1.139.0)
+
+`documents()->readForm($pdf, ['form1.Page1.Name.FamilyName'])` reads an Adobe (XFA) form, dynamic ones too, or a plain PDF
+form: `questions` (label, kind, choices, whether it is required), `sections`, every `field`, and the `values` you named.
+No AI and nothing stored. A question's `label` is what is printed beside its box and is often empty; `spoken` is what a
+screen reader says for it. The first of two with one name has no number, the second is `Name[1]`.
+
 ### A seal inside a finished PDF (1.116.0)
 
 `documents()->seal($pdf, 'reason')` gives the sealed file, or NULL when ai-service has no certificate: keep the file and
