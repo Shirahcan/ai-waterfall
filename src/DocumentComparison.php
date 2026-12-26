@@ -3,7 +3,7 @@
 namespace Shirahcan\AiClient;
 
 /**
- * What changed between two versions of a document, as ai-service reports it (1.115.0; plan
+ * What changed between two versions of a document, as ai-service reports it (1.119.0; plan
  * shared-document-tools-2-2026-12-26, 05).
  *
  * ⚠ CODE FOUND EVERY CHANGE; a model only wrote `says` and `summary`, and either may be missing. ⚠ `nothingChanged()` is

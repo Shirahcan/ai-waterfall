@@ -292,7 +292,7 @@ class AiDocuments
     }
 
     /**
-     * What changed between two versions of a document (1.115.0): PDF, Word, a scan or a photo, in any mix. Code finds the
+     * What changed between two versions of a document (1.119.0): PDF, Word, a scan or a photo, in any mix. Code finds the
      * changes; a model only says what each means, in `$language`. Only call it because a person asked. Queued: poll
      * comparisonStatus(). For a screen, use `Laravel\Documents\Comparisons` and ai-ui's `CompareView`.
      *
