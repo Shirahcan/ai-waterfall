@@ -137,7 +137,7 @@ final class RedactionPolicy
     {
         $text = (string) $span['text'];
         if ($this->isDenied($text)) {
-            return $this->denyReplacements[mb_strtolower(trim($text))] ?? '';
+            return $this->denyReplacements[self::plain($text)] ?? '';
         }
         $rule = $this->ruleFor((string) $span['type']);
         if ($rule['action'] !== 'keep') {
@@ -155,8 +155,8 @@ final class RedactionPolicy
         $deny = $this->denyList;
         usort($deny, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
         foreach ($deny as $d) {
-            $say = $this->denyReplacements[mb_strtolower($d)] ?? '';
-            $text = (string) preg_replace('/(?<![\w])'.preg_quote($d, '/').'(?![\w])/iu', addcslashes($say, '\\$'), $text);
+            $say = $this->denyReplacements[self::plain($d)] ?? '';
+            $text = (string) preg_replace('/(?<![\w])'.RuleDetector::loose($d).'(?![\w])/iu', addcslashes($say, '\\$'), $text);
         }
 
         return trim((string) preg_replace('/\s{2,}/u', ' ', $text));
@@ -203,7 +203,7 @@ final class RedactionPolicy
             if ($text !== '') {
                 $deny[] = $text;
                 if ($replacement !== '') {
-                    $say[mb_strtolower($text)] = $replacement;
+                    $say[self::plain($text)] = $replacement;
                 }
             }
         }
@@ -226,7 +226,13 @@ final class RedactionPolicy
     /** Exact strings the caller says are always removed, whether or not anything detected them. */
     public function isDenied(string $text): bool
     {
-        return in_array(mb_strtolower(trim($text)), array_map(fn ($s) => mb_strtolower(trim($s)), $this->denyList), true);
+        return in_array(self::plain($text), array_map(self::plain(...), $this->denyList), true);
+    }
+
+    /** One spelling whatever the case and spacing, so a name over two lines is still the denied one. */
+    private static function plain(string $text): string
+    {
+        return mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $text)));
     }
 
     /** Canonical form: same policy, same array, so it can key the cache. */
@@ -242,8 +248,8 @@ final class RedactionPolicy
         sort($allow);
         sort($deny);
         // Read back by fromArray (the job rebuilds the policy from the stored row), so replacements stay objects.
-        $deny = array_map(fn (string $d) => isset($this->denyReplacements[mb_strtolower($d)])
-            ? ['text' => $d, 'replacement' => $this->denyReplacements[mb_strtolower($d)]] : $d, $deny);
+        $deny = array_map(fn (string $d) => isset($this->denyReplacements[self::plain($d)])
+            ? ['text' => $d, 'replacement' => $this->denyReplacements[self::plain($d)]] : $d, $deny);
 
         return ['preset' => $this->preset, 'rules' => $rules, 'headshotAction' => $this->headshot,
             'scrubMetadata' => $this->scrubMetadata, 'scrubHyperlinks' => $this->scrubHyperlinks,

@@ -62,7 +62,7 @@ final class TextAnonymizer
         $spans = [];
         foreach ($blocks as $block) {
             foreach ($policy->denyList as $denied) {
-                array_push($spans, ...RuleDetector::spans('/(?<![\w])'.preg_quote($denied, '/').'(?![\w])/iu',
+                array_push($spans, ...RuleDetector::spans('/(?<![\w])'.RuleDetector::loose($denied).'(?![\w])/iu',
                     (string) $block['text'], (string) $block['id'], 'other', 1.0, 'deny_list'));
             }
         }

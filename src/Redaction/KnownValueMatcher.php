@@ -73,7 +73,7 @@ final class KnownValueMatcher
         $spans = [];
         $taken = [];
         foreach ($forms as $form) {
-            $flexible = str_replace('\ ', '\s+', preg_quote($form, '/'));
+            $flexible = RuleDetector::loose($form);
             foreach (RuleDetector::spans('/(?<![\p{L}])'.$flexible.'(?![\p{L}])/iu', $text, $id, 'full_name', 1.0, self::TIER) as $span) {
                 if (! $this->overlaps($span, $taken)) {
                     $spans[] = $taken[] = $span;
@@ -113,7 +113,7 @@ final class KnownValueMatcher
 
     private function literal(string $value, string $text, string $id, string $type): array
     {
-        $flexible = str_replace('\ ', '\s+', preg_quote(trim($value), '/'));
+        $flexible = RuleDetector::loose($value);
 
         return RuleDetector::spans('/(?<![\w])'.$flexible.'(?![\w])/iu', $text, $id, $type, 1.0, self::TIER);
     }

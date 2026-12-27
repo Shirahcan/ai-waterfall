@@ -104,6 +104,15 @@ final class RuleDetector
     }
 
     /**
+     * A text as a pattern that also finds it written over two lines or with wide gaps: a PDF's own spacing, and what a
+     * laid-out resume gives ("Kwame    Mensah"). ⚠ preg_quote() leaves a space as it is, so it has to be done here.
+     */
+    public static function loose(string $text): string
+    {
+        return implode('\s+', array_map(fn ($w) => preg_quote($w, '/'), preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: []));
+    }
+
+    /**
      * Every match of a pattern in a block, as spans with CHARACTER offsets (preg reports bytes).
      *
      * @return list<array<string, mixed>>

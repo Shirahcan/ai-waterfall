@@ -68,4 +68,11 @@ class TextAnonymizerTest extends TestCase
         $this->assertSame($once, $this->clean($once, self::NAMELESS, ['full_name' => 'Ada Lovelace']));
         $this->assertSame('', $this->clean("  \n"));
     }
+
+    public function test_a_name_over_two_lines_or_with_wide_gaps_is_still_found(): void
+    {
+        $policy = self::NAMELESS + ['customDenyList' => [['text' => 'Acme Builders', 'replacement' => 'a company']]];
+        $this->assertSame("The candidate\nWelder at a company, Lagos",
+            $this->clean("KWAME     MENSAH\nWelder at Acme\nBuilders, Lagos", $policy, ['full_name' => 'Kwame Mensah']));
+    }
 }
