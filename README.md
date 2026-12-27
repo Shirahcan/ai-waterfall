@@ -917,6 +917,18 @@ $read->values['expiry_date'];   // value, page, words, sure (high|medium|low), c
 - The same file and fields are read once in seven days. Only because a person gave the document to be read, never on a timer.
 - Never put a value over something a person typed. `wasCutShort()`: only the first 12 pages were read.
 
+### Any document's text (1.144.0)
+
+```php
+$words = $client->documents()->wordsAndWait($bytes, 'resume.doc', seconds: 60);   // or words() and wordsStatus()
+if ($words->isReady()) { $text = $words->text(); }        // pages joined; unread() says how many nobody could read
+elseif ($words->isTheFilesFault()) { /* damaged or locked: tell the person */ }
+else { /* down, or still pending: ours, try again later */ }
+```
+
+For code that reasons over words: a resume, a letter, a transcript. PDF, Word (.doc too) and other Office files, and
+pictures. The words in the file cost nothing; only a page that is a picture is read by a model.
+
 ### What changed between two versions (1.119.0)
 
 Two files a person brings need one line, and ai-ui's `CompareTool`. No table, no job.

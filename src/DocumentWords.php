@@ -51,6 +51,12 @@ final class DocumentWords
         return $this->status === DocumentToolRun::FAILED && ($this->metadata['because'] ?? null) === 'file';
     }
 
+    /** Every page's words as one text, a blank line between pages. ⚠ Look at unread() before treating it as the whole document. */
+    public function text(): string
+    {
+        return implode("\n\n", array_filter(array_map(fn (array $page) => trim($page['text']), $this->pages), fn (string $t) => $t !== ''));
+    }
+
     /** Pages nobody read, those past the end of a very long document included. */
     public function unread(): int
     {

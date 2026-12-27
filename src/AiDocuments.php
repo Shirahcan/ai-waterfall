@@ -362,6 +362,25 @@ class AiDocuments
         return DocumentWords::fromAnswer($this->client->getJson('api/v1/documents/words/'.rawurlencode($id)));
     }
 
+    /**
+     * words(), then the answer: any document's text (a resume, a letter, a transcript), for a caller that reasons over
+     * words. `->text()` joins the pages. Ask isReady(), then isTheFilesFault(): a file nobody can open is not an outage.
+     *
+     * ⚠ It holds its worker, so from a queued job where you can. Where a person is waiting on the request itself, keep
+     * `$seconds` short and send only a file you could not read yourself. Still pending after that: it comes back as it
+     * is, and wordsStatus() has the answer later; nothing is paid twice.
+     */
+    public function wordsAndWait(string $bytes, string $filename, int $seconds = 60, ?bool $ai = null, int $everyMs = 700): DocumentWords
+    {
+        $words = $this->words($bytes, $filename, $ai);
+        for ($until = microtime(true) + $seconds; $words->isPending() && microtime(true) < $until;) {
+            usleep($everyMs * 1000);
+            $words = $this->wordsStatus($words->id);
+        }
+
+        return $words;
+    }
+
     /** The named sets, this product's own versions included. @return list<array{key: string, name: string, fields: list<array>, edited: bool, updated_by: ?string}> */
     public function fieldSets(): array
     {
