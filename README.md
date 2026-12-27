@@ -799,6 +799,22 @@ $views->file($ref, 'en');    // the translated PDF pages, or null while nothing 
 - ⚠ A WORKING translation, never a certified one: label it on screen and never let it be attached to a submission.
 - ai-service keeps the result against the file's content hash; a lost entry re-uploads and gets it at once.
 
+### Text cleaned by the anonymizer's rules (1.145.0)
+
+`Redaction\TextAnonymizer` takes personal details out of text a product already holds, with the same policy, detectors and
+tidying as `anonymizer()` uses on a file, so a resume's pages and its text never disagree. No AI, no network: call it in a request.
+
+```php
+$clean = (new TextAnonymizer)->text($resume, ['preset' => 'resume_standard', 'customDenyList' => $deny], ['full_name' => $name]);
+$clean->text; $clean->found;   // [{type, original, replacement, action}]
+```
+
+- It cannot know a name nobody told it. `documents()->privateDetails($words)` (two model calls, from a job) lists the
+  employers, people and addresses in a resume with what to write instead; pass its `denyList()` to the file AND the text.
+- ⚠ ONE COPY OF THE RULES: ai-service runs these classes for files. After changing one, move ai-service's pin of this
+  package and bump `AnonymizeController::CACHE_VERSION`. The tidying is also in Python there (`ops/anonymizer/cleanup.py`,
+  for the page patchers): `tests/fixtures/redaction_cleanup.json` holds its answers and keeps the two alike.
+
 ### "View in ..." with corrections and reports (1.107.0)
 
 One viewer for every product: `@shirahcan/ai-ui/documents` draws exactly what `state()` returns.

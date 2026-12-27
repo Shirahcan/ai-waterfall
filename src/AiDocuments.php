@@ -23,7 +23,45 @@ class AiDocuments
     /** The key a document read is canned under ({@see AiClient::cannedWhen()}). */
     public const READ_TASK = 'shared.document.read_data';
 
+    /** What a resume gives away, canned as {"hide": [{"text", "kind", "say"}], "skills": []}. */
+    public const PRIVATE_DETAILS_TASK = 'shared.document.private_details';
+
+    /** Stands in the second reading for what the first one found. */
+    public const HIDDEN = '[hidden]';
+
     public function __construct(private AiClient $client) {}
+
+    /**
+     * The words in a resume that give away who the person is or where they worked, and the skills it shows (1.145.0).
+     * It chooses WHAT is private and never rewrites anything: give `denyList()` to the anonymizer, for the file and for
+     * its text, and both hide the same words.
+     *
+     * Read twice, the second time with everything found blanked out: one reading of a long resume missed whole employers
+     * and referees on one run and not the next (measured 2026-12-10). Both must answer, so a failure throws as
+     * {@see AiClient::runTask()} does, and a half-read resume is never returned.
+     *
+     * ⚠ TWO MODEL CALLS, IN A QUEUED JOB. Never inside a page's request.
+     */
+    public function privateDetails(string $words): PrivateDetails
+    {
+        $words = mb_scrub($words, 'UTF-8');
+        $found = $this->readPrivateDetails($words, 'First reading: list everything.');
+        $left = $words;
+        $texts = array_column($found->hide, 'text');
+        usort($texts, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        foreach ($texts as $text) {
+            $left = preg_replace('/'.preg_quote($text, '/').'/iu', self::HIDDEN, $left) ?? $left;
+        }
+
+        return $found->with($this->readPrivateDetails($left, 'Second reading. What was already found is written '.self::HIDDEN.'. List only an '
+            .'employer, client, person, address or personal detail that was missed. Schools, universities, course providers, certificate issuers, '
+            .'software and tools stay, as above. Usually nothing is left and the list is empty. Give no skills.'));
+    }
+
+    private function readPrivateDetails(string $words, string $reading): PrivateDetails
+    {
+        return PrivateDetails::fromAnswer($this->client->runTask(self::PRIVATE_DETAILS_TASK, ['reading' => $reading, 'words' => $words])->array());
+    }
 
     public function language(string $bytes, string $filename): DocumentLanguage
     {

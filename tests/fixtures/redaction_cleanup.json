@@ -1,0 +1,7262 @@
+[
+{
+"text": "Toronto, ON | a@b.ca | +1 555 019 9000",
+"edits": [
+{
+"start": 14,
+"end": 20,
+"replacement": ""
+}
+],
+"want": "Toronto, ON | +1 555 019 9000"
+},
+{
+"text": "Toronto, ON M5V 2T6 | a@b.ca | +1 555 019 9000",
+"edits": [
+{
+"start": 12,
+"end": 19,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 28,
+"replacement": ""
+},
+{
+"start": 31,
+"end": 46,
+"replacement": ""
+}
+],
+"want": "Toronto, ON"
+},
+{
+"text": "Email: a@b.ca",
+"edits": [
+{
+"start": 7,
+"end": 13,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "Contact Mary Watson at a@b.ca.",
+"edits": [
+{
+"start": 23,
+"end": 29,
+"replacement": ""
+},
+{
+"start": 8,
+"end": 19,
+"replacement": "Mary W."
+}
+],
+"want": "Contact Mary W."
+},
+{
+"text": "Paid by deposit. Questions: a@b.ca.",
+"edits": [
+{
+"start": 28,
+"end": 34,
+"replacement": ""
+}
+],
+"want": "Paid by deposit."
+},
+{
+"text": "Reach me by +1 555 019 9000 or a@b.ca, any day.",
+"edits": [
+{
+"start": 12,
+"end": 27,
+"replacement": ""
+},
+{
+"start": 31,
+"end": 37,
+"replacement": ""
+}
+],
+"want": "Reach me, any day."
+},
+{
+"text": "Ada Lovelace\na@b.ca · +1 555 019 9000\nWelder at Acme Ltd, Toronto\nTel -\n+1 555 019 9000",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 13,
+"end": 19,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 37,
+"replacement": ""
+},
+{
+"start": 48,
+"end": 56,
+"replacement": "a company"
+}
+],
+"want": "Ada L.\n\nWelder at a company, Toronto\nTel -\n+1 555 019 9000"
+},
+{
+"text": "✉ a@b.ca 📞 +1 555 019 9000 | Zoë, Québec",
+"edits": [
+{
+"start": 2,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 11,
+"end": 26,
+"replacement": ""
+}
+],
+"want": "Zoë, Québec"
+},
+{
+"text": "Gender: Male; Skills: welding, fitting",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+}
+],
+"want": "Skills: welding, fitting"
+},
+{
+"text": "Zoë www.x.ca    +1 555 0199 www.x.ca • Address: ",
+"edits": [
+{
+"start": 4,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 16,
+"end": 27,
+"replacement": "Ada L."
+},
+{
+"start": 28,
+"end": 36,
+"replacement": "Ada L."
+}
+],
+"want": "Zoë    Ada L. Ada L. • Address:"
+},
+{
+"text": "ON M5V 2T6a@b.ca\nby (x) / ; /Call:\n. M5V 2T6 ",
+"edits": [
+{
+"start": 3,
+"end": 10,
+"replacement": "a company"
+},
+{
+"start": 10,
+"end": 16,
+"replacement": "a company"
+},
+{
+"start": 37,
+"end": 44,
+"replacement": ""
+}
+],
+"want": "ON a companya company\nby (x) / ; /Call:\n."
+},
+{
+"text": "\n -\n•\nis +1 555 0199 |\nwelding ;Call: Tel| ",
+"edits": [
+{
+"start": 9,
+"end": 20,
+"replacement": "Ada L."
+}
+],
+"want": "-\n•\nis Ada L. |\nwelding ;Call: Tel|"
+},
+{
+"text": "(x)\nCall: LinkedIn +1 555 0199 \n Ada Lovelace \n +1 555 0199 / .at M5V 2T6 Address: ",
+"edits": [
+{
+"start": 19,
+"end": 30,
+"replacement": "a company"
+},
+{
+"start": 33,
+"end": 45,
+"replacement": ""
+},
+{
+"start": 48,
+"end": 59,
+"replacement": "a company"
+},
+{
+"start": 66,
+"end": 73,
+"replacement": ""
+}
+],
+"want": "(x)\nCall: LinkedIn a company \n\na company / .at Address:"
+},
+{
+"text": "M5V 2T6\nAddress:  \n(x) is\nZoë",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L.\nAddress:  \n(x) is\nZoë"
+},
+{
+"text": "Zoë M5V 2T6 www.x.ca ",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": "Ada L."
+},
+{
+"start": 12,
+"end": 20,
+"replacement": ""
+}
+],
+"want": "Zoë Ada L."
+},
+{
+"text": ";Ada Lovelace\n• ",
+"edits": [
+{
+"start": 1,
+"end": 13,
+"replacement": "a company"
+}
+],
+"want": ";a company\n•"
+},
+{
+"text": "Call:| Ada Lovelaceby\nwww.x.ca Toronto,\na@b.ca\nby /\n",
+"edits": [
+{
+"start": 7,
+"end": 19,
+"replacement": "a company"
+},
+{
+"start": 22,
+"end": 30,
+"replacement": "a company"
+},
+{
+"start": 40,
+"end": 46,
+"replacement": "a company"
+}
+],
+"want": "Call:| a companyby\na company Toronto,\na company\nby /"
+},
+{
+"text": "(x) is Zoë +1 555 0199 Telwww.x.ca— . M5V 2T6 \n\n; (x) |   ",
+"edits": [
+{
+"start": 11,
+"end": 22,
+"replacement": "a company"
+},
+{
+"start": 26,
+"end": 34,
+"replacement": "a company"
+},
+{
+"start": 38,
+"end": 45,
+"replacement": "Ada L."
+}
+],
+"want": "(x) is Zoë a company Tela company— . Ada L. \n\n; (x) |"
+},
+{
+"text": "and +1 555 0199| M5V 2T6 Call: ;. at a@b.ca",
+"edits": [
+{
+"start": 4,
+"end": 15,
+"replacement": "Ada L."
+},
+{
+"start": 17,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 37,
+"end": 43,
+"replacement": ""
+}
+],
+"want": "and Ada L.| Call: ;."
+},
+{
+"text": "or Ada Lovelace\n/ON LinkedIn\n",
+"edits": [
+{
+"start": 3,
+"end": 15,
+"replacement": ""
+}
+],
+"want": "or\n/ON LinkedIn"
+},
+{
+"text": "     \n+1 555 0199\nM5V 2T6 — welding\n\n ON a@b.ca\nToronto, ",
+"edits": [
+{
+"start": 6,
+"end": 17,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 25,
+"replacement": ""
+},
+{
+"start": 41,
+"end": 47,
+"replacement": ""
+}
+],
+"want": "welding\n\nON\nToronto,"
+},
+{
+"text": "  \n  /Email:\nTel\nora@b.caLinkedIn or ",
+"edits": [
+{
+"start": 19,
+"end": 25,
+"replacement": "Ada L."
+}
+],
+"want": "/Email:\nTel\norAda L.LinkedIn or"
+},
+{
+"text": "M5V 2T6 M5V 2T6 •by +1 555 0199 . Ada Lovelace Call:   \na@b.ca • a@b.ca and /\n",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": "a company"
+},
+{
+"start": 8,
+"end": 15,
+"replacement": "Ada L."
+},
+{
+"start": 20,
+"end": 31,
+"replacement": "Ada L."
+},
+{
+"start": 34,
+"end": 46,
+"replacement": ""
+},
+{
+"start": 56,
+"end": 62,
+"replacement": ""
+},
+{
+"start": 65,
+"end": 71,
+"replacement": ""
+}
+],
+"want": "a company Ada L. •by Ada L. . Call:\nand /"
+},
+{
+"text": "welding M5V 2T6 a@b.ca M5V 2T6 Call: /Tel\nwww.x.ca Tel Ada Lovelace\n-",
+"edits": [
+{
+"start": 8,
+"end": 15,
+"replacement": "Ada L."
+},
+{
+"start": 16,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 30,
+"replacement": ""
+},
+{
+"start": 42,
+"end": 50,
+"replacement": ""
+},
+{
+"start": 55,
+"end": 67,
+"replacement": "a company"
+}
+],
+"want": "welding Ada L. Call: /Tel\nTel a company\n-"
+},
+{
+"text": "Tel Tel www.x.ca\nCall: (x)/- welding   . ",
+"edits": [
+{
+"start": 8,
+"end": 16,
+"replacement": ""
+}
+],
+"want": "Tel\nCall: (x)/- welding   ."
+},
+{
+"text": "Ada Lovelace +1 555 0199\nAda LovelaceAda Lovelace ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 13,
+"end": 24,
+"replacement": "a company"
+},
+{
+"start": 25,
+"end": 37,
+"replacement": ""
+},
+{
+"start": 37,
+"end": 49,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. a company\nAda L."
+},
+{
+"text": "welding\nON M5V 2T6 \n or Toronto, ",
+"edits": [
+{
+"start": 11,
+"end": 18,
+"replacement": ""
+}
+],
+"want": "welding\nON\n or Toronto,"
+},
+{
+"text": "atZoë M5V 2T6\nis  \nwelding",
+"edits": [
+{
+"start": 6,
+"end": 13,
+"replacement": ""
+}
+],
+"want": "atZoë\nis  \nwelding"
+},
+{
+"text": "www.x.ca  \n—\nwww.x.ca\n",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 13,
+"end": 21,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "LinkedIn a@b.ca Zoë(x) LinkedIn Toronto,—\n|\n+1 555 0199 Email: +1 555 0199Ada Lovelace\nor welding ",
+"edits": [
+{
+"start": 9,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 55,
+"replacement": "a company"
+},
+{
+"start": 63,
+"end": 74,
+"replacement": "Ada L."
+},
+{
+"start": 74,
+"end": 86,
+"replacement": ""
+}
+],
+"want": "Zoë(x) LinkedIn Toronto,—\n|\na company Email: Ada L.\nor welding"
+},
+{
+"text": "-\nToronto,Ada Lovelace -\n+1 555 0199 / |+1 555 0199\nCall: or at\nAda Lovelace\n",
+"edits": [
+{
+"start": 10,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 25,
+"end": 36,
+"replacement": "Ada L."
+},
+{
+"start": 40,
+"end": 51,
+"replacement": ""
+},
+{
+"start": 64,
+"end": 76,
+"replacement": ""
+}
+],
+"want": "-\nToronto, -\nAda L. /\nCall: or at"
+},
+{
+"text": "• +1 555 0199 +1 555 0199atwelding Toronto, Zoë or - ZoëAddress: and ",
+"edits": [
+{
+"start": 2,
+"end": 13,
+"replacement": "Ada L."
+},
+{
+"start": 14,
+"end": 25,
+"replacement": "Ada L."
+}
+],
+"want": "• Ada L. Ada L.atwelding Toronto, Zoë or - ZoëAddress: and"
+},
+{
+"text": "a@b.ca Ada Lovelace\n",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "a company"
+},
+{
+"start": 7,
+"end": 19,
+"replacement": "Ada L."
+}
+],
+"want": "a company Ada L."
+},
+{
+"text": "Ada Lovelace (x)/\na@b.cais -www.x.ca ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 18,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 28,
+"end": 36,
+"replacement": ""
+}
+],
+"want": "Ada L. (x)/\nis -"
+},
+{
+"text": "- Ada Lovelace /M5V 2T6 \n\nAda LovelaceM5V 2T6 www.x.ca Ada Lovelace ",
+"edits": [
+{
+"start": 2,
+"end": 14,
+"replacement": "Ada L."
+},
+{
+"start": 16,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 38,
+"replacement": "Ada L."
+},
+{
+"start": 38,
+"end": 45,
+"replacement": ""
+},
+{
+"start": 46,
+"end": 54,
+"replacement": ""
+},
+{
+"start": 55,
+"end": 67,
+"replacement": ""
+}
+],
+"want": "- Ada L.\n\nAda L."
+},
+{
+"text": "Zoëora@b.ca .    M5V 2T6and Toronto, +1 555 0199 www.x.caa@b.ca a@b.ca ON ",
+"edits": [
+{
+"start": 5,
+"end": 11,
+"replacement": "Ada L."
+},
+{
+"start": 17,
+"end": 24,
+"replacement": "Ada L."
+},
+{
+"start": 37,
+"end": 48,
+"replacement": "Ada L."
+},
+{
+"start": 49,
+"end": 57,
+"replacement": "Ada L."
+},
+{
+"start": 57,
+"end": 63,
+"replacement": ""
+},
+{
+"start": 64,
+"end": 70,
+"replacement": "Ada L."
+}
+],
+"want": "ZoëorAda L. .    Ada L.and Toronto, Ada L. Ada L. Ada L. ON"
+},
+{
+"text": "www.x.ca (x) and Ada Lovelacewww.x.ca Call: (x) Email:\n+1 555 0199 +1 555 0199 +1 555 0199   .Ada Lovelace ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 17,
+"end": 29,
+"replacement": ""
+},
+{
+"start": 29,
+"end": 37,
+"replacement": ""
+},
+{
+"start": 55,
+"end": 66,
+"replacement": "a company"
+},
+{
+"start": 67,
+"end": 78,
+"replacement": "Ada L."
+},
+{
+"start": 79,
+"end": 90,
+"replacement": "a company"
+},
+{
+"start": 94,
+"end": 106,
+"replacement": ""
+}
+],
+"want": "(x) and Call: (x) Email:\na company Ada L. a company   ."
+},
+{
+"text": "- M5V 2T6 www.x.ca\nM5V 2T6ON\n+1 555 0199 www.x.caa@b.ca  ",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": "a company"
+},
+{
+"start": 10,
+"end": 18,
+"replacement": "Ada L."
+},
+{
+"start": 19,
+"end": 26,
+"replacement": "Ada L."
+},
+{
+"start": 29,
+"end": 40,
+"replacement": ""
+},
+{
+"start": 41,
+"end": 49,
+"replacement": ""
+},
+{
+"start": 49,
+"end": 55,
+"replacement": ""
+}
+],
+"want": "- a company Ada L.\nAda L.ON"
+},
+{
+"text": "a@b.ca www.x.ca —weldinga@b.ca +1 555 0199\nor-+1 555 0199 Call: —+1 555 0199a@b.ca ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 7,
+"end": 15,
+"replacement": "Ada L."
+},
+{
+"start": 24,
+"end": 30,
+"replacement": ""
+},
+{
+"start": 31,
+"end": 42,
+"replacement": ""
+},
+{
+"start": 46,
+"end": 57,
+"replacement": ""
+},
+{
+"start": 65,
+"end": 76,
+"replacement": ""
+},
+{
+"start": 76,
+"end": 82,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. —welding\nor- Call: —Ada L."
+},
+{
+"text": "Tel ; welding\nAda Lovelace www.x.ca •Call:and+1 555 0199 — is welding ; Zoë ",
+"edits": [
+{
+"start": 14,
+"end": 26,
+"replacement": "a company"
+},
+{
+"start": 27,
+"end": 35,
+"replacement": ""
+},
+{
+"start": 45,
+"end": 56,
+"replacement": ""
+}
+],
+"want": "Tel ; welding\na company •Call:and — is welding ; Zoë"
+},
+{
+"text": "(x) / +1 555 0199 a@b.ca  ",
+"edits": [
+{
+"start": 6,
+"end": 17,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 24,
+"replacement": ""
+}
+],
+"want": "(x)"
+},
+{
+"text": "+1 555 0199\nEmail:\nLinkedIn - ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L.\nEmail:\nLinkedIn -"
+},
+{
+"text": ". orM5V 2T6 www.x.ca Ada Lovelace\n(x) ",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 12,
+"end": 20,
+"replacement": ""
+},
+{
+"start": 21,
+"end": 33,
+"replacement": ""
+}
+],
+"want": ".\n(x)"
+},
+{
+"text": "ON M5V 2T6 Ada Lovelace www.x.ca byis www.x.ca Ada Lovelace Ada Lovelace\nor and Ada Lovelace ",
+"edits": [
+{
+"start": 3,
+"end": 10,
+"replacement": "Ada L."
+},
+{
+"start": 11,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 32,
+"replacement": ""
+},
+{
+"start": 38,
+"end": 46,
+"replacement": "a company"
+},
+{
+"start": 47,
+"end": 59,
+"replacement": ""
+},
+{
+"start": 60,
+"end": 72,
+"replacement": ""
+},
+{
+"start": 80,
+"end": 92,
+"replacement": ""
+}
+],
+"want": "ON Ada L. byis a company\nor"
+},
+{
+"text": "/a@b.ca\n",
+"edits": [
+{
+"start": 1,
+"end": 7,
+"replacement": "Ada L."
+}
+],
+"want": "/Ada L."
+},
+{
+"text": ".is Zoëa@b.ca |.at M5V 2T6 .\nAda Lovelace | is ON",
+"edits": [
+{
+"start": 7,
+"end": 13,
+"replacement": "Ada L."
+},
+{
+"start": 19,
+"end": 26,
+"replacement": "Ada L."
+},
+{
+"start": 29,
+"end": 41,
+"replacement": "a company"
+}
+],
+"want": ".is ZoëAda L. |.at Ada L. .\na company | is ON"
+},
+{
+"text": "+1 555 0199\nby ; by\n+1 555 0199at or ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 20,
+"end": 31,
+"replacement": ""
+}
+],
+"want": "by ; by\nat or"
+},
+{
+"text": "LinkedIn welding Call:\nis -\n+1 555 0199by +1 555 0199 ;\n",
+"edits": [
+{
+"start": 28,
+"end": 39,
+"replacement": "a company"
+},
+{
+"start": 42,
+"end": 53,
+"replacement": "Ada L."
+}
+],
+"want": "LinkedIn welding Call:\nis -\na companyby Ada L. ;"
+},
+{
+"text": "Ada Lovelace +1 555 0199 | ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 13,
+"end": 24,
+"replacement": ""
+}
+],
+"want": "Ada L. |"
+},
+{
+"text": "| Zoë a@b.ca +1 555 0199 — Ada Lovelace ; Call: +1 555 0199\nwww.x.ca or (x) Zoë Tel ",
+"edits": [
+{
+"start": 6,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 13,
+"end": 24,
+"replacement": "a company"
+},
+{
+"start": 27,
+"end": 39,
+"replacement": "a company"
+},
+{
+"start": 48,
+"end": 59,
+"replacement": ""
+},
+{
+"start": 60,
+"end": 68,
+"replacement": ""
+}
+],
+"want": "| Zoë a company — a company ; Call:\nor (x) Zoë Tel"
+},
+{
+"text": "(x) Call:\n  www.x.ca Ada Lovelace |www.x.ca Tel Address: — Ada LovelaceON ; a@b.ca ",
+"edits": [
+{
+"start": 12,
+"end": 20,
+"replacement": "Ada L."
+},
+{
+"start": 21,
+"end": 33,
+"replacement": ""
+},
+{
+"start": 35,
+"end": 43,
+"replacement": ""
+},
+{
+"start": 59,
+"end": 71,
+"replacement": "Ada L."
+},
+{
+"start": 76,
+"end": 82,
+"replacement": "a company"
+}
+],
+"want": "(x) Call:\nAda L. | Tel Address: — Ada L.ON ; a company"
+},
+{
+"text": "/ -\nAda Lovelace ",
+"edits": [
+{
+"start": 4,
+"end": 16,
+"replacement": "Ada L."
+}
+],
+"want": "/ -\nAda L."
+},
+{
+"text": "M5V 2T6M5V 2T6Toronto, / ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+},
+{
+"start": 7,
+"end": 14,
+"replacement": "a company"
+}
+],
+"want": "a companyToronto, /"
+},
+{
+"text": "Call:\n—a@b.ca Zoë a@b.ca LinkedIn M5V 2T6\nAda Lovelace —Toronto,—",
+"edits": [
+{
+"start": 7,
+"end": 13,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 34,
+"end": 41,
+"replacement": "Ada L."
+},
+{
+"start": 42,
+"end": 54,
+"replacement": ""
+}
+],
+"want": "Call:\n— Zoë LinkedIn Ada L.\nToronto,—"
+},
+{
+"text": "Call: a@b.ca • ",
+"edits": [
+{
+"start": 6,
+"end": 12,
+"replacement": "a company"
+}
+],
+"want": "Call: a company •"
+},
+{
+"text": "Tel www.x.ca\n- www.x.ca M5V 2T6 welding welding\nwww.x.ca  and - Address: by ",
+"edits": [
+{
+"start": 4,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 15,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 48,
+"end": 56,
+"replacement": "Ada L."
+}
+],
+"want": "Tel Ada L.\n- welding welding\nAda L.  and - Address: by"
+},
+{
+"text": "a@b.ca   ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "a@b.ca www.x.ca ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 7,
+"end": 15,
+"replacement": "a company"
+}
+],
+"want": "a company"
+},
+{
+"text": "|M5V 2T6 a@b.caa@b.ca and Ada Lovelace . ;\n-\nand ",
+"edits": [
+{
+"start": 1,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 9,
+"end": 15,
+"replacement": "a company"
+},
+{
+"start": 15,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 38,
+"replacement": "a company"
+}
+],
+"want": "| a company and a company . ;\n-\nand"
+},
+{
+"text": "• ON\n  -    a@b.ca \n Address: ",
+"edits": [
+{
+"start": 12,
+"end": 18,
+"replacement": ""
+}
+],
+"want": "• ON\n-\n Address:"
+},
+{
+"text": "M5V 2T6 Email:a@b.ca\n(x) Zoë— (x) - /\nM5V 2T6 ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": "a company"
+},
+{
+"start": 14,
+"end": 20,
+"replacement": "Ada L."
+},
+{
+"start": 38,
+"end": 45,
+"replacement": "Ada L."
+}
+],
+"want": "a company Email:Ada L.\n(x) Zoë— (x) - /\nAda L."
+},
+{
+"text": " \n.\nat— +1 555 0199\nAda Lovelace Tel ; Email: . ",
+"edits": [
+{
+"start": 8,
+"end": 19,
+"replacement": "a company"
+},
+{
+"start": 20,
+"end": 32,
+"replacement": "Ada L."
+}
+],
+"want": ".\nat— a company\nAda L. Tel ; Email: ."
+},
+{
+"text": "or — a@b.caM5V 2T6 or ",
+"edits": [
+{
+"start": 5,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 11,
+"end": 18,
+"replacement": "a company"
+}
+],
+"want": "or — a company or"
+},
+{
+"text": "Tel Call: +1 555 0199\n-Ada Lovelace and\n(x)LinkedIn\nLinkedIn Call:(x) Email:",
+"edits": [
+{
+"start": 10,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 35,
+"replacement": "Ada L."
+}
+],
+"want": "Tel Call:\n-Ada L. and\n(x)LinkedIn\nLinkedIn Call:(x) Email:"
+},
+{
+"text": "by \n+1 555 0199 Zoë• M5V 2T6 •\nor(x) andM5V 2T6\n•\nON ",
+"edits": [
+{
+"start": 4,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 21,
+"end": 28,
+"replacement": ""
+},
+{
+"start": 40,
+"end": 47,
+"replacement": "Ada L."
+}
+],
+"want": "by \nZoë•\nor(x) andAda L.\n•\nON"
+},
+{
+"text": "ON +1 555 0199\nM5V 2T6   ZoëM5V 2T6 ",
+"edits": [
+{
+"start": 3,
+"end": 14,
+"replacement": "a company"
+},
+{
+"start": 15,
+"end": 22,
+"replacement": "a company"
+},
+{
+"start": 28,
+"end": 35,
+"replacement": ""
+}
+],
+"want": "ON a company\na company   Zoë"
+},
+{
+"text": "Ada Lovelace; . Zoë www.x.ca .\na@b.ca ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 20,
+"end": 28,
+"replacement": "a company"
+},
+{
+"start": 31,
+"end": 37,
+"replacement": ""
+}
+],
+"want": "a company; . Zoë a company ."
+},
+{
+"text": "www.x.ca\nM5V 2T6at /  \n|\n- or\n+1 555 0199\n+1 555 0199 / at",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 9,
+"end": 16,
+"replacement": ""
+},
+{
+"start": 30,
+"end": 41,
+"replacement": ""
+},
+{
+"start": 42,
+"end": 53,
+"replacement": ""
+}
+],
+"want": "at /\n|\n- or\n\nat"
+},
+{
+"text": "(x) a@b.ca \n +1 555 0199 ",
+"edits": [
+{
+"start": 4,
+"end": 10,
+"replacement": "a company"
+},
+{
+"start": 13,
+"end": 24,
+"replacement": ""
+}
+],
+"want": "(x) a company"
+},
+{
+"text": "Tel\nAda Lovelace Zoë Tel\norwelding - (x) ",
+"edits": [
+{
+"start": 4,
+"end": 16,
+"replacement": "a company"
+}
+],
+"want": "Tel\na company Zoë Tel\norwelding - (x)"
+},
+{
+"text": "Zoë\n/\nAda Lovelace +1 555 0199\n;(x)\n| +1 555 0199 ON(x) at Tel a@b.ca (x)\n",
+"edits": [
+{
+"start": 6,
+"end": 18,
+"replacement": ""
+},
+{
+"start": 19,
+"end": 30,
+"replacement": ""
+},
+{
+"start": 38,
+"end": 49,
+"replacement": ""
+},
+{
+"start": 63,
+"end": 69,
+"replacement": "a company"
+}
+],
+"want": "Zoë\n/\n\n;(x)\n| ON(x) at Tel a company (x)"
+},
+{
+"text": "Zoë+1 555 0199/ +1 555 0199 and a@b.ca atwww.x.caby — | ",
+"edits": [
+{
+"start": 3,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 16,
+"end": 27,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 38,
+"replacement": ""
+},
+{
+"start": 41,
+"end": 49,
+"replacement": ""
+}
+],
+"want": "Zoë/ and atby — |"
+},
+{
+"text": "\nTel Toronto, www.x.ca—\n+1 555 0199 Address:by • byisis\n",
+"edits": [
+{
+"start": 14,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 35,
+"replacement": ""
+}
+],
+"want": "Tel Toronto—\nAddress:by • byisis"
+},
+{
+"text": "a@b.ca\nToronto, -\nEmail:Zoë\nEmail:a@b.ca ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "a company"
+},
+{
+"start": 34,
+"end": 40,
+"replacement": "a company"
+}
+],
+"want": "a company\nToronto, -\nEmail:Zoë\nEmail:a company"
+},
+{
+"text": "Address: M5V 2T6 /|\nZoë — ",
+"edits": [
+{
+"start": 9,
+"end": 16,
+"replacement": ""
+}
+],
+"want": "|\nZoë —"
+},
+{
+"text": "LinkedInor Toronto,|\nis www.x.ca\n",
+"edits": [
+{
+"start": 24,
+"end": 32,
+"replacement": "a company"
+}
+],
+"want": "LinkedInor Toronto,|\nis a company"
+},
+{
+"text": "Address: M5V 2T6 - .at +1 555 0199 Call: ",
+"edits": [
+{
+"start": 9,
+"end": 16,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 34,
+"replacement": "a company"
+}
+],
+"want": "- .at a company Call:"
+},
+{
+"text": "Toronto, www.x.ca www.x.ca\nTel ",
+"edits": [
+{
+"start": 9,
+"end": 17,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 26,
+"replacement": "Ada L."
+}
+],
+"want": "Toronto, Ada L.\nTel"
+},
+{
+"text": "+1 555 0199 welding Zoë a@b.ca|\n• www.x.ca LinkedIn\n",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 30,
+"replacement": "a company"
+},
+{
+"start": 34,
+"end": 42,
+"replacement": ""
+}
+],
+"want": "welding Zoë a company|\n• LinkedIn"
+},
+{
+"text": "M5V 2T6 Email: Ada Lovelace Toronto, www.x.ca Ada Lovelace -\nis ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": "a company"
+},
+{
+"start": 15,
+"end": 27,
+"replacement": "a company"
+},
+{
+"start": 37,
+"end": 45,
+"replacement": "Ada L."
+},
+{
+"start": 46,
+"end": 58,
+"replacement": ""
+}
+],
+"want": "a company Email: a company Toronto, Ada L. -\nis"
+},
+{
+"text": "Tel+1 555 0199 at or M5V 2T6\n— •(x) welding ",
+"edits": [
+{
+"start": 3,
+"end": 14,
+"replacement": "Ada L."
+},
+{
+"start": 21,
+"end": 28,
+"replacement": ""
+}
+],
+"want": "TelAda L.\n— •(x) welding"
+},
+{
+"text": "(x) M5V 2T6 / at Email: ",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": ""
+}
+],
+"want": "(x) / at Email:"
+},
+{
+"text": "Ada Lovelace a@b.ca",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 13,
+"end": 19,
+"replacement": "a company"
+}
+],
+"want": "a company a company"
+},
+{
+"text": "www.x.ca - M5V 2T6Email: Ada Lovelace Ada Lovelace    Call:    ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 11,
+"end": 18,
+"replacement": "a company"
+},
+{
+"start": 25,
+"end": 37,
+"replacement": "Ada L."
+},
+{
+"start": 38,
+"end": 50,
+"replacement": ""
+}
+],
+"want": "- a companyEmail: Ada L.    Call:"
+},
+{
+"text": "ONwww.x.ca    or\n",
+"edits": [
+{
+"start": 2,
+"end": 10,
+"replacement": ""
+}
+],
+"want": "ON    or"
+},
+{
+"text": ";by M5V 2T6 ",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": "a company"
+}
+],
+"want": ";by a company"
+},
+{
+"text": "www.x.ca . ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. ."
+},
+{
+"text": "\n +1 555 0199 www.x.ca Ada Lovelace Call:\nAda Lovelace ",
+"edits": [
+{
+"start": 2,
+"end": 13,
+"replacement": ""
+},
+{
+"start": 14,
+"end": 22,
+"replacement": "a company"
+},
+{
+"start": 23,
+"end": 35,
+"replacement": ""
+},
+{
+"start": 42,
+"end": 54,
+"replacement": ""
+}
+],
+"want": "a company Call:"
+},
+{
+"text": "Zoë\nON —Toronto,\nat a@b.ca\na@b.ca Toronto, M5V 2T6 (x)\nEmail:a@b.ca +1 555 0199\nTel ",
+"edits": [
+{
+"start": 20,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 33,
+"replacement": "a company"
+},
+{
+"start": 43,
+"end": 50,
+"replacement": "a company"
+},
+{
+"start": 61,
+"end": 67,
+"replacement": ""
+},
+{
+"start": 68,
+"end": 79,
+"replacement": "Ada L."
+}
+],
+"want": "Zoë\nON —Toronto,\nat\na company Toronto, a company (x)\nAda L.\nTel"
+},
+{
+"text": "M5V 2T6 www.x.caa@b.ca",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+},
+{
+"start": 8,
+"end": 16,
+"replacement": "Ada L."
+},
+{
+"start": 16,
+"end": 22,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L.Ada L."
+},
+{
+"text": "   ON Email: Address: / at +1 555 0199 M5V 2T6    +1 555 0199ON ",
+"edits": [
+{
+"start": 27,
+"end": 38,
+"replacement": ""
+},
+{
+"start": 39,
+"end": 46,
+"replacement": ""
+},
+{
+"start": 50,
+"end": 61,
+"replacement": "Ada L."
+}
+],
+"want": "ON Email: Address: / at    Ada L.ON"
+},
+{
+"text": "LinkedIn\nwww.x.ca\na@b.caa@b.ca (x) www.x.ca /    and\nM5V 2T6\n+1 555 0199Ada Lovelace\n",
+"edits": [
+{
+"start": 9,
+"end": 17,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 30,
+"replacement": "a company"
+},
+{
+"start": 35,
+"end": 43,
+"replacement": "a company"
+},
+{
+"start": 53,
+"end": 60,
+"replacement": ""
+},
+{
+"start": 61,
+"end": 72,
+"replacement": ""
+},
+{
+"start": 72,
+"end": 84,
+"replacement": "Ada L."
+}
+],
+"want": "a company (x) a company /    and\n\nAda L."
+},
+{
+"text": "\n Ada Lovelace Zoë\n. Email: \n ",
+"edits": [
+{
+"start": 2,
+"end": 14,
+"replacement": ""
+}
+],
+"want": "Zoë\n. Email:"
+},
+{
+"text": "or a@b.ca\nAda Lovelace Call: •\nM5V 2T6 ",
+"edits": [
+{
+"start": 3,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 10,
+"end": 22,
+"replacement": "Ada L."
+},
+{
+"start": 31,
+"end": 38,
+"replacement": "Ada L."
+}
+],
+"want": "or\nAda L. Call: •\nAda L."
+},
+{
+"text": "LinkedIn Tel\n+1 555 0199 • /\n+1 555 0199Tel\nZoë- +1 555 0199 +1 555 0199/ ",
+"edits": [
+{
+"start": 13,
+"end": 24,
+"replacement": "a company"
+},
+{
+"start": 29,
+"end": 40,
+"replacement": ""
+},
+{
+"start": 49,
+"end": 60,
+"replacement": "Ada L."
+},
+{
+"start": 61,
+"end": 72,
+"replacement": "Ada L."
+}
+],
+"want": "LinkedIn Tel\na company • /\nTel\nZoë- Ada L. Ada L./"
+},
+{
+"text": "www.x.ca\nAda Lovelace\nwelding Toronto, www.x.ca is and\n—. .LinkedIn •Zoë\nat ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "Ada L."
+},
+{
+"start": 9,
+"end": 21,
+"replacement": "a company"
+},
+{
+"start": 39,
+"end": 47,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L.\na company\nwelding Toronto, Ada L. is and\n—. .LinkedIn •Zoë\nat"
+},
+{
+"text": "Call:\nAddress: — Ada Lovelace    Ada Lovelace\nand    ",
+"edits": [
+{
+"start": 17,
+"end": 29,
+"replacement": "a company"
+},
+{
+"start": 33,
+"end": 45,
+"replacement": "a company"
+}
+],
+"want": "Call:\nAddress: — a company    a company\nand"
+},
+{
+"text": "and www.x.ca (x) Toronto,  \nAda Lovelace LinkedIn +1 555 0199\nat\nwww.x.ca ",
+"edits": [
+{
+"start": 4,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 28,
+"end": 40,
+"replacement": "Ada L."
+},
+{
+"start": 50,
+"end": 61,
+"replacement": "a company"
+},
+{
+"start": 65,
+"end": 73,
+"replacement": ""
+}
+],
+"want": "and (x) Toronto,\nAda L. LinkedIn a company\nat"
+},
+{
+"text": "   a@b.ca\nCall:\nON ",
+"edits": [
+{
+"start": 3,
+"end": 9,
+"replacement": ""
+}
+],
+"want": "Call:\nON"
+},
+{
+"text": "welding . Ada Lovelace\nM5V 2T6\nON Address: ; a@b.ca\nwelding Call: Tel| ",
+"edits": [
+{
+"start": 10,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 30,
+"replacement": "Ada L."
+},
+{
+"start": 45,
+"end": 51,
+"replacement": ""
+}
+],
+"want": "welding .\nAda L.\nON Address:\nwelding Call: Tel|"
+},
+{
+"text": " \nAda LovelaceM5V 2T6 +1 555 0199 -• Zoë | .\nM5V 2T6 and a@b.ca ",
+"edits": [
+{
+"start": 2,
+"end": 14,
+"replacement": "Ada L."
+},
+{
+"start": 14,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 33,
+"replacement": ""
+},
+{
+"start": 45,
+"end": 52,
+"replacement": "Ada L."
+},
+{
+"start": 57,
+"end": 63,
+"replacement": "a company"
+}
+],
+"want": "Ada L. -• Zoë | .\nAda L. and a company"
+},
+{
+"text": "| M5V 2T6Email: orAddress: ",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": "Ada L."
+}
+],
+"want": "| Ada L.Email: orAddress:"
+},
+{
+"text": "   +1 555 0199 Call:\n/    a@b.ca\n",
+"edits": [
+{
+"start": 3,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 32,
+"replacement": ""
+}
+],
+"want": "Call:"
+},
+{
+"text": "iswww.x.ca a@b.ca LinkedIn Ada Lovelace Ada Lovelace ",
+"edits": [
+{
+"start": 2,
+"end": 10,
+"replacement": ""
+},
+{
+"start": 11,
+"end": 17,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 39,
+"replacement": "a company"
+},
+{
+"start": 40,
+"end": 52,
+"replacement": ""
+}
+],
+"want": "is LinkedIn a company"
+},
+{
+"text": "+1 555 0199 Call: by LinkedIn Toronto,+1 555 0199 ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": "a company"
+},
+{
+"start": 38,
+"end": 49,
+"replacement": "a company"
+}
+],
+"want": "a company Call: by LinkedIn Toronto,a company"
+},
+{
+"text": "Ada Lovelace ; is a@b.ca ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 24,
+"replacement": "a company"
+}
+],
+"want": "is a company"
+},
+{
+"text": "Address:TelAddress: • Address:\nEmail: Ada Lovelace |Zoë\nTel\n+1 555 0199 ",
+"edits": [
+{
+"start": 38,
+"end": 50,
+"replacement": ""
+},
+{
+"start": 60,
+"end": 71,
+"replacement": "Ada L."
+}
+],
+"want": "Address:TelAddress: • Address:\nZoë\nTel\nAda L."
+},
+{
+"text": " LinkedIn    or / M5V 2T6\na@b.ca | at \nM5V 2T6\nat at ",
+"edits": [
+{
+"start": 18,
+"end": 25,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 32,
+"replacement": ""
+},
+{
+"start": 39,
+"end": 46,
+"replacement": ""
+}
+],
+"want": "LinkedIn\nat\n\nat at"
+},
+{
+"text": "welding is at\nis• +1 555 0199 Ada Lovelace Ada Lovelace +1 555 0199\nby\na@b.ca",
+"edits": [
+{
+"start": 18,
+"end": 29,
+"replacement": ""
+},
+{
+"start": 30,
+"end": 42,
+"replacement": "a company"
+},
+{
+"start": 43,
+"end": 55,
+"replacement": "Ada L."
+},
+{
+"start": 56,
+"end": 67,
+"replacement": "Ada L."
+},
+{
+"start": 71,
+"end": 77,
+"replacement": "Ada L."
+}
+],
+"want": "welding is at\nis• a company Ada L. Ada L.\nby\nAda L."
+},
+{
+"text": "welding\n+1 555 0199www.x.ca ",
+"edits": [
+{
+"start": 8,
+"end": 19,
+"replacement": "Ada L."
+},
+{
+"start": 19,
+"end": 27,
+"replacement": "a company"
+}
+],
+"want": "welding\nAda L.a company"
+},
+{
+"text": "(x) — | Toronto,- www.x.ca -\n",
+"edits": [
+{
+"start": 18,
+"end": 26,
+"replacement": ""
+}
+],
+"want": "(x) — | Toronto,- -"
+},
+{
+"text": "(x) . . a@b.ca\n or— ",
+"edits": [
+{
+"start": 8,
+"end": 14,
+"replacement": ""
+}
+],
+"want": "(x) . .\n or—"
+},
+{
+"text": "(x) M5V 2T6 Zoë Call:Ada Lovelace   ",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 21,
+"end": 33,
+"replacement": ""
+}
+],
+"want": "(x) Zoë Call:"
+},
+{
+"text": "a@b.ca a@b.ca Toronto,LinkedIn ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "Ada L."
+},
+{
+"start": 7,
+"end": 13,
+"replacement": ""
+}
+],
+"want": "Ada L. Toronto,LinkedIn"
+},
+{
+"text": "a@b.ca\n/ ;\na@b.ca\nAddress:\n.at    Email:at\nAddress:",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "a company"
+},
+{
+"start": 11,
+"end": 17,
+"replacement": "a company"
+}
+],
+"want": "a company\n/ ;\na company\nAddress:\n.at    Email:at\nAddress:"
+},
+{
+"text": "Address:• M5V 2T6 Tel Ada Lovelace Email:\n•\n",
+"edits": [
+{
+"start": 10,
+"end": 17,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 34,
+"replacement": "Ada L."
+}
+],
+"want": "Address:• Tel Ada L. Email:\n•"
+},
+{
+"text": "and at\n  —\n+1 555 0199 is www.x.caAda Lovelace orM5V 2T6 or\n",
+"edits": [
+{
+"start": 11,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 34,
+"replacement": ""
+},
+{
+"start": 34,
+"end": 46,
+"replacement": ""
+},
+{
+"start": 49,
+"end": 56,
+"replacement": "Ada L."
+}
+],
+"want": "and at\n  —\nis orAda L. or"
+},
+{
+"text": "   ON\n.\n; M5V 2T6 +1 555 0199\nToronto,",
+"edits": [
+{
+"start": 10,
+"end": 17,
+"replacement": "a company"
+},
+{
+"start": 18,
+"end": 29,
+"replacement": ""
+}
+],
+"want": "ON\n.\n; a company\nToronto,"
+},
+{
+"text": "Ada Lovelace -Address: ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+}
+],
+"want": "-Address:"
+},
+{
+"text": "is Toronto, atON www.x.ca ;\nAda Lovelace Address:\nM5V 2T6",
+"edits": [
+{
+"start": 17,
+"end": 25,
+"replacement": "Ada L."
+},
+{
+"start": 28,
+"end": 40,
+"replacement": ""
+},
+{
+"start": 50,
+"end": 57,
+"replacement": "a company"
+}
+],
+"want": "is Toronto, atON Ada L. ;\nAddress:\na company"
+},
+{
+"text": "Zoë welding\nEmail: www.x.ca at |\n.\n",
+"edits": [
+{
+"start": 19,
+"end": 27,
+"replacement": ""
+}
+],
+"want": "Zoë welding\nat |\n."
+},
+{
+"text": "Email: M5V 2T6Zoë\nby\nAda Lovelace / M5V 2T6\n",
+"edits": [
+{
+"start": 7,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 21,
+"end": 33,
+"replacement": "a company"
+},
+{
+"start": 36,
+"end": 43,
+"replacement": ""
+}
+],
+"want": "Zoë\nby\na company"
+},
+{
+"text": "is Email: +1 555 0199 -\nor at\n",
+"edits": [
+{
+"start": 10,
+"end": 21,
+"replacement": "Ada L."
+}
+],
+"want": "is Email: Ada L. -\nor at"
+},
+{
+"text": "www.x.ca Ada Lovelace ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "a company"
+},
+{
+"start": 9,
+"end": 21,
+"replacement": ""
+}
+],
+"want": "a company"
+},
+{
+"text": "Ada LovelaceLinkedIn ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+}
+],
+"want": "LinkedIn"
+},
+{
+"text": "+1 555 0199 weldingZoë Toronto, ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+}
+],
+"want": "weldingZoë Toronto,"
+},
+{
+"text": "welding   a@b.ca a@b.ca /\nat\nEmail:\n",
+"edits": [
+{
+"start": 10,
+"end": 16,
+"replacement": ""
+},
+{
+"start": 17,
+"end": 23,
+"replacement": "a company"
+}
+],
+"want": "welding   a company /\nat\nEmail:"
+},
+{
+"text": "\n -\nCall:\nwww.x.ca www.x.ca is ",
+"edits": [
+{
+"start": 10,
+"end": 18,
+"replacement": "a company"
+},
+{
+"start": 19,
+"end": 27,
+"replacement": "Ada L."
+}
+],
+"want": "-\nCall:\na company Ada L. is"
+},
+{
+"text": "www.x.ca — . \n .welding a@b.ca. +1 555 0199(x) a@b.caAda Lovelace (x) +1 555 0199\n",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "a company"
+},
+{
+"start": 24,
+"end": 30,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 43,
+"replacement": "Ada L."
+},
+{
+"start": 47,
+"end": 53,
+"replacement": "a company"
+},
+{
+"start": 53,
+"end": 65,
+"replacement": ""
+},
+{
+"start": 70,
+"end": 81,
+"replacement": ""
+}
+],
+"want": "a company — . \n.welding. Ada L.(x) a company (x)"
+},
+{
+"text": "Ada Lovelace Ada LovelaceEmail: ;\nor\nM5V 2T6 Call: at • Toronto, at\n• Zoë (x)",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 13,
+"end": 25,
+"replacement": ""
+},
+{
+"start": 37,
+"end": 44,
+"replacement": "a company"
+}
+],
+"want": "Email: ;\nor\na company Call: at • Toronto, at\n• Zoë (x)"
+},
+{
+"text": "ON\na@b.ca Email:\n• Ada Lovelace +1 555 0199\nby ",
+"edits": [
+{
+"start": 3,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 19,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 43,
+"replacement": ""
+}
+],
+"want": "ON\nEmail:\n\nby"
+},
+{
+"text": "(x)\n•\n\n or Tel Ada Lovelace a@b.ca\nTel ON/ — welding\n",
+"edits": [
+{
+"start": 15,
+"end": 27,
+"replacement": ""
+},
+{
+"start": 28,
+"end": 34,
+"replacement": "Ada L."
+}
+],
+"want": "(x)\n•\n\nor Ada L.\nTel ON/ — welding"
+},
+{
+"text": "atand (x) www.x.ca\nEmail: |\n  / ",
+"edits": [
+{
+"start": 10,
+"end": 18,
+"replacement": "a company"
+}
+],
+"want": "atand (x) a company\nEmail: |\n  /"
+},
+{
+"text": "/ Address: (x)Address:\nEmail:|Tel\nwelding / is +1 555 0199\nAddress: ",
+"edits": [
+{
+"start": 47,
+"end": 58,
+"replacement": "a company"
+}
+],
+"want": "/ Address: (x)Address:\nEmail:|Tel\nwelding / is a company\nAddress:"
+},
+{
+"text": "www.x.ca\nM5V 2T6 ata@b.ca",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "a company"
+},
+{
+"start": 9,
+"end": 16,
+"replacement": "a company"
+},
+{
+"start": 19,
+"end": 25,
+"replacement": "a company"
+}
+],
+"want": "a company\na company ata company"
+},
+{
+"text": "and   .   \nLinkedIn Ada Lovelace \n ",
+"edits": [
+{
+"start": 20,
+"end": 32,
+"replacement": "Ada L."
+}
+],
+"want": "and   .   \nLinkedIn Ada L."
+},
+{
+"text": "Toronto,       Tel Toronto,\nwww.x.ca Tel Ada Lovelace \n +1 555 0199\nONON and\n. ",
+"edits": [
+{
+"start": 28,
+"end": 36,
+"replacement": ""
+},
+{
+"start": 41,
+"end": 53,
+"replacement": "Ada L."
+},
+{
+"start": 56,
+"end": 67,
+"replacement": "a company"
+}
+],
+"want": "Toronto,       Tel Toronto,\nTel Ada L.\n a company\nONON and\n."
+},
+{
+"text": "at\nwww.x.ca welding +1 555 0199\n www.x.caandby ",
+"edits": [
+{
+"start": 3,
+"end": 11,
+"replacement": "a company"
+},
+{
+"start": 20,
+"end": 31,
+"replacement": "Ada L."
+},
+{
+"start": 33,
+"end": 41,
+"replacement": "Ada L."
+}
+],
+"want": "at\na company welding Ada L.\n Ada L.andby"
+},
+{
+"text": "at\nToronto, Zoë\nAda Lovelace• a@b.ca is ON \n ",
+"edits": [
+{
+"start": 16,
+"end": 28,
+"replacement": "a company"
+},
+{
+"start": 30,
+"end": 36,
+"replacement": ""
+}
+],
+"want": "at\nToronto, Zoë\na company• is ON"
+},
+{
+"text": "and\n+1 555 0199 or\nby\nAda Lovelace LinkedIn   - +1 555 0199\nM5V 2T6 ",
+"edits": [
+{
+"start": 4,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 34,
+"replacement": ""
+},
+{
+"start": 48,
+"end": 59,
+"replacement": "Ada L."
+},
+{
+"start": 60,
+"end": 67,
+"replacement": ""
+}
+],
+"want": "and\nor\nby\nLinkedIn   - Ada L."
+},
+{
+"text": ". \nAda Lovelace/ Toronto,\n",
+"edits": [
+{
+"start": 3,
+"end": 15,
+"replacement": ""
+}
+],
+"want": ". \nToronto,"
+},
+{
+"text": "Address: M5V 2T6 M5V 2T6",
+"edits": [
+{
+"start": 9,
+"end": 16,
+"replacement": "Ada L."
+},
+{
+"start": 17,
+"end": 24,
+"replacement": "Ada L."
+}
+],
+"want": "Address: Ada L. Ada L."
+},
+{
+"text": "or a@b.ca |\nToronto,\nbyAda Lovelace\nat Call: a@b.caAda Lovelacea@b.ca +1 555 0199 welding\n",
+"edits": [
+{
+"start": 3,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 35,
+"replacement": ""
+},
+{
+"start": 45,
+"end": 51,
+"replacement": ""
+},
+{
+"start": 51,
+"end": 63,
+"replacement": "Ada L."
+},
+{
+"start": 63,
+"end": 69,
+"replacement": ""
+},
+{
+"start": 70,
+"end": 81,
+"replacement": "a company"
+}
+],
+"want": "or |\nToronto,\nby\nat Call: Ada L. a company welding"
+},
+{
+"text": "Ada Lovelace\nat ON (x) www.x.ca — LinkedInAda Lovelace   \n+1 555 0199 \n Ada Lovelace\nis ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 23,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 42,
+"end": 54,
+"replacement": ""
+},
+{
+"start": 58,
+"end": 69,
+"replacement": "a company"
+},
+{
+"start": 72,
+"end": 84,
+"replacement": "a company"
+}
+],
+"want": "a company\nat ON (x)\na company \n a company\nis"
+},
+{
+"text": "Ada Lovelace\nON\nToronto, M5V 2T6 Ada Lovelace",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 25,
+"end": 32,
+"replacement": "a company"
+},
+{
+"start": 33,
+"end": 45,
+"replacement": "Ada L."
+}
+],
+"want": "ON\nToronto, a company Ada L."
+},
+{
+"text": ". Ada Lovelace\n—\nM5V 2T6a@b.ca",
+"edits": [
+{
+"start": 2,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 17,
+"end": 24,
+"replacement": "Ada L."
+},
+{
+"start": 24,
+"end": 30,
+"replacement": ""
+}
+],
+"want": ".\n—\nAda L."
+},
+{
+"text": "and\n| — LinkedIn (x)Tel M5V 2T6 /\n+1 555 0199 ON\nM5V 2T6at ",
+"edits": [
+{
+"start": 24,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 34,
+"end": 45,
+"replacement": ""
+},
+{
+"start": 49,
+"end": 56,
+"replacement": "a company"
+}
+],
+"want": "and\n| — LinkedIn (x)Tel /\nON\na companyat"
+},
+{
+"text": "   Toronto, \n\nM5V 2T6 Ada Lovelace   a@b.ca\nM5V 2T6 Ada Lovelace M5V 2T6 +1 555 0199 andM5V 2T6\n",
+"edits": [
+{
+"start": 14,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 34,
+"replacement": ""
+},
+{
+"start": 37,
+"end": 43,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 51,
+"replacement": ""
+},
+{
+"start": 52,
+"end": 64,
+"replacement": ""
+},
+{
+"start": 65,
+"end": 72,
+"replacement": "a company"
+},
+{
+"start": 73,
+"end": 84,
+"replacement": ""
+},
+{
+"start": 88,
+"end": 95,
+"replacement": ""
+}
+],
+"want": "Toronto, \n\n\na company"
+},
+{
+"text": "Ada Lovelace M5V 2T6 \n is is\nor and .\n+1 555 0199 Ada LovelaceLinkedIn\n+1 555 0199\n",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 13,
+"end": 20,
+"replacement": "a company"
+},
+{
+"start": 38,
+"end": 49,
+"replacement": "Ada L."
+},
+{
+"start": 50,
+"end": 62,
+"replacement": ""
+},
+{
+"start": 71,
+"end": 82,
+"replacement": "a company"
+}
+],
+"want": "a company\n is is\nor and .\nAda L. LinkedIn\na company"
+},
+{
+"text": "(x) Ada Lovelace +1 555 0199LinkedIn Zoë Zoë Ada Lovelace +1 555 0199 \n-",
+"edits": [
+{
+"start": 4,
+"end": 16,
+"replacement": ""
+},
+{
+"start": 17,
+"end": 28,
+"replacement": ""
+},
+{
+"start": 45,
+"end": 57,
+"replacement": "Ada L."
+},
+{
+"start": 58,
+"end": 69,
+"replacement": ""
+}
+],
+"want": "(x) LinkedIn Zoë Zoë Ada L.\n-"
+},
+{
+"text": "or Call:\nAda Lovelace +1 555 0199\n",
+"edits": [
+{
+"start": 9,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 33,
+"replacement": "Ada L."
+}
+],
+"want": "or Call:\nAda L."
+},
+{
+"text": "M5V 2T6byM5V 2T6 www.x.ca   \nM5V 2T6\nM5V 2T6 LinkedIn LinkedIn —\nat |\nCall: . ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+},
+{
+"start": 9,
+"end": 16,
+"replacement": "a company"
+},
+{
+"start": 17,
+"end": 25,
+"replacement": "Ada L."
+},
+{
+"start": 29,
+"end": 36,
+"replacement": "Ada L."
+},
+{
+"start": 37,
+"end": 44,
+"replacement": ""
+}
+],
+"want": "bya company Ada L.\nAda L.\nLinkedIn LinkedIn —\nat |\nCall: ."
+},
+{
+"text": "LinkedInLinkedIn \nToronto, LinkedIn Call: at\nON Toronto, www.x.cawww.x.ca www.x.ca",
+"edits": [
+{
+"start": 57,
+"end": 65,
+"replacement": ""
+},
+{
+"start": 65,
+"end": 73,
+"replacement": "a company"
+},
+{
+"start": 74,
+"end": 82,
+"replacement": ""
+}
+],
+"want": "LinkedInLinkedIn \nToronto, LinkedIn Call: at\nON Toronto, a company"
+},
+{
+"text": "(x) LinkedIn  Tel www.x.ca . a@b.ca by Address: is ",
+"edits": [
+{
+"start": 18,
+"end": 26,
+"replacement": "Ada L."
+},
+{
+"start": 29,
+"end": 35,
+"replacement": ""
+}
+],
+"want": "(x) LinkedIn  Tel Ada L. . by Address: is"
+},
+{
+"text": "Ada Lovelace Call:Ada Lovelace\n www.x.ca\n(x) welding www.x.ca\nand Ada Lovelace\n(x) a@b.ca\nAddress: ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 18,
+"end": 30,
+"replacement": "a company"
+},
+{
+"start": 32,
+"end": 40,
+"replacement": "Ada L."
+},
+{
+"start": 53,
+"end": 61,
+"replacement": "Ada L."
+},
+{
+"start": 66,
+"end": 78,
+"replacement": "Ada L."
+},
+{
+"start": 83,
+"end": 89,
+"replacement": ""
+}
+],
+"want": "Ada L. Call:a company\n Ada L.\n(x) welding Ada L.\nand Ada L.\n(x)\nAddress:"
+},
+{
+"text": ". |\nwww.x.ca by (x) Zoë \n ",
+"edits": [
+{
+"start": 4,
+"end": 12,
+"replacement": "Ada L."
+}
+],
+"want": ". |\nAda L. by (x) Zoë"
+},
+{
+"text": "    - a@b.ca Address: Zoë Tel ",
+"edits": [
+{
+"start": 6,
+"end": 12,
+"replacement": "Ada L."
+}
+],
+"want": "- Ada L. Address: Zoë Tel"
+},
+{
+"text": "M5V 2T6 —atTel ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+}
+],
+"want": "atTel"
+},
+{
+"text": "   Email: www.x.ca www.x.ca welding M5V 2T6 Call:\nON Call: -   \nwww.x.ca Address:\nEmail: ",
+"edits": [
+{
+"start": 10,
+"end": 18,
+"replacement": ""
+},
+{
+"start": 19,
+"end": 27,
+"replacement": ""
+},
+{
+"start": 36,
+"end": 43,
+"replacement": "Ada L."
+},
+{
+"start": 64,
+"end": 72,
+"replacement": ""
+}
+],
+"want": "welding Ada L. Call:\nON Call: -   \nAddress:\nEmail:"
+},
+{
+"text": "a@b.caAddress:a@b.ca\nTel Address: LinkedIn\nwelding\n+1 555 0199 |\nM5V 2T6 Ada Lovelace\n| a@b.ca\n",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "Ada L."
+},
+{
+"start": 14,
+"end": 20,
+"replacement": "a company"
+},
+{
+"start": 51,
+"end": 62,
+"replacement": ""
+},
+{
+"start": 65,
+"end": 72,
+"replacement": ""
+},
+{
+"start": 73,
+"end": 85,
+"replacement": ""
+},
+{
+"start": 88,
+"end": 94,
+"replacement": "a company"
+}
+],
+"want": "Ada L.Address:a company\nTel Address: LinkedIn\nwelding\n\n\n| a company"
+},
+{
+"text": "Address: - M5V 2T6 welding .| ",
+"edits": [
+{
+"start": 11,
+"end": 18,
+"replacement": "a company"
+}
+],
+"want": "Address: - a company welding .|"
+},
+{
+"text": "at Tel\n. or   —+1 555 0199 M5V 2T6 a@b.ca www.x.ca /(x) M5V 2T6•\n",
+"edits": [
+{
+"start": 15,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 34,
+"replacement": "Ada L."
+},
+{
+"start": 35,
+"end": 41,
+"replacement": "Ada L."
+},
+{
+"start": 42,
+"end": 50,
+"replacement": ""
+},
+{
+"start": 56,
+"end": 63,
+"replacement": "a company"
+}
+],
+"want": "at Tel\n. or   — Ada L. Ada L. /(x) a company•"
+},
+{
+"text": "  \n•| Email: — — M5V 2T6 Zoë Email: (x)\nTel ",
+"edits": [
+{
+"start": 17,
+"end": 24,
+"replacement": ""
+}
+],
+"want": "•| Email: — — Zoë Email: (x)\nTel"
+},
+{
+"text": "\n   www.x.ca\n•\n",
+"edits": [
+{
+"start": 4,
+"end": 12,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "Zoë a@b.ca\n;\n/ LinkedIn\nCall:/ www.x.ca M5V 2T6 |\nLinkedIn M5V 2T6 - at",
+"edits": [
+{
+"start": 4,
+"end": 10,
+"replacement": ""
+},
+{
+"start": 31,
+"end": 39,
+"replacement": "Ada L."
+},
+{
+"start": 40,
+"end": 47,
+"replacement": "Ada L."
+},
+{
+"start": 59,
+"end": 66,
+"replacement": ""
+}
+],
+"want": "Zoë\n;\n/ LinkedIn\nCall:/ Ada L. Ada L. |\n- at"
+},
+{
+"text": "welding a@b.ca is\n+1 555 0199Address: — ON atON -M5V 2T6 ",
+"edits": [
+{
+"start": 8,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 29,
+"replacement": "Ada L."
+},
+{
+"start": 49,
+"end": 56,
+"replacement": "a company"
+}
+],
+"want": "welding is\nAda L.Address: — ON atON -a company"
+},
+{
+"text": "+1 555 0199 (x)is M5V 2T6welding . M5V 2T6 ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 25,
+"replacement": ""
+},
+{
+"start": 35,
+"end": 42,
+"replacement": "a company"
+}
+],
+"want": "(x)is welding . a company"
+},
+{
+"text": "a@b.ca. Call: a@b.ca   or Toronto, • ; — ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "a company"
+},
+{
+"start": 14,
+"end": 20,
+"replacement": ""
+}
+],
+"want": "a company. Call:   or Toronto, • ; —"
+},
+{
+"text": "welding | ;\na@b.ca| | www.x.ca   Call: Tel   — Call: or ",
+"edits": [
+{
+"start": 12,
+"end": 18,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 30,
+"replacement": ""
+}
+],
+"want": "welding | ;\n|   Call: Tel   — Call: or"
+},
+{
+"text": "Email: . a@b.ca by\nTel +1 555 0199 (x) Email: ",
+"edits": [
+{
+"start": 9,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 34,
+"replacement": ""
+}
+],
+"want": "Email: . by\n(x) Email:"
+},
+{
+"text": "Ada Lovelace — Ada Lovelace ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 15,
+"end": 27,
+"replacement": "a company"
+}
+],
+"want": "a company"
+},
+{
+"text": "• by is M5V 2T6",
+"edits": [
+{
+"start": 8,
+"end": 15,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "+1 555 0199 +1 555 0199 +1 555 0199+1 555 0199 \nEmail:• ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": "a company"
+},
+{
+"start": 12,
+"end": 23,
+"replacement": "a company"
+},
+{
+"start": 24,
+"end": 35,
+"replacement": "Ada L."
+},
+{
+"start": 35,
+"end": 46,
+"replacement": "Ada L."
+}
+],
+"want": "a company a company Ada L.Ada L. \nEmail:•"
+},
+{
+"text": "+1 555 0199 / M5V 2T6 ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": "Ada L."
+},
+{
+"start": 14,
+"end": 21,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. / Ada L."
+},
+{
+"text": "Zoë +1 555 0199    a@b.ca Call: +1 555 0199 Ada Lovelace \nwww.x.ca\n(x)ON\n",
+"edits": [
+{
+"start": 4,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 19,
+"end": 25,
+"replacement": "Ada L."
+},
+{
+"start": 32,
+"end": 43,
+"replacement": "a company"
+},
+{
+"start": 44,
+"end": 56,
+"replacement": ""
+},
+{
+"start": 58,
+"end": 66,
+"replacement": ""
+}
+],
+"want": "Zoë    Ada L. Call: a company\n\n(x)ON"
+},
+{
+"text": "+1 555 0199 Ada Lovelace (x) Toronto,\n— ON at welding\na@b.ca Toronto, Email:   ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 12,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 54,
+"end": 60,
+"replacement": "Ada L."
+}
+],
+"want": "(x) Toronto,\n— ON at welding\nAda L. Toronto, Email:"
+},
+{
+"text": "; +1 555 0199 Call: Ada Lovelace+1 555 0199\nby Toronto, Tel\n/\nat a@b.caM5V 2T6\n",
+"edits": [
+{
+"start": 2,
+"end": 13,
+"replacement": ""
+},
+{
+"start": 20,
+"end": 32,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 43,
+"replacement": ""
+},
+{
+"start": 65,
+"end": 71,
+"replacement": "a company"
+},
+{
+"start": 71,
+"end": 78,
+"replacement": ""
+}
+],
+"want": "; Call:\nby Toronto, Tel\n/\nat a company"
+},
+{
+"text": "ON M5V 2T6\nand LinkedIn —  +1 555 0199 ",
+"edits": [
+{
+"start": 3,
+"end": 10,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 38,
+"replacement": ""
+}
+],
+"want": "ON\nand LinkedIn"
+},
+{
+"text": "M5V 2T6+1 555 0199\nCall:   \n.\nor",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+},
+{
+"start": 7,
+"end": 18,
+"replacement": "a company"
+}
+],
+"want": "a company\nCall:   \n.\nor"
+},
+{
+"text": "a@b.ca\nor Toronto,LinkedIn welding | Zoë Email: .is ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+}
+],
+"want": "or Toronto,LinkedIn welding | Zoë Email: .is"
+},
+{
+"text": "welding\n.\n is • (x)  \nor - a@b.ca\na@b.ca\n",
+"edits": [
+{
+"start": 27,
+"end": 33,
+"replacement": "Ada L."
+},
+{
+"start": 34,
+"end": 40,
+"replacement": "Ada L."
+}
+],
+"want": "welding\n.\n is • (x)  \nor - Ada L.\nAda L."
+},
+{
+"text": "a@b.ca Toronto, Ada Lovelace a@b.ca Ada Lovelace\n-",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 16,
+"end": 28,
+"replacement": ""
+},
+{
+"start": 29,
+"end": 35,
+"replacement": ""
+},
+{
+"start": 36,
+"end": 48,
+"replacement": ""
+}
+],
+"want": "Toronto\n-"
+},
+{
+"text": "Tel a@b.ca a@b.ca Ada Lovelace\nor\n/    a@b.ca M5V 2T6Email:\n+1 555 0199 www.x.ca ",
+"edits": [
+{
+"start": 4,
+"end": 10,
+"replacement": "a company"
+},
+{
+"start": 11,
+"end": 17,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 30,
+"replacement": "a company"
+},
+{
+"start": 39,
+"end": 45,
+"replacement": "Ada L."
+},
+{
+"start": 46,
+"end": 53,
+"replacement": ""
+},
+{
+"start": 60,
+"end": 71,
+"replacement": "Ada L."
+},
+{
+"start": 72,
+"end": 80,
+"replacement": ""
+}
+],
+"want": "Tel a company a company\nor\n/    Ada L. Email:\nAda L."
+},
+{
+"text": "is   \nON a@b.ca\n+1 555 0199 Ada Lovelace M5V 2T6      www.x.ca Ada Lovelace M5V 2T6 ",
+"edits": [
+{
+"start": 9,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 16,
+"end": 27,
+"replacement": ""
+},
+{
+"start": 28,
+"end": 40,
+"replacement": "a company"
+},
+{
+"start": 41,
+"end": 48,
+"replacement": "Ada L."
+},
+{
+"start": 54,
+"end": 62,
+"replacement": "a company"
+},
+{
+"start": 63,
+"end": 75,
+"replacement": ""
+},
+{
+"start": 76,
+"end": 83,
+"replacement": "Ada L."
+}
+],
+"want": "is   \nON\na company Ada L.      a company Ada L."
+},
+{
+"text": "  \nLinkedInis a@b.caTel\n",
+"edits": [
+{
+"start": 14,
+"end": 20,
+"replacement": "Ada L."
+}
+],
+"want": "LinkedInis Ada L.Tel"
+},
+{
+"text": "\n.\n— •Ada Lovelace ",
+"edits": [
+{
+"start": 6,
+"end": 18,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "+1 555 0199 is | • M5V 2T6 /\nby +1 555 0199 M5V 2T6\nAda Lovelace",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 19,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 43,
+"replacement": "a company"
+},
+{
+"start": 44,
+"end": 51,
+"replacement": "Ada L."
+},
+{
+"start": 52,
+"end": 64,
+"replacement": "Ada L."
+}
+],
+"want": "is | /\nby a company Ada L.\nAda L."
+},
+{
+"text": "Ada Lovelace ; — LinkedIna@b.ca\nis ON Ada Lovelace ; - Toronto,is\nEmail: — ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 25,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 38,
+"end": 50,
+"replacement": "a company"
+}
+],
+"want": "Ada L. ;\nis ON a company ; - Toronto,is\nEmail: —"
+},
+{
+"text": "Ada Lovelace\nZoëat welding by at\nON\nwelding— . a@b.ca Toronto, ; ON ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 47,
+"end": 53,
+"replacement": "a company"
+}
+],
+"want": "a company\nZoëat welding by at\nON\nwelding— . a company Toronto, ; ON"
+},
+{
+"text": "--\n. .\n;\n   and LinkedIn Ada Lovelace ",
+"edits": [
+{
+"start": 25,
+"end": 37,
+"replacement": "a company"
+}
+],
+"want": "--\n. .\n;\n   and LinkedIn a company"
+},
+{
+"text": "ONand and Ada Lovelace www.x.ca —a@b.ca welding\nby   at\n/ ",
+"edits": [
+{
+"start": 10,
+"end": 22,
+"replacement": "a company"
+},
+{
+"start": 23,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 33,
+"end": 39,
+"replacement": "Ada L."
+}
+],
+"want": "ONand and a company —Ada L. welding\nby   at\n/"
+},
+{
+"text": "www.x.ca\nON    at\n",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+}
+],
+"want": "ON    at"
+},
+{
+"text": "+1 555 0199Ada Lovelace   a@b.ca Email:\n",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 11,
+"end": 23,
+"replacement": "a company"
+},
+{
+"start": 26,
+"end": 32,
+"replacement": "a company"
+}
+],
+"want": "a company   a company Email:"
+},
+{
+"text": "M5V 2T6\nM5V 2T6  +1 555 0199Call: /",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+},
+{
+"start": 8,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 17,
+"end": 28,
+"replacement": ""
+}
+],
+"want": "Call: /"
+},
+{
+"text": "by weldingEmail: +1 555 0199\n",
+"edits": [
+{
+"start": 17,
+"end": 28,
+"replacement": "a company"
+}
+],
+"want": "by weldingEmail: a company"
+},
+{
+"text": "by at •\n+1 555 0199Address:Tel\n\n   ",
+"edits": [
+{
+"start": 8,
+"end": 19,
+"replacement": "Ada L."
+}
+],
+"want": "by at •\nAda L.Address:Tel"
+},
+{
+"text": "+1 555 0199+1 555 0199 Zoë Address:\n+1 555 0199\n",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 11,
+"end": 22,
+"replacement": "a company"
+},
+{
+"start": 36,
+"end": 47,
+"replacement": "a company"
+}
+],
+"want": "a company Zoë Address:\na company"
+},
+{
+"text": "LinkedIn; a@b.ca Zoë LinkedIn by\n(x) M5V 2T6\n\n.\n.\nwelding",
+"edits": [
+{
+"start": 10,
+"end": 16,
+"replacement": ""
+},
+{
+"start": 37,
+"end": 44,
+"replacement": ""
+}
+],
+"want": "LinkedIn; Zoë LinkedIn by\n(x)\n\n.\n.\nwelding"
+},
+{
+"text": "(x)\nAda Lovelace+1 555 0199 a@b.ca Email: • /\n",
+"edits": [
+{
+"start": 4,
+"end": 16,
+"replacement": "a company"
+},
+{
+"start": 16,
+"end": 27,
+"replacement": ""
+},
+{
+"start": 28,
+"end": 34,
+"replacement": ""
+}
+],
+"want": "(x)\na company Email: • /"
+},
+{
+"text": "  - M5V 2T6 ",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "  M5V 2T6 ",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "LinkedIn and Tela@b.ca M5V 2T6 ",
+"edits": [
+{
+"start": 16,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 30,
+"replacement": "a company"
+}
+],
+"want": "LinkedIn and a company"
+},
+{
+"text": "LinkedIn /\n+1 555 0199\nLinkedInat /\nM5V 2T6 Toronto,\n \n",
+"edits": [
+{
+"start": 11,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 36,
+"end": 43,
+"replacement": "Ada L."
+}
+],
+"want": "LinkedIn /\n\nLinkedInat /\nAda L. Toronto,"
+},
+{
+"text": "and Address:\n+1 555 0199 or\nAddress: is\nwww.x.ca /",
+"edits": [
+{
+"start": 13,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 40,
+"end": 48,
+"replacement": "a company"
+}
+],
+"want": "andor\nAddress: is\na company /"
+},
+{
+"text": "|is a@b.ca and M5V 2T6a@b.ca",
+"edits": [
+{
+"start": 4,
+"end": 10,
+"replacement": "Ada L."
+},
+{
+"start": 15,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 28,
+"replacement": "Ada L."
+}
+],
+"want": "|is Ada L. and Ada L."
+},
+{
+"text": "|• — Ada Lovelace www.x.ca\n(x) welding ON - / Zoë www.x.ca",
+"edits": [
+{
+"start": 5,
+"end": 17,
+"replacement": "a company"
+},
+{
+"start": 18,
+"end": 26,
+"replacement": "Ada L."
+},
+{
+"start": 50,
+"end": 58,
+"replacement": ""
+}
+],
+"want": "|• — a company Ada L.\n(x) welding ON - / Zoë"
+},
+{
+"text": "a@b.ca \n welding\nM5V 2T6 Tel M5V 2T6 a@b.ca ; is ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 17,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 29,
+"end": 36,
+"replacement": "Ada L."
+},
+{
+"start": 37,
+"end": 43,
+"replacement": ""
+}
+],
+"want": "welding\nTel Ada L. ; is"
+},
+{
+"text": ";+1 555 0199 —+1 555 0199\nTel •\nby \nAddress: +1 555 0199 • • ",
+"edits": [
+{
+"start": 1,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 14,
+"end": 25,
+"replacement": "Ada L."
+},
+{
+"start": 45,
+"end": 56,
+"replacement": "a company"
+}
+],
+"want": ";Ada L. —Ada L.\nTel •\nby \nAddress: a company • •"
+},
+{
+"text": "|www.x.ca LinkedIn Email: •   +1 555 0199 Address: .\nby by a@b.ca\n   ",
+"edits": [
+{
+"start": 1,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 30,
+"end": 41,
+"replacement": ""
+},
+{
+"start": 59,
+"end": 65,
+"replacement": "a company"
+}
+],
+"want": "| LinkedIn Email: •   Address: .\nby by a company"
+},
+{
+"text": "Zoë +1 555 0199 and Toronto, and\nZoë .\nAda Lovelace\nM5V 2T6 a@b.ca Address: and",
+"edits": [
+{
+"start": 4,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 39,
+"end": 51,
+"replacement": "a company"
+},
+{
+"start": 52,
+"end": 59,
+"replacement": ""
+},
+{
+"start": 60,
+"end": 66,
+"replacement": ""
+}
+],
+"want": "Zoë and Toronto, and\nZoë .\na company\nAddress: and"
+},
+{
+"text": "— M5V 2T6 Ada Lovelace Address:\n a@b.ca\na@b.ca a@b.ca ||\n",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 10,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 33,
+"end": 39,
+"replacement": "Ada L."
+},
+{
+"start": 40,
+"end": 46,
+"replacement": ""
+},
+{
+"start": 47,
+"end": 53,
+"replacement": "a company"
+}
+],
+"want": "— Address:\n Ada L.\na company ||"
+},
+{
+"text": "Email: +1 555 0199 and \n — ON welding M5V 2T6 M5V 2T6 | Toronto, • / welding ",
+"edits": [
+{
+"start": 7,
+"end": 18,
+"replacement": "a company"
+},
+{
+"start": 38,
+"end": 45,
+"replacement": "Ada L."
+},
+{
+"start": 46,
+"end": 53,
+"replacement": "Ada L."
+}
+],
+"want": "Email: a company and \n — ON welding Ada L. Ada L. | Toronto, • / welding"
+},
+{
+"text": "welding +1 555 0199 a@b.ca\nAda Lovelace\n +1 555 0199 ",
+"edits": [
+{
+"start": 8,
+"end": 19,
+"replacement": "Ada L."
+},
+{
+"start": 20,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 39,
+"replacement": ""
+},
+{
+"start": 41,
+"end": 52,
+"replacement": "Ada L."
+}
+],
+"want": "welding Ada L.\n\n Ada L."
+},
+{
+"text": "\n +1 555 0199 Toronto, ",
+"edits": [
+{
+"start": 2,
+"end": 13,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. Toronto,"
+},
+{
+"text": "— | Email: Ada Lovelace .Tel Call: a@b.ca at •M5V 2T6 ",
+"edits": [
+{
+"start": 11,
+"end": 23,
+"replacement": "a company"
+},
+{
+"start": 35,
+"end": 41,
+"replacement": "Ada L."
+},
+{
+"start": 46,
+"end": 53,
+"replacement": ""
+}
+],
+"want": "— | Email: a company .Tel Call: Ada L."
+},
+{
+"text": "(x)\n-\nAda Lovelace /\n; at\n+1 555 0199 Tel    www.x.ca\n",
+"edits": [
+{
+"start": 6,
+"end": 18,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 37,
+"replacement": ""
+},
+{
+"start": 45,
+"end": 53,
+"replacement": "Ada L."
+}
+],
+"want": "(x)\n-\n\n; at\nTel    Ada L."
+},
+{
+"text": "a@b.caLinkedIn . | or and ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "a company"
+}
+],
+"want": "a companyLinkedIn . | or and"
+},
+{
+"text": "Toronto, welding and\nLinkedIn Email: • . +1 555 0199 andM5V 2T6 by ON ",
+"edits": [
+{
+"start": 41,
+"end": 52,
+"replacement": ""
+},
+{
+"start": 56,
+"end": 63,
+"replacement": "a company"
+}
+],
+"want": "Toronto, welding and\nLinkedIn Email: • . anda company by ON"
+},
+{
+"text": "M5V 2T6at • Zoë\nToronto,Zoë • ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+}
+],
+"want": "at • Zoë\nToronto,Zoë •"
+},
+{
+"text": "a@b.ca www.x.ca M5V 2T6Address: www.x.ca\n; • ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 7,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 16,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 40,
+"replacement": "a company"
+}
+],
+"want": "Address: a company\n; •"
+},
+{
+"text": "and M5V 2T6 Email:www.x.ca  \n",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 26,
+"replacement": ""
+}
+],
+"want": "and"
+},
+{
+"text": "\nToronto, Call: by\n/a@b.ca| or a@b.ca +1 555 0199 .\n  www.x.ca / ",
+"edits": [
+{
+"start": 20,
+"end": 26,
+"replacement": "a company"
+},
+{
+"start": 31,
+"end": 37,
+"replacement": ""
+},
+{
+"start": 38,
+"end": 49,
+"replacement": "Ada L."
+},
+{
+"start": 54,
+"end": 62,
+"replacement": "Ada L."
+}
+],
+"want": "Toronto, Call: by\n/a company| or Ada L. .\n  Ada L. /"
+},
+{
+"text": ". /\na@b.ca / a@b.ca ",
+"edits": [
+{
+"start": 4,
+"end": 10,
+"replacement": "a company"
+},
+{
+"start": 13,
+"end": 19,
+"replacement": "a company"
+}
+],
+"want": ". /\na company / a company"
+},
+{
+"text": "Ada LovelaceM5V 2T6 Email: Call: . M5V 2T6\n\nor\n",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 12,
+"end": 19,
+"replacement": "Ada L."
+},
+{
+"start": 35,
+"end": 42,
+"replacement": "a company"
+}
+],
+"want": "Ada L. Email: Call: . a company\n\nor"
+},
+{
+"text": "M5V 2T6    is welding ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+}
+],
+"want": "is welding"
+},
+{
+"text": " • Ada Lovelace\nis\nLinkedInwelding\nAda Lovelaceby • ON\n",
+"edits": [
+{
+"start": 3,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 35,
+"end": 47,
+"replacement": "Ada L."
+}
+],
+"want": "is\nLinkedInwelding\nAda L.by • ON"
+},
+{
+"text": "— a@b.ca\nwww.x.ca+1 555 0199 Ada Lovelace | a@b.ca LinkedIn — Call:\nTel\nON a@b.ca\n",
+"edits": [
+{
+"start": 2,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 9,
+"end": 17,
+"replacement": ""
+},
+{
+"start": 17,
+"end": 28,
+"replacement": ""
+},
+{
+"start": 29,
+"end": 41,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 50,
+"replacement": ""
+},
+{
+"start": 75,
+"end": 81,
+"replacement": "Ada L."
+}
+],
+"want": "LinkedIn — Call:\nTel\nON Ada L."
+},
+{
+"text": "atCall:Call: Email: www.x.ca Zoë M5V 2T6 .\n; by LinkedIn",
+"edits": [
+{
+"start": 20,
+"end": 28,
+"replacement": ""
+},
+{
+"start": 33,
+"end": 40,
+"replacement": "Ada L."
+}
+],
+"want": "atCall:Call: Zoë Ada L. .\n; by LinkedIn"
+},
+{
+"text": "at\n\nM5V 2T6 • ",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": ""
+}
+],
+"want": "at"
+},
+{
+"text": "•www.x.ca Toronto, M5V 2T6 a@b.caLinkedIn",
+"edits": [
+{
+"start": 1,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 19,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 33,
+"replacement": "Ada L."
+}
+],
+"want": "• Toronto, Ada L.LinkedIn"
+},
+{
+"text": "atM5V 2T6 anda@b.ca\nby",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": "a company"
+},
+{
+"start": 13,
+"end": 19,
+"replacement": ""
+}
+],
+"want": "ata company\nby"
+},
+{
+"text": "Call:\n• orwww.x.ca\nis ; by \n by www.x.ca ON ",
+"edits": [
+{
+"start": 10,
+"end": 18,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 40,
+"replacement": ""
+}
+],
+"want": "Call:\n•\nis ; by \nby ON"
+},
+{
+"text": "Ada Lovelace M5V 2T6 Call: —M5V 2T6 ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 13,
+"end": 20,
+"replacement": "a company"
+},
+{
+"start": 28,
+"end": 35,
+"replacement": ""
+}
+],
+"want": "a company a company Call:"
+},
+{
+"text": "Call:Email: welding/+1 555 0199\n  Address:\n",
+"edits": [
+{
+"start": 20,
+"end": 31,
+"replacement": ""
+}
+],
+"want": "Call:Email: welding\n  Address:"
+},
+{
+"text": "byand / Address:    Ada Lovelace +1 555 0199 at (x) +1 555 0199 +1 555 0199\nwelding a@b.ca -\n",
+"edits": [
+{
+"start": 20,
+"end": 32,
+"replacement": "Ada L."
+},
+{
+"start": 33,
+"end": 44,
+"replacement": ""
+},
+{
+"start": 52,
+"end": 63,
+"replacement": ""
+},
+{
+"start": 64,
+"end": 75,
+"replacement": "a company"
+},
+{
+"start": 84,
+"end": 90,
+"replacement": "a company"
+}
+],
+"want": "byand / Address:    Ada L. at (x) a company\nwelding a company -"
+},
+{
+"text": "• | Ada Lovelace\n  •\n\nand or  is\na@b.caM5V 2T6; ",
+"edits": [
+{
+"start": 4,
+"end": 16,
+"replacement": ""
+},
+{
+"start": 33,
+"end": 39,
+"replacement": ""
+},
+{
+"start": 39,
+"end": 46,
+"replacement": ""
+}
+],
+"want": "•\n  •\n\nand or  is"
+},
+{
+"text": "www.x.caAda Lovelace and +1 555 0199\nis a@b.ca Toronto,",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 8,
+"end": 20,
+"replacement": ""
+},
+{
+"start": 25,
+"end": 36,
+"replacement": "a company"
+},
+{
+"start": 40,
+"end": 46,
+"replacement": "Ada L."
+}
+],
+"want": "and a company\nis Ada L. Toronto,"
+},
+{
+"text": "+1 555 0199 www.x.ca / | +1 555 0199 welding •\n",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 12,
+"end": 20,
+"replacement": ""
+},
+{
+"start": 25,
+"end": 36,
+"replacement": "Ada L."
+}
+],
+"want": "| Ada L. welding •"
+},
+{
+"text": "; •M5V 2T6www.x.ca www.x.ca (x)\nwww.x.ca a@b.ca\n- and\nwww.x.caTel\n",
+"edits": [
+{
+"start": 3,
+"end": 10,
+"replacement": "a company"
+},
+{
+"start": 10,
+"end": 18,
+"replacement": "Ada L."
+},
+{
+"start": 19,
+"end": 27,
+"replacement": "a company"
+},
+{
+"start": 32,
+"end": 40,
+"replacement": "Ada L."
+},
+{
+"start": 41,
+"end": 47,
+"replacement": "a company"
+},
+{
+"start": 54,
+"end": 62,
+"replacement": ""
+}
+],
+"want": "; •a companyAda L. a company (x)\nAda L. a company\n- and\nTel"
+},
+{
+"text": "www.x.ca\nAda Lovelace www.x.ca  • (x)\nON Zoëor / Address:or   Call: ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 9,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 30,
+"replacement": ""
+}
+],
+"want": "(x)\nON Zoëor / Address:or   Call:"
+},
+{
+"text": "a@b.ca Tel-\n",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+}
+],
+"want": "Tel-"
+},
+{
+"text": "by\nby www.x.ca•\nwww.x.ca - M5V 2T6 ",
+"edits": [
+{
+"start": 6,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 16,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 34,
+"replacement": "Ada L."
+}
+],
+"want": "by\nby •\n- Ada L."
+},
+{
+"text": "+1 555 0199Zoë M5V 2T6 www.x.caAddress:\n+1 555 0199 .\n•\n",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 15,
+"end": 22,
+"replacement": "Ada L."
+},
+{
+"start": 23,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 40,
+"end": 51,
+"replacement": "a company"
+}
+],
+"want": "Zoë Ada L. Address:\na company .\n•"
+},
+{
+"text": ".a@b.ca\nor welding .\nAda Lovelace and\nCall:welding by ",
+"edits": [
+{
+"start": 1,
+"end": 7,
+"replacement": "a company"
+},
+{
+"start": 21,
+"end": 33,
+"replacement": "a company"
+}
+],
+"want": ".a company\nor welding .\na company and\nCall:welding by"
+},
+{
+"text": "LinkedIn M5V 2T6 Ada Lovelace(x) ON ",
+"edits": [
+{
+"start": 9,
+"end": 16,
+"replacement": "Ada L."
+},
+{
+"start": 17,
+"end": 29,
+"replacement": "Ada L."
+}
+],
+"want": "LinkedIn Ada L. Ada L.(x) ON"
+},
+{
+"text": "+1 555 0199 —|M5V 2T6\nwelding andwww.x.ca +1 555 0199 Toronto, ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 14,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 33,
+"end": 41,
+"replacement": ""
+},
+{
+"start": 42,
+"end": 53,
+"replacement": ""
+}
+],
+"want": "welding and Toronto,"
+},
+{
+"text": "•a@b.ca; www.x.ca +1 555 0199 Email: Zoë www.x.ca Email:\nAddress: ",
+"edits": [
+{
+"start": 1,
+"end": 7,
+"replacement": "Ada L."
+},
+{
+"start": 9,
+"end": 17,
+"replacement": "Ada L."
+},
+{
+"start": 18,
+"end": 29,
+"replacement": "a company"
+},
+{
+"start": 41,
+"end": 49,
+"replacement": ""
+}
+],
+"want": "•Ada L.; Ada L. a company Email: Zoë Email:\nAddress:"
+},
+{
+"text": "/\n;/ LinkedIn a@b.ca by +1 555 0199\nis ",
+"edits": [
+{
+"start": 14,
+"end": 20,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 35,
+"replacement": ""
+}
+],
+"want": "/\n;/\nis"
+},
+{
+"text": "is www.x.ca +1 555 0199\n- Ada Lovelace by / | -\nAddress: Call:\n",
+"edits": [
+{
+"start": 3,
+"end": 11,
+"replacement": "Ada L."
+},
+{
+"start": 12,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 38,
+"replacement": "Ada L."
+}
+],
+"want": "is Ada L.\n- Ada L. by / | -\nAddress: Call:"
+},
+{
+"text": "a@b.ca Email: Ada Lovelace (x)\nwelding weldingLinkedIn\nTel\nat\nat Toronto, Ada Lovelace — LinkedIn",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 14,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 74,
+"end": 86,
+"replacement": ""
+}
+],
+"want": "(x)\nwelding weldingLinkedIn\nTel\nat\nat Toronto— LinkedIn"
+},
+{
+"text": "byAda Lovelace a@b.ca Zoë +1 555 0199• or and / at+1 555 0199 or- (x)",
+"edits": [
+{
+"start": 2,
+"end": 14,
+"replacement": "Ada L."
+},
+{
+"start": 15,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 37,
+"replacement": ""
+},
+{
+"start": 50,
+"end": 61,
+"replacement": "a company"
+}
+],
+"want": "byAda L. Zoë • or and / ata company or- (x)"
+},
+{
+"text": "| Address:Tela@b.ca\n(x) or ",
+"edits": [
+{
+"start": 13,
+"end": 19,
+"replacement": ""
+}
+],
+"want": "| Address:Tel\n(x) or"
+},
+{
+"text": "welding/ LinkedIn    +1 555 0199 is\n; Ada LovelaceToronto, ",
+"edits": [
+{
+"start": 21,
+"end": 32,
+"replacement": "Ada L."
+},
+{
+"start": 38,
+"end": 50,
+"replacement": ""
+}
+],
+"want": "welding/ LinkedIn    Ada L. is\n; Toronto,"
+},
+{
+"text": ". Toronto,— LinkedIn M5V 2T6Ada Lovelace• www.x.ca\nisAddress:",
+"edits": [
+{
+"start": 21,
+"end": 28,
+"replacement": "a company"
+},
+{
+"start": 28,
+"end": 40,
+"replacement": "Ada L."
+},
+{
+"start": 42,
+"end": 50,
+"replacement": ""
+}
+],
+"want": ". Toronto,— LinkedIn a companyAda L.\nisAddress:"
+},
+{
+"text": "www.x.ca Ada Lovelace+1 555 0199 ON a@b.ca -and\na@b.ca Zoë — at\nand ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "Ada L."
+},
+{
+"start": 9,
+"end": 21,
+"replacement": "Ada L."
+},
+{
+"start": 21,
+"end": 32,
+"replacement": ""
+},
+{
+"start": 36,
+"end": 42,
+"replacement": ""
+},
+{
+"start": 48,
+"end": 54,
+"replacement": ""
+}
+],
+"want": "Ada L. Ada L. ON -and\nZoë — at\nand"
+},
+{
+"text": "+1 555 0199 Zoë Email: ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": "a company"
+}
+],
+"want": "a company Zoë Email:"
+},
+{
+"text": "LinkedIn (x) Zoë welding +1 555 0199 Address: ",
+"edits": [
+{
+"start": 25,
+"end": 36,
+"replacement": "a company"
+}
+],
+"want": "LinkedIn (x) Zoë welding a company Address:"
+},
+{
+"text": "Ada Lovelace\n a@b.ca\nZoë and\nor",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 14,
+"end": 20,
+"replacement": ""
+}
+],
+"want": "Ada L.\n\nZoë and\nor"
+},
+{
+"text": "LinkedIn\nLinkedIn M5V 2T6 Tel Ada Lovelace Tel ",
+"edits": [
+{
+"start": 18,
+"end": 25,
+"replacement": "a company"
+},
+{
+"start": 30,
+"end": 42,
+"replacement": "a company"
+}
+],
+"want": "LinkedIn\nLinkedIn a company Tel a company Tel"
+},
+{
+"text": "; \nat ; M5V 2T6 www.x.ca \n ",
+"edits": [
+{
+"start": 8,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 16,
+"end": 24,
+"replacement": ""
+}
+],
+"want": "; \nat"
+},
+{
+"text": "ON Email:\n Ada Lovelace a@b.ca by atM5V 2T6+1 555 0199",
+"edits": [
+{
+"start": 11,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 30,
+"replacement": "Ada L."
+},
+{
+"start": 36,
+"end": 43,
+"replacement": "a company"
+},
+{
+"start": 43,
+"end": 54,
+"replacement": "a company"
+}
+],
+"want": "ONAda L. by ata companya company"
+},
+{
+"text": ". \n www.x.ca— • ",
+"edits": [
+{
+"start": 4,
+"end": 12,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "www.x.ca and ON Zoë",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "a company"
+}
+],
+"want": "a company and ON Zoë"
+},
+{
+"text": "Ada Lovelace\norM5V 2T6\n— |\n— Toronto,\nCall:\nTel ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 15,
+"end": 22,
+"replacement": "a company"
+}
+],
+"want": "a company\nora company\n— |\n— Toronto,\nCall:\nTel"
+},
+{
+"text": "— a@b.ca .   •— atby Zoë ",
+"edits": [
+{
+"start": 2,
+"end": 8,
+"replacement": "a company"
+}
+],
+"want": "— a company .   •— atby Zoë"
+},
+{
+"text": "and M5V 2T6.\nwww.x.ca\na@b.ca M5V 2T6 ON \n - www.x.ca",
+"edits": [
+{
+"start": 4,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 13,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 28,
+"replacement": ""
+},
+{
+"start": 29,
+"end": 36,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 52,
+"replacement": "Ada L."
+}
+],
+"want": "and.\n\nON\n - Ada L."
+},
+{
+"text": "www.x.ca • • is\n",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+}
+],
+"want": "• is"
+},
+{
+"text": "LinkedIn Address: isat and /\nZoë . |a@b.caAddress: ",
+"edits": [
+{
+"start": 36,
+"end": 42,
+"replacement": "Ada L."
+}
+],
+"want": "LinkedIn Address: isat and /\nZoë . |Ada L.Address:"
+},
+{
+"text": "www.x.ca   LinkedIn Email:  • Ada Lovelace ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 30,
+"end": 42,
+"replacement": ""
+}
+],
+"want": "LinkedIn Email:"
+},
+{
+"text": " ON|\n\nwww.x.ca   Call: Ada Lovelaceby\n— ; ",
+"edits": [
+{
+"start": 6,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 35,
+"replacement": ""
+}
+],
+"want": "ON|\n\nCall: by\n— ;"
+},
+{
+"text": "www.x.ca\nONwww.x.ca ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 11,
+"end": 19,
+"replacement": ""
+}
+],
+"want": "ON"
+},
+{
+"text": "at\nwww.x.caat +1 555 0199\nM5V 2T6 — ",
+"edits": [
+{
+"start": 3,
+"end": 11,
+"replacement": "a company"
+},
+{
+"start": 14,
+"end": 25,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 33,
+"replacement": "Ada L."
+}
+],
+"want": "at\na companyat\nAda L. —"
+},
+{
+"text": "is \nAda Lovelace(x) ",
+"edits": [
+{
+"start": 4,
+"end": 16,
+"replacement": ""
+}
+],
+"want": "is \n(x)"
+},
+{
+"text": "at LinkedIn\n+1 555 0199 | Ada Lovelace - LinkedIn Address: Toronto,    ",
+"edits": [
+{
+"start": 12,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 38,
+"replacement": "Ada L."
+}
+],
+"want": "atAda L. - LinkedIn Address: Toronto,"
+},
+{
+"text": "and www.x.caAda Lovelace is / — ; Ada Lovelace ON .\n+1 555 0199 M5V 2T6 ",
+"edits": [
+{
+"start": 4,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 12,
+"end": 24,
+"replacement": "a company"
+},
+{
+"start": 34,
+"end": 46,
+"replacement": ""
+},
+{
+"start": 52,
+"end": 63,
+"replacement": "a company"
+},
+{
+"start": 64,
+"end": 71,
+"replacement": "a company"
+}
+],
+"want": "and a companya company is / — ; ON .\na company a company"
+},
+{
+"text": "•\nM5V 2T6\nat\nand\nON Toronto, Toronto,\nM5V 2T6 a@b.ca/ at",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": "a company"
+},
+{
+"start": 38,
+"end": 45,
+"replacement": ""
+},
+{
+"start": 46,
+"end": 52,
+"replacement": ""
+}
+],
+"want": "•\na company\nat\nand\nON Toronto, Toronto,\nat"
+},
+{
+"text": "Call: /\nAddress: ; Ada Lovelacea@b.ca and ",
+"edits": [
+{
+"start": 19,
+"end": 31,
+"replacement": "a company"
+},
+{
+"start": 31,
+"end": 37,
+"replacement": ""
+}
+],
+"want": "Call: /\nAddress: ; a company and"
+},
+{
+"text": "Ada Lovelace (x) Call:ON  \nAda Lovelace   ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 39,
+"replacement": ""
+}
+],
+"want": "(x) Call:ON"
+},
+{
+"text": "is\n.a@b.ca LinkedInwww.x.ca\nby/ M5V 2T6 Call:\n  ON M5V 2T6",
+"edits": [
+{
+"start": 4,
+"end": 10,
+"replacement": "a company"
+},
+{
+"start": 19,
+"end": 27,
+"replacement": "a company"
+},
+{
+"start": 32,
+"end": 39,
+"replacement": ""
+},
+{
+"start": 51,
+"end": 58,
+"replacement": ""
+}
+],
+"want": "is\n.a company LinkedIna company\nby/ Call:\nON"
+},
+{
+"text": "at is\n\n M5V 2T6 \n at\nAddress:\n   Toronto,/ ",
+"edits": [
+{
+"start": 8,
+"end": 15,
+"replacement": "a company"
+}
+],
+"want": "at is\n\n a company \n at\nAddress:\n   Toronto,/"
+},
+{
+"text": "\n +1 555 0199 ",
+"edits": [
+{
+"start": 2,
+"end": 13,
+"replacement": "a company"
+}
+],
+"want": "a company"
+},
+{
+"text": "Zoë a@b.ca /-\n  ",
+"edits": [
+{
+"start": 4,
+"end": 10,
+"replacement": "Ada L."
+}
+],
+"want": "Zoë Ada L. /-"
+},
+{
+"text": "-+1 555 0199    \n Ada Lovelace Ada Lovelace•   at ",
+"edits": [
+{
+"start": 1,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 18,
+"end": 30,
+"replacement": ""
+},
+{
+"start": 31,
+"end": 43,
+"replacement": "a company"
+}
+],
+"want": "-a company    \na company•   at"
+},
+{
+"text": "Address: —    M5V 2T6\nAda Lovelace\nwww.x.ca\n|\n Tel Toronto, Ada Lovelace\nwww.x.ca welding Tel ",
+"edits": [
+{
+"start": 14,
+"end": 21,
+"replacement": "Ada L."
+},
+{
+"start": 22,
+"end": 34,
+"replacement": "a company"
+},
+{
+"start": 35,
+"end": 43,
+"replacement": "a company"
+},
+{
+"start": 60,
+"end": 72,
+"replacement": ""
+},
+{
+"start": 73,
+"end": 81,
+"replacement": "Ada L."
+}
+],
+"want": "Address: —    Ada L.\na company\na company\n|\nTel Toronto\nAda L. welding Tel"
+},
+{
+"text": "a@b.caby\n   ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L.by"
+},
+{
+"text": "is /\nor Toronto,\nAddress: +1 555 0199 Address: Toronto, / +1 555 0199 Toronto,\nwelding Ada Lovelace ",
+"edits": [
+{
+"start": 26,
+"end": 37,
+"replacement": "a company"
+},
+{
+"start": 58,
+"end": 69,
+"replacement": ""
+},
+{
+"start": 87,
+"end": 99,
+"replacement": ""
+}
+],
+"want": "is /\nor Toronto,\nAddress: a company Address: Toronto, / Toronto,\nwelding"
+},
+{
+"text": "+1 555 0199 Email: a@b.ca\nwelding\n \n Call: LinkedIn \n M5V 2T6 +1 555 0199",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 19,
+"end": 25,
+"replacement": "Ada L."
+},
+{
+"start": 54,
+"end": 61,
+"replacement": "a company"
+},
+{
+"start": 62,
+"end": 73,
+"replacement": "Ada L."
+}
+],
+"want": "Email: Ada L.\nwelding\n \n Call: LinkedIn \n a company Ada L."
+},
+{
+"text": ";Call: ;\nAda Lovelace\n— +1 555 0199at Ada Lovelace ",
+"edits": [
+{
+"start": 9,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 35,
+"replacement": "Ada L."
+},
+{
+"start": 38,
+"end": 50,
+"replacement": ""
+}
+],
+"want": ";Call: ;\n\n— Ada L.at"
+},
+{
+"text": "M5V 2T6a@b.ca\nToronto,\nat .or ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": "Ada L."
+},
+{
+"start": 7,
+"end": 13,
+"replacement": ""
+}
+],
+"want": "Ada L.\nToronto,\nat .or"
+},
+{
+"text": "/ a@b.ca    Ada Lovelace\n• Zoë\n—Toronto,\nat\n+1 555 0199\nwww.x.ca Ada Lovelace ",
+"edits": [
+{
+"start": 2,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 12,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 55,
+"replacement": "a company"
+},
+{
+"start": 56,
+"end": 64,
+"replacement": "Ada L."
+},
+{
+"start": 65,
+"end": 77,
+"replacement": ""
+}
+],
+"want": "• Zoë\n—Toronto,\nat\na company\nAda L."
+},
+{
+"text": "Call: •| +1 555 0199\n   Email: ;   Address:\nwww.x.ca M5V 2T6 weldingON at\n",
+"edits": [
+{
+"start": 9,
+"end": 20,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 52,
+"replacement": ""
+},
+{
+"start": 53,
+"end": 60,
+"replacement": ""
+}
+],
+"want": "Call: •\nEmail:weldingON at"
+},
+{
+"text": "Ada Lovelace and   weldingand\n| www.x.caa@b.ca M5V 2T6\n",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 40,
+"replacement": ""
+},
+{
+"start": 40,
+"end": 46,
+"replacement": ""
+},
+{
+"start": 47,
+"end": 54,
+"replacement": ""
+}
+],
+"want": "and   weldingand"
+},
+{
+"text": "Email: (x) bywww.x.ca or\nAda Lovelace / M5V 2T6 M5V 2T6\n+1 555 0199Ada Lovelace ",
+"edits": [
+{
+"start": 13,
+"end": 21,
+"replacement": "Ada L."
+},
+{
+"start": 25,
+"end": 37,
+"replacement": "a company"
+},
+{
+"start": 40,
+"end": 47,
+"replacement": ""
+},
+{
+"start": 48,
+"end": 55,
+"replacement": ""
+},
+{
+"start": 56,
+"end": 67,
+"replacement": ""
+},
+{
+"start": 67,
+"end": 79,
+"replacement": ""
+}
+],
+"want": "Email: (x) byAda L. or\na company"
+},
+{
+"text": "Call: \n www.x.ca\n",
+"edits": [
+{
+"start": 8,
+"end": 16,
+"replacement": "Ada L."
+}
+],
+"want": "Call: \n Ada L."
+},
+{
+"text": "M5V 2T6\nZoë\na@b.ca\n",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+},
+{
+"start": 12,
+"end": 18,
+"replacement": ""
+}
+],
+"want": "Zoë"
+},
+{
+"text": "a@b.caor\nZoë TelLinkedIn+1 555 0199 ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 35,
+"replacement": "Ada L."
+}
+],
+"want": "or\nZoë TelLinkedInAda L."
+},
+{
+"text": "by Ada Lovelace   by M5V 2T6   | www.x.ca ",
+"edits": [
+{
+"start": 3,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 21,
+"end": 28,
+"replacement": "Ada L."
+},
+{
+"start": 33,
+"end": 41,
+"replacement": ""
+}
+],
+"want": "by   by Ada L."
+},
+{
+"text": "www.x.ca Email:\nwelding Zoë\n/ / is www.x.caanda@b.caTel and ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 35,
+"end": 43,
+"replacement": "Ada L."
+},
+{
+"start": 46,
+"end": 52,
+"replacement": "Ada L."
+}
+],
+"want": "Email:\nwelding Zoë\n/ / is Ada L.andAda L.Tel and"
+},
+{
+"text": "\n .\n+1 555 0199\n- | Call:\n\nAda Lovelace\na@b.ca Ada Lovelace \n\nToronto, M5V 2T6 ",
+"edits": [
+{
+"start": 4,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 39,
+"replacement": "Ada L."
+},
+{
+"start": 40,
+"end": 46,
+"replacement": ""
+},
+{
+"start": 47,
+"end": 59,
+"replacement": "a company"
+},
+{
+"start": 71,
+"end": 78,
+"replacement": "a company"
+}
+],
+"want": ".\n\n- | Call:\n\nAda L.\na company\n\nToronto, a company"
+},
+{
+"text": "at\nAddress:\n(x)\nEmail: — Address:\nAda Lovelace-",
+"edits": [
+{
+"start": 34,
+"end": 46,
+"replacement": "a company"
+}
+],
+"want": "at\nAddress:\n(x)\nEmail: — Address:\na company-"
+},
+{
+"text": "Tel\nEmail:+1 555 0199 |  • Email:+1 555 0199 \n M5V 2T6\n",
+"edits": [
+{
+"start": 10,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 33,
+"end": 44,
+"replacement": "a company"
+},
+{
+"start": 47,
+"end": 54,
+"replacement": ""
+}
+],
+"want": "Tel\n• Email:a company"
+},
+{
+"text": "at Call: Ada Lovelace\n- ; M5V 2T6 Address:a@b.ca / ",
+"edits": [
+{
+"start": 9,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 33,
+"replacement": ""
+},
+{
+"start": 42,
+"end": 48,
+"replacement": ""
+}
+],
+"want": "at Call:\n- /"
+},
+{
+"text": "a@b.ca+1 555 0199a@b.ca orAda Lovelace by ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "a company"
+},
+{
+"start": 6,
+"end": 17,
+"replacement": "a company"
+},
+{
+"start": 17,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 38,
+"replacement": "Ada L."
+}
+],
+"want": "a companya company orAda L. by"
+},
+{
+"text": "+1 555 0199\n| by • ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+}
+],
+"want": "| by •"
+},
+{
+"text": "a@b.ca   a@b.ca\n\n\nwelding ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 9,
+"end": 15,
+"replacement": ""
+}
+],
+"want": "welding"
+},
+{
+"text": "•a@b.ca / . isEmail:\nor ",
+"edits": [
+{
+"start": 1,
+"end": 7,
+"replacement": ""
+}
+],
+"want": "/ . isEmail:\nor"
+},
+{
+"text": "www.x.ca\n  | Ada Lovelace Ada Lovelace\nToronto, ;   M5V 2T6 a@b.ca Zoë\n\n Email: ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 13,
+"end": 25,
+"replacement": ""
+},
+{
+"start": 26,
+"end": 38,
+"replacement": ""
+},
+{
+"start": 52,
+"end": 59,
+"replacement": ""
+},
+{
+"start": 60,
+"end": 66,
+"replacement": "a company"
+}
+],
+"want": "Toronto, ;   a company Zoë\n\n Email:"
+},
+{
+"text": "ON Call:\n;www.x.ca\n  www.x.ca \n| M5V 2T6\nZoëAda Lovelace ",
+"edits": [
+{
+"start": 10,
+"end": 18,
+"replacement": "a company"
+},
+{
+"start": 21,
+"end": 29,
+"replacement": "a company"
+},
+{
+"start": 33,
+"end": 40,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 56,
+"replacement": "a company"
+}
+],
+"want": "ON Call:\n;a company\n  a company \n\nZoëa company"
+},
+{
+"text": ". Address:\nAda Lovelace\nLinkedIn Ada Lovelace Address: ",
+"edits": [
+{
+"start": 11,
+"end": 23,
+"replacement": "a company"
+},
+{
+"start": 33,
+"end": 45,
+"replacement": ""
+}
+],
+"want": ". Address:\na company\nAddress:"
+},
+{
+"text": "Ada Lovelace Address:/",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+}
+],
+"want": "Address:/"
+},
+{
+"text": "Ada Lovelace \nAda Lovelace   \nEmail: a@b.ca(x)\nONToronto,\n",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 14,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 37,
+"end": 43,
+"replacement": "a company"
+}
+],
+"want": "a company \n\nEmail: a company(x)\nONToronto,"
+},
+{
+"text": "a@b.ca\nor +1 555 0199 www.x.ca ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 10,
+"end": 21,
+"replacement": "a company"
+},
+{
+"start": 22,
+"end": 30,
+"replacement": "a company"
+}
+],
+"want": "or a company a company"
+},
+{
+"text": "www.x.ca welding at",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. welding at"
+},
+{
+"text": "M5V 2T6 www.x.ca | by\natTel Call:\n+1 555 0199\nM5V 2T6Zoë \n Ada Lovelace M5V 2T6 ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": ""
+},
+{
+"start": 8,
+"end": 16,
+"replacement": "Ada L."
+},
+{
+"start": 34,
+"end": 45,
+"replacement": "a company"
+},
+{
+"start": 46,
+"end": 53,
+"replacement": "a company"
+},
+{
+"start": 59,
+"end": 71,
+"replacement": ""
+},
+{
+"start": 72,
+"end": 79,
+"replacement": "a company"
+}
+],
+"want": "Ada L. | by\natTel Call:\na company\na companyZoë \na company"
+},
+{
+"text": "andor\n|Ada Lovelace   Zoë\nLinkedIn Tel\n(x) M5V 2T6(x) — www.x.ca ",
+"edits": [
+{
+"start": 7,
+"end": 19,
+"replacement": "a company"
+},
+{
+"start": 43,
+"end": 50,
+"replacement": "a company"
+},
+{
+"start": 56,
+"end": 64,
+"replacement": ""
+}
+],
+"want": "andor\n|a company   Zoë\nLinkedIn Tel\n(x) a company(x)"
+},
+{
+"text": ".\nwww.x.ca",
+"edits": [
+{
+"start": 2,
+"end": 10,
+"replacement": "a company"
+}
+],
+"want": ".\na company"
+},
+{
+"text": "Call: a@b.ca\nAda Lovelace ; www.x.ca Ada Lovelace\nCall: Tel ",
+"edits": [
+{
+"start": 6,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 13,
+"end": 25,
+"replacement": ""
+},
+{
+"start": 28,
+"end": 36,
+"replacement": ""
+},
+{
+"start": 37,
+"end": 49,
+"replacement": ""
+}
+],
+"want": "Call:\n\nCall: Tel"
+},
+{
+"text": "Email:   and    welding www.x.caAda Lovelace M5V 2T6 —\nAda Lovelace /(x)\nAda Lovelace ",
+"edits": [
+{
+"start": 24,
+"end": 32,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 44,
+"replacement": "Ada L."
+},
+{
+"start": 45,
+"end": 52,
+"replacement": ""
+},
+{
+"start": 55,
+"end": 67,
+"replacement": ""
+},
+{
+"start": 73,
+"end": 85,
+"replacement": ""
+}
+],
+"want": "Email:   and    welding Ada L. —\n(x)"
+},
+{
+"text": "or / +1 555 0199 by . (x)/  or ",
+"edits": [
+{
+"start": 5,
+"end": 16,
+"replacement": "a company"
+}
+],
+"want": "or / a company by . (x)/  or"
+},
+{
+"text": "Zoë+1 555 0199 /   +1 555 0199   www.x.ca . ON . ",
+"edits": [
+{
+"start": 3,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 19,
+"end": 30,
+"replacement": "Ada L."
+},
+{
+"start": 33,
+"end": 41,
+"replacement": ""
+}
+],
+"want": "Zoë /   Ada L.   . ON ."
+},
+{
+"text": "or • \nwelding www.x.ca\nand",
+"edits": [
+{
+"start": 14,
+"end": 22,
+"replacement": "a company"
+}
+],
+"want": "or • \nwelding a company\nand"
+},
+{
+"text": "+1 555 0199 M5V 2T6 Email: ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 12,
+"end": 19,
+"replacement": "a company"
+}
+],
+"want": "a company Email:"
+},
+{
+"text": "Ada Lovelace a@b.ca.    M5V 2T6\nAda Lovelace Toronto, Ada Lovelace\nAda Lovelace at\nor +1 555 0199\nON ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "Ada L."
+},
+{
+"start": 13,
+"end": 19,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 44,
+"replacement": "Ada L."
+},
+{
+"start": 54,
+"end": 66,
+"replacement": "a company"
+},
+{
+"start": 67,
+"end": 79,
+"replacement": "Ada L."
+},
+{
+"start": 86,
+"end": 97,
+"replacement": "a company"
+}
+],
+"want": "Ada L.\nAda L. Toronto, a company\nAda L. at\nor a company\nON"
+},
+{
+"text": "at\nON www.x.caAda Lovelace M5V 2T6\n",
+"edits": [
+{
+"start": 6,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 14,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 34,
+"replacement": ""
+}
+],
+"want": "at\nON"
+},
+{
+"text": "  \nwww.x.ca ",
+"edits": [
+{
+"start": 3,
+"end": 11,
+"replacement": "a company"
+}
+],
+"want": "a company"
+},
+{
+"text": "isON\n/ M5V 2T6M5V 2T6\nwww.x.ca\n",
+"edits": [
+{
+"start": 7,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 14,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 30,
+"replacement": "Ada L."
+}
+],
+"want": "isON\n\nAda L."
+},
+{
+"text": "+1 555 0199 \n +1 555 0199\nEmail: ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 14,
+"end": 25,
+"replacement": ""
+}
+],
+"want": "Email:"
+},
+{
+"text": "Zoë -Zoë Address:\nTel• Toronto,Address:-/\nON www.x.ca\n",
+"edits": [
+{
+"start": 45,
+"end": 53,
+"replacement": ""
+}
+],
+"want": "Zoë -Zoë Address:\nTel• Toronto,Address:-/\nON"
+},
+{
+"text": "www.x.ca +1 555 0199\n—\n+1 555 0199 ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 9,
+"end": 20,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 34,
+"replacement": "Ada L."
+}
+],
+"want": "—\nAda L."
+},
+{
+"text": "a@b.ca . a@b.ca or+1 555 0199    -and",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "Ada L."
+},
+{
+"start": 9,
+"end": 15,
+"replacement": ""
+},
+{
+"start": 18,
+"end": 29,
+"replacement": ""
+}
+],
+"want": "Ada L. . or    -and"
+},
+{
+"text": "andLinkedInor www.x.ca a@b.ca ",
+"edits": [
+{
+"start": 14,
+"end": 22,
+"replacement": "a company"
+},
+{
+"start": 23,
+"end": 29,
+"replacement": ""
+}
+],
+"want": "andLinkedInor a company"
+},
+{
+"text": "a@b.ca    Ada Lovelace; www.x.ca\nwww.x.ca ; ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+},
+{
+"start": 10,
+"end": 22,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 32,
+"replacement": ""
+},
+{
+"start": 33,
+"end": 41,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. ;"
+},
+{
+"text": "byM5V 2T6\n-  \nToronto,\nwww.x.ca    M5V 2T6 — / at a@b.ca Toronto, Ada Lovelace\n",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 23,
+"end": 31,
+"replacement": "Ada L."
+},
+{
+"start": 35,
+"end": 42,
+"replacement": ""
+},
+{
+"start": 50,
+"end": 56,
+"replacement": ""
+},
+{
+"start": 66,
+"end": 78,
+"replacement": ""
+}
+],
+"want": "by\n-  \nToronto,\nAda L.    — / at Toronto"
+},
+{
+"text": "+1 555 0199   a@b.ca\nby a@b.ca Toronto, Ada Lovelace -\nEmail:",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": ""
+},
+{
+"start": 14,
+"end": 20,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 30,
+"replacement": ""
+},
+{
+"start": 40,
+"end": 52,
+"replacement": "a company"
+}
+],
+"want": "by Toronto, a company -\nEmail:"
+},
+{
+"text": "Address: Ada Lovelace / welding \n\n|\nwww.x.caM5V 2T6\nToronto, a@b.ca\n\n ",
+"edits": [
+{
+"start": 9,
+"end": 21,
+"replacement": ""
+},
+{
+"start": 36,
+"end": 44,
+"replacement": "a company"
+},
+{
+"start": 44,
+"end": 51,
+"replacement": "Ada L."
+},
+{
+"start": 61,
+"end": 67,
+"replacement": ""
+}
+],
+"want": "welding\n\n|\na companyAda L.\nToronto"
+},
+{
+"text": ";+1 555 0199 a@b.ca Ada Lovelace LinkedIn welding\nwww.x.ca\n  \nAda Lovelace   ",
+"edits": [
+{
+"start": 1,
+"end": 12,
+"replacement": ""
+},
+{
+"start": 13,
+"end": 19,
+"replacement": "Ada L."
+},
+{
+"start": 20,
+"end": 32,
+"replacement": ""
+},
+{
+"start": 50,
+"end": 58,
+"replacement": "Ada L."
+},
+{
+"start": 62,
+"end": 74,
+"replacement": "Ada L."
+}
+],
+"want": "; Ada L. LinkedIn welding\nAda L.\n  \nAda L."
+},
+{
+"text": "www.x.ca\n+1 555 0199+1 555 0199 +1 555 0199 www.x.ca +1 555 0199\n/ • Ada Lovelace M5V 2T6 | Address: welding ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+},
+{
+"start": 9,
+"end": 20,
+"replacement": "a company"
+},
+{
+"start": 20,
+"end": 31,
+"replacement": ""
+},
+{
+"start": 32,
+"end": 43,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 52,
+"replacement": "Ada L."
+},
+{
+"start": 53,
+"end": 64,
+"replacement": "a company"
+},
+{
+"start": 69,
+"end": 81,
+"replacement": "Ada L."
+},
+{
+"start": 82,
+"end": 89,
+"replacement": ""
+}
+],
+"want": "a company Ada L. a company\n/ • Ada L. | Address: welding"
+},
+{
+"text": "—at +1 555 0199 •",
+"edits": [
+{
+"start": 4,
+"end": 15,
+"replacement": ""
+}
+],
+"want": "—at •"
+},
+{
+"text": "M5V 2T6 Address: Zoë\nTel -(x) www.x.ca — | Tel\nZoë /\n",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": "a company"
+},
+{
+"start": 30,
+"end": 38,
+"replacement": ""
+}
+],
+"want": "a company Address: Zoë\nTel -(x) — | Tel\nZoë /"
+},
+{
+"text": "- M5V 2T6\nEmail: Toronto,\n- Email: Toronto,\n+1 555 0199 | a@b.ca\nEmail:\n+1 555 0199",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 44,
+"end": 55,
+"replacement": ""
+},
+{
+"start": 58,
+"end": 64,
+"replacement": ""
+},
+{
+"start": 72,
+"end": 83,
+"replacement": ""
+}
+],
+"want": "-\nEmail: Toronto,\n- Email: Toronto,"
+},
+{
+"text": "Ada Lovelace is ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": ""
+}
+],
+"want": "is"
+},
+{
+"text": "M5V 2T6+1 555 0199(x)\nAda Lovelace\n—\nTel orwww.x.ca  \nON ",
+"edits": [
+{
+"start": 0,
+"end": 7,
+"replacement": "a company"
+},
+{
+"start": 7,
+"end": 18,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 34,
+"replacement": ""
+},
+{
+"start": 43,
+"end": 51,
+"replacement": ""
+}
+],
+"want": "a company(x)\n\n—\nTel\nON"
+},
+{
+"text": "ONAda Lovelace ",
+"edits": [
+{
+"start": 2,
+"end": 14,
+"replacement": "Ada L."
+}
+],
+"want": "ONAda L."
+},
+{
+"text": "andCall:   Ada Lovelace Ada Lovelace \n LinkedInAda Lovelace M5V 2T6 ",
+"edits": [
+{
+"start": 11,
+"end": 23,
+"replacement": ""
+},
+{
+"start": 24,
+"end": 36,
+"replacement": "a company"
+},
+{
+"start": 47,
+"end": 59,
+"replacement": ""
+},
+{
+"start": 60,
+"end": 67,
+"replacement": "a company"
+}
+],
+"want": "andCall:   a company\na company"
+},
+{
+"text": "at (x) ON +1 555 0199\n| ",
+"edits": [
+{
+"start": 10,
+"end": 21,
+"replacement": ""
+}
+],
+"want": "at (x) ON\n|"
+},
+{
+"text": "— M5V 2T6 — M5V 2T6 a@b.ca www.x.ca Toronto,\nAda Lovelace M5V 2T6M5V 2T6 a@b.ca www.x.ca +1 555 0199",
+"edits": [
+{
+"start": 2,
+"end": 9,
+"replacement": ""
+},
+{
+"start": 12,
+"end": 19,
+"replacement": ""
+},
+{
+"start": 20,
+"end": 26,
+"replacement": ""
+},
+{
+"start": 27,
+"end": 35,
+"replacement": "a company"
+},
+{
+"start": 45,
+"end": 57,
+"replacement": ""
+},
+{
+"start": 58,
+"end": 65,
+"replacement": ""
+},
+{
+"start": 65,
+"end": 72,
+"replacement": ""
+},
+{
+"start": 73,
+"end": 79,
+"replacement": "Ada L."
+},
+{
+"start": 80,
+"end": 88,
+"replacement": ""
+},
+{
+"start": 89,
+"end": 100,
+"replacement": "a company"
+}
+],
+"want": "— a company Toronto,\nAda L. a company"
+},
+{
+"text": "www.x.ca\n+1 555 0199",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "a company"
+},
+{
+"start": 9,
+"end": 20,
+"replacement": "Ada L."
+}
+],
+"want": "a company\nAda L."
+},
+{
+"text": "+1 555 0199 Zoë ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. Zoë"
+},
+{
+"text": " \n| Toronto,\nAda Lovelace\n",
+"edits": [
+{
+"start": 13,
+"end": 25,
+"replacement": ""
+}
+],
+"want": "| Toronto,"
+},
+{
+"text": "; at\nat Tel\n+1 555 0199| Toronto, | LinkedIn |\n•\n",
+"edits": [
+{
+"start": 12,
+"end": 23,
+"replacement": "a company"
+}
+],
+"want": "; at\nat Tel\na company| Toronto, | LinkedIn |\n•"
+},
+{
+"text": "at +1 555 0199 / and a@b.ca M5V 2T6 welding\n",
+"edits": [
+{
+"start": 3,
+"end": 14,
+"replacement": ""
+},
+{
+"start": 21,
+"end": 27,
+"replacement": ""
+},
+{
+"start": 28,
+"end": 35,
+"replacement": ""
+}
+],
+"want": "at / and welding"
+},
+{
+"text": "a@b.ca |\n. | / ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": ""
+}
+],
+"want": ""
+},
+{
+"text": "Email:\nTel Telwww.x.ca |a@b.ca\nTelZoë or Toronto,\nM5V 2T6 • | ; ",
+"edits": [
+{
+"start": 14,
+"end": 22,
+"replacement": "Ada L."
+},
+{
+"start": 24,
+"end": 30,
+"replacement": "Ada L."
+},
+{
+"start": 50,
+"end": 57,
+"replacement": "a company"
+}
+],
+"want": "Email:\nTel TelAda L. |Ada L.\nTelZoë or Toronto,\na company • | ;"
+},
+{
+"text": "Toronto, Ada Lovelace a@b.ca\nand . Ada Lovelace; www.x.ca \n \n\n ",
+"edits": [
+{
+"start": 9,
+"end": 21,
+"replacement": "a company"
+},
+{
+"start": 22,
+"end": 28,
+"replacement": "Ada L."
+},
+{
+"start": 35,
+"end": 47,
+"replacement": "Ada L."
+},
+{
+"start": 49,
+"end": 57,
+"replacement": "a company"
+}
+],
+"want": "Toronto, a company Ada L.\nand . Ada L.; a company"
+},
+{
+"text": "www.x.ca ONwelding /       Address: +1 555 0199  ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "a company"
+},
+{
+"start": 36,
+"end": 47,
+"replacement": "a company"
+}
+],
+"want": "a company ONwelding /       Address: a company"
+},
+{
+"text": "www.x.ca +1 555 0199; M5V 2T6 Toronto,\nAddress: and Ada Lovelace\nor by ",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": "Ada L."
+},
+{
+"start": 9,
+"end": 20,
+"replacement": ""
+},
+{
+"start": 22,
+"end": 29,
+"replacement": ""
+},
+{
+"start": 52,
+"end": 64,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L.; Toronto,\nAddress: and Ada L.\nor by"
+},
+{
+"text": ".•a@b.ca ;| .\n; Telby is welding | welding www.x.ca ",
+"edits": [
+{
+"start": 2,
+"end": 8,
+"replacement": "Ada L."
+},
+{
+"start": 43,
+"end": 51,
+"replacement": ""
+}
+],
+"want": ".•Ada L. ;| .\n; Telby is welding | welding"
+},
+{
+"text": "or M5V 2T6\n• +1 555 0199 or -   welding +1 555 0199 bya@b.ca ;welding Ada Lovelace\n",
+"edits": [
+{
+"start": 3,
+"end": 10,
+"replacement": "Ada L."
+},
+{
+"start": 13,
+"end": 24,
+"replacement": ""
+},
+{
+"start": 40,
+"end": 51,
+"replacement": ""
+},
+{
+"start": 54,
+"end": 60,
+"replacement": "a company"
+},
+{
+"start": 70,
+"end": 82,
+"replacement": ""
+}
+],
+"want": "or Ada L.\n• or -   welding bya company ;welding"
+},
+{
+"text": "LinkedIn\n— Email: Ada Lovelacewww.x.ca welding —\nCall:Ada LovelaceM5V 2T6 Ada Lovelace | — ",
+"edits": [
+{
+"start": 18,
+"end": 30,
+"replacement": "Ada L."
+},
+{
+"start": 30,
+"end": 38,
+"replacement": ""
+},
+{
+"start": 54,
+"end": 66,
+"replacement": ""
+},
+{
+"start": 66,
+"end": 73,
+"replacement": ""
+},
+{
+"start": 74,
+"end": 86,
+"replacement": ""
+}
+],
+"want": "LinkedIn\n— Email: Ada L. welding —\nCall: | —"
+},
+{
+"text": "and LinkedIn\nwww.x.ca www.x.caCall: a@b.ca\nM5V 2T6\n\n ; ",
+"edits": [
+{
+"start": 13,
+"end": 21,
+"replacement": "a company"
+},
+{
+"start": 22,
+"end": 30,
+"replacement": ""
+},
+{
+"start": 36,
+"end": 42,
+"replacement": ""
+},
+{
+"start": 43,
+"end": 50,
+"replacement": ""
+}
+],
+"want": "and LinkedIn\na company Call:\n\n\n ;"
+},
+{
+"text": "   (x) and a@b.ca  M5V 2T6 Address: welding\n",
+"edits": [
+{
+"start": 11,
+"end": 17,
+"replacement": "a company"
+},
+{
+"start": 19,
+"end": 26,
+"replacement": ""
+}
+],
+"want": "(x) and a company   Address: welding"
+},
+{
+"text": "welding    is Zoë\n Email:\nM5V 2T6 www.x.ca Address:| ",
+"edits": [
+{
+"start": 26,
+"end": 33,
+"replacement": "Ada L."
+},
+{
+"start": 34,
+"end": 42,
+"replacement": ""
+}
+],
+"want": "welding    is Zoë\n Email:\nAda L. Address:|"
+},
+{
+"text": "(x) +1 555 0199 welding is |\n\nZoë Toronto, ; by—• or ",
+"edits": [
+{
+"start": 4,
+"end": 15,
+"replacement": ""
+}
+],
+"want": "(x) welding is |\n\nZoë Toronto, ; by—• or"
+},
+{
+"text": "+1 555 0199www.x.ca ",
+"edits": [
+{
+"start": 0,
+"end": 11,
+"replacement": "a company"
+},
+{
+"start": 11,
+"end": 19,
+"replacement": ""
+}
+],
+"want": "a company"
+},
+{
+"text": "Zoë Zoë -\n| +1 555 0199+1 555 0199   (x) at at a@b.ca\n",
+"edits": [
+{
+"start": 12,
+"end": 23,
+"replacement": "a company"
+},
+{
+"start": 23,
+"end": 34,
+"replacement": ""
+},
+{
+"start": 47,
+"end": 53,
+"replacement": ""
+}
+],
+"want": "Zoë Zoë -\n| a company   (x)"
+},
+{
+"text": "Ada Lovelace a@b.ca Email:Email: and\n- ",
+"edits": [
+{
+"start": 0,
+"end": 12,
+"replacement": "a company"
+},
+{
+"start": 13,
+"end": 19,
+"replacement": "a company"
+}
+],
+"want": "a company a company Email:Email: and\n-"
+},
+{
+"text": "a@b.ca . at\nby - at - Toronto, | ",
+"edits": [
+{
+"start": 0,
+"end": 6,
+"replacement": "Ada L."
+}
+],
+"want": "Ada L. . at\nby - at - Toronto, |"
+},
+{
+"text": "\n\n+1 555 0199 \nis LinkedIna@b.ca ;\nwww.x.ca\nwww.x.ca — and\n",
+"edits": [
+{
+"start": 2,
+"end": 13,
+"replacement": "Ada L."
+},
+{
+"start": 26,
+"end": 32,
+"replacement": "Ada L."
+},
+{
+"start": 35,
+"end": 43,
+"replacement": "a company"
+},
+{
+"start": 44,
+"end": 52,
+"replacement": ""
+}
+],
+"want": "Ada L. \nis LinkedInAda L. ;\na company\nand"
+},
+{
+"text": "www.x.ca Call:\n\n",
+"edits": [
+{
+"start": 0,
+"end": 8,
+"replacement": ""
+}
+],
+"want": "Call:"
+},
+{
+"text": "(x) by Zoë\nAddress: LinkedIn \n\n• Ada Lovelace\n",
+"edits": [
+{
+"start": 33,
+"end": 45,
+"replacement": ""
+}
+],
+"want": "(x) by Zoë\nAddress: LinkedIn"
+}
+]
