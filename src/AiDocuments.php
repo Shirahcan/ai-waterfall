@@ -849,6 +849,23 @@ class AiDocuments
         return ['complete' => $a['complete'], 'validated' => ($a['validated'] ?? false) === true, 'problems' => $a['problems']];
     }
 
+    /**
+     * A copy of a government form for a PREVIEW to draw (1.146.0), with what only the form's own scripts would show: a
+     * Canadian phone number under its tick, and a town by its name. No AI, answered at once, nothing stored.
+     *
+     * ⚠ To look at and throw away. It no longer carries the government's certification, so never file, store or send it.
+     */
+    public function formToLookAt(string $pdf): string
+    {
+        $a = $this->client->postMultipart('api/v1/documents/form/look', [['name' => 'file', 'contents' => $pdf, 'filename' => 'form.pdf']], 60);
+        $copy = base64_decode((string) ($a['file'] ?? ''), true);
+        if ($copy === false || ! str_starts_with($copy, '%PDF')) {
+            throw new \UnexpectedValueException("ai-service's copy of the form came without its PDF.");
+        }
+
+        return $copy;
+    }
+
     private function filledForm(string $how, string $pdf, array $values, array $more = []): array
     {
         $a = $this->client->postMultipart('api/v1/documents/form/'.$how, [

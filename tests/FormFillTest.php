@@ -66,6 +66,15 @@ class FormFillTest extends TestCase
         $this->assertNull($this->client(['has_rules' => false])->documents()->checkForm('%PDF-form'));
     }
 
+    /** 1.146.0 */
+    public function test_a_copy_to_look_at_comes_back_as_a_pdf_or_not_at_all(): void
+    {
+        $this->assertSame('%PDF-look', $this->client(['file' => base64_encode('%PDF-look')])->documents()->formToLookAt('%PDF-form'));
+        $this->assertStringEndsWith('/api/v1/documents/form/look', (string) $this->sent[0]['request']->getUri());
+        $this->expectException(\UnexpectedValueException::class);
+        $this->client([])->documents()->formToLookAt('%PDF-form');
+    }
+
     /** An answer that contradicts itself, or none, is never "your form is fine". */
     public function test_a_check_without_its_answer_is_refused(): void
     {
