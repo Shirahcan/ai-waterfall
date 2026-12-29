@@ -1145,7 +1145,9 @@ stored. ⚠ The form comes back even when an answer did not go in, so read `nowh
 that list's answers) and `tooLong` (written, but its end cannot be read on the page) and say so. A tick takes `1`, `yes`
 or `true`; a list takes its choice's `value`, not its words.
 `finishForm($pdf, $values, ['F[0].Signature[0]' => $png])` (1.141.0) gives the same form signed and final. It refuses a form
-Adobe draws or one with a barcode, and a signature whose box is not there.
+with a barcode, and a signature whose box is not there. A form only Adobe draws ("Please wait..." anywhere else) comes back as
+ordinary pages that open on any phone (1.148.0), and `pages` says which page each box came to stand on. With no values and no
+signatures it is a plain copy to read, attach or print.
 
 ### A government form checked by its own rules (1.142.0)
 

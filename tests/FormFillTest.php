@@ -56,6 +56,14 @@ class FormFillTest extends TestCase
         $this->assertSame(2, substr_count($body, 'name="signatures[]"'));
     }
 
+    /** 1.148.0 */
+    public function test_a_form_only_adobe_draws_says_which_page_each_box_came_to_stand_on(): void
+    {
+        $answer = ['file' => base64_encode('%PDF-pages')] + self::ANSWER;
+        $this->assertSame(['F.Sign' => 3], $this->client($answer + ['pages' => ['F.Sign' => 3]])->documents()->finishForm('%PDF-form', [])['pages']);
+        $this->assertSame([], $this->client($answer)->documents()->finishForm('%PDF-form', [])['pages']);
+    }
+
     /** 1.142.0 */
     public function test_a_form_is_checked_by_its_own_rules(): void
     {

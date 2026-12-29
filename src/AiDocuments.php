@@ -808,12 +808,16 @@ class AiDocuments
 
     /**
      * The same, signed and final (1.141.0): the answers and the drawn signatures are the page, and nobody can type in it any
-     * more. A form Adobe draws, or one with a barcode, is REFUSED (an AiException says so): made final it would be destroyed.
-     * So is a signature whose box the form does not have: the file would look finished, and be unsigned.
+     * more. A form with a barcode is REFUSED (an AiException says so): made final it would be destroyed. So is a signature whose
+     * box the form does not have: the file would look finished, and be unsigned.
+     *
+     * A form only Adobe draws ("Please wait..." in anything else) comes back as ordinary pages that open anywhere (1.148.0),
+     * with `pages`: the page each box came to stand on, from 1. It moves with the answers. `pages` is empty for any other form.
+     * With no values and no signatures this is a plain copy to read, attach or print. The form itself is untouched.
      *
      * @param  array<string, ?string>  $values
      * @param  array<string, string>  $signatures  field id => a picture's bytes (PNG or JPEG)
-     * @return array{pdf: string, written: list<string>, nowhere: list<string>, notAChoice: list<string>, tooLong: list<string>}
+     * @return array{pdf: string, written: list<string>, nowhere: list<string>, notAChoice: list<string>, tooLong: list<string>, pages: array<string, int>}
      */
     public function finishForm(string $pdf, array $values, array $signatures = []): array
     {
@@ -883,7 +887,8 @@ class AiDocuments
             }
         }
 
-        return ['pdf' => $made, 'written' => $a['written'], 'nowhere' => $a['nowhere'], 'notAChoice' => $a['not_a_choice'], 'tooLong' => $a['too_long']];
+        return ['pdf' => $made, 'written' => $a['written'], 'nowhere' => $a['nowhere'], 'notAChoice' => $a['not_a_choice'], 'tooLong' => $a['too_long']]
+            + ($how === 'finish' ? ['pages' => is_array($a['pages'] ?? null) ? array_map(intval(...), $a['pages']) : []] : []);
     }
 
     /** Measured first; a model only settles a doubt, and never while the product has paused paid AI. */
