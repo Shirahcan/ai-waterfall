@@ -1158,6 +1158,11 @@ words). ⚠ It is a check only: it makes no barcode and marks nothing, so tell p
 
 `documents()->seal($pdf, 'reason')` gives the sealed file, or NULL when ai-service has no certificate: keep the file and
 never call it sealed. ⚠ Seal LAST: anything done to the file afterwards breaks the seal, which is its purpose.
+While a document is with people (1.147.0): `readdress($participant, $email, $from)` sends it to another address for somebody
+written down wrong, takes out what the wrong reader typed, and nobody else signs again: close the old link in the same
+transaction. `moreTime($request, $until, $from)` gives another last day, also after the last one has passed; whoever had
+signed stays signed, and the rest are invited again.
+
 A document everybody has filled in and signed is sealed for you (1.122.0) once you bind a `Fillable\DigitalSeal` whose
 `wanted()` says yes; `DigitalSeal::on($request)` then says `sealed`, `no_certificate` or `failed`. It never holds the
 document back. For a PDF you finish yourself: `[$filled, $became] = app(DigitalSeal::class)->onto($filled, 'reason')`.

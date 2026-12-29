@@ -192,6 +192,64 @@ final class FillableRequests
             fn (FillableRequest $request) => $this->end($request, FillableRequest::CANCELLED, $reason, null, $from));
     }
 
+    /**
+     * The document goes to another address, for somebody who was written down wrong (1.147.0). Nobody else signs again.
+     *
+     * ⚠ What was filled in by whoever opened the old address is taken out: it was not this person's.
+     * Closing the old way in (a link, an account) is the product's: do it in the same transaction.
+     */
+    public function readdress(FillableParticipant $participant, string $email, array $from = []): FillableRequest
+    {
+        $email = trim($email);
+
+        return $this->step($participant->request, [FillableRequest::SENT], function (FillableRequest $request) use ($participant, $email, $from) {
+            $who = $request->participants()->whereKey($participant->getKey())->firstOrFail();
+            if ($request->expires_at?->isPast()) {
+                throw new CannotDoThat('The last day to finish this document has passed.');
+            }
+            if (in_array($who->status, [FillableParticipant::DONE, FillableParticipant::DECLINED], true)) {
+                throw new CannotDoThat("{$who->name} has already answered, so the address cannot be changed.");
+            }
+            if ((string) $who->person_ref !== '') {
+                throw new CannotDoThat("{$who->name} signs with their own account, so there is no address to change.");
+            }
+            if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw new CannotDoThat('That is not a valid email address.');
+            }
+            if (strcasecmp($email, trim((string) $who->email)) === 0) {
+                throw new CannotDoThat("{$who->name} already has that address.");
+            }
+            $request->answers()->where('participant_id', $who->getKey())->where('source', FillableAnswer::PERSON)->delete();
+            $was = $who->email;
+            $invited = $who->status === FillableParticipant::INVITED;
+            $who->update(['email' => $email, 'opened_at' => null] + ($invited ? ['invited_at' => now()] : []));
+            $this->trail->add($request, 'readdressed', $who, ['was' => $was, 'now' => $email], $from);
+            if ($invited) {
+                DB::afterCommit(fn () => $this->invite($who));
+            }
+        });
+    }
+
+    /**
+     * Another last day, or none, also once the last one has passed (1.147.0). What people signed stands. When it had
+     * ended, whoever had not answered was told they need not sign, so they are asked again.
+     */
+    public function moreTime(FillableRequest $request, ?DateTimeInterface $until, array $from = []): FillableRequest
+    {
+        return $this->step($request, [FillableRequest::SENT, FillableRequest::EXPIRED], function (FillableRequest $request) use ($until, $from) {
+            if ($until !== null && $until->getTimestamp() <= now()->getTimestamp()) {
+                throw new CannotDoThat('The new last day must be after today.');
+            }
+            $ended = $request->status === FillableRequest::EXPIRED;
+            $request->update(['status' => FillableRequest::SENT, 'expires_at' => $until, 'ended_at' => null, 'end_reason' => null]);
+            $this->trail->add($request, 'more_time', details: ['until' => $until?->format('Y-m-d H:i')], from: $from);
+            foreach ($ended ? $request->participants()->where('status', FillableParticipant::INVITED)->get() : [] as $who) {
+                $who->update(['invited_at' => now()]);
+                DB::afterCommit(fn () => $this->invite($who));
+            }
+        });
+    }
+
     /** Ends every sent request past its day. Safe to run as often as a product likes; returns how many ended. */
     public function expireDue(): int
     {

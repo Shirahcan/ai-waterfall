@@ -24,10 +24,12 @@ class SigningRecord
             $theirs = $events->where('participant_id', $who->getKey());
             $done = $theirs->whereIn('kind', ['finished', 'approved'])->last();
             $details = (array) json_decode((string) $done?->details, true);
+            $moved = $theirs->where('kind', 'readdressed')->last(); // whoever opened it before that was somebody else
             $rows = [
                 ['Email', (string) $who->email],
                 ['On behalf of', (string) $who->on_behalf_of],
-                ['Opened', $this->when($theirs->firstWhere('kind', 'opened'))],
+                ['Address corrected', $this->when($moved)],
+                ['Opened', $this->when($theirs->where('kind', 'opened')->firstWhere('number', '>', $moved?->number ?? 0))],
                 [$who->does === 'approve' ? 'Approved' : 'Finished', $this->when($done)],
                 ['Agreed to', (string) ($details['agreed_to'] ?? '')],
                 ['Identity', implode(', ', array_filter((array) ($who->identity ?? []), 'is_string'))],

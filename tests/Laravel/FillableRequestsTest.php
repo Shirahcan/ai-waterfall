@@ -260,6 +260,71 @@ class FillableRequestsTest extends TestCase
         $this->assertSame(FillableRequest::EXPIRED, $request->refresh()->status);
     }
 
+    public function test_a_wrong_address_is_put_right_and_nobody_else_signs_again(): void
+    {
+        $request = $this->draft(FillableRequest::TOGETHER);
+        $this->flow()->prefill($request, ['fee' => '10']);
+        $this->flow()->send($request);
+        [$ana, $sam] = $request->participants()->get()->all();
+        $this->flow()->answer($sam, ['csign' => ['typed' => 'Sam Okafor']]);
+        $this->flow()->finish($sam, 'I agree');
+        $this->flow()->opened($ana); // whoever reads the wrong address
+        $this->flow()->answer($ana, ['name' => 'Somebody Else']);
+        $this->told = [];
+
+        foreach (['not a valid' => 'ana', 'already has that' => ' ANA@example.test '] as $said => $email) {
+            $this->refused($said, fn () => $this->flow()->readdress($ana, $email));
+        }
+        $this->refused('already answered', fn () => $this->flow()->readdress($sam, 'sam@example.test'));
+        $this->assertSame([], $this->told);
+
+        $this->flow()->readdress($ana, 'ana.lima@example.test', ['actor' => 'Sam Okafor']);
+        $ana->refresh();
+        $this->assertSame(['ana.lima@example.test', null, FillableParticipant::INVITED], [$ana->email, $ana->opened_at, $ana->status]);
+        $this->assertSame(['invite Ana Lima'], $this->told);
+        $this->assertNull($request->answers()->where('blank_id', 'name')->first(), 'What a stranger typed is not hers.');
+        $this->assertSame(FillableParticipant::DONE, $sam->refresh()->status);
+        $this->assertTrue(app(Trail::class)->intact($request));
+        $this->assertTrue(FillableRequests::answersUnchanged($request));
+    }
+
+    public function test_somebody_whose_turn_has_not_come_is_readdressed_quietly_and_an_account_cannot_be(): void
+    {
+        $request = $this->draft();
+        $this->flow()->prefill($request, ['fee' => '10']);
+        $this->flow()->send($request);
+        $sam = $request->participants()->where('role_key', 'consultant')->first();
+        $this->told = [];
+        $this->flow()->readdress($sam, 'sam@example.test');
+        $this->assertSame([[], FillableParticipant::WAITING], [$this->told, $sam->refresh()->status]);
+        $sam->update(['person_ref' => 'user:7']);
+        $this->refused('own account', fn () => $this->flow()->readdress($sam, 'other@example.test'));
+    }
+
+    public function test_more_time_opens_an_ended_document_again_and_keeps_who_signed(): void
+    {
+        $request = $this->draft(FillableRequest::TOGETHER, ['expires_at' => now()->addDay()]);
+        $this->flow()->prefill($request, ['fee' => '10']);
+        $this->flow()->send($request);
+        [$ana, $sam] = $request->participants()->get()->all();
+        $this->flow()->answer($sam, ['csign' => ['typed' => 'Sam Okafor']]);
+        $this->flow()->finish($sam, 'I agree');
+        $this->flow()->moreTime($request, now()->addDays(2));
+        $this->assertNotContains('expired', $this->told);
+        $this->travel(3)->days();
+        $this->flow()->expireDue();
+        $this->told = [];
+
+        $this->refused('after today', fn () => $this->flow()->moreTime($request, now()->subHour()));
+        $this->flow()->moreTime($request, now()->addWeek());
+        $request->refresh();
+        $this->assertSame([FillableRequest::SENT, null], [$request->status, $request->ended_at]);
+        $this->assertSame(['invite Ana Lima'], $this->told, 'Only who has not signed is asked again.');
+        $this->flow()->answer($ana, ['name' => 'Ana Lima']);
+        $this->flow()->cancel($request, 'No longer needed');
+        $this->refused('was cancelled', fn () => $this->flow()->moreTime($request, now()->addWeek()));
+    }
+
     public function test_an_approver_needs_no_blank_and_the_people_must_match_the_document(): void
     {
         $version = $this->version();
