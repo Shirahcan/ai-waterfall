@@ -62,6 +62,7 @@ class FormFillTest extends TestCase
         $answer = ['file' => base64_encode('%PDF-pages')] + self::ANSWER;
         $this->assertSame(['F.Sign' => 3], $this->client($answer + ['pages' => ['F.Sign' => 3]])->documents()->finishForm('%PDF-form', [])['pages']);
         $this->assertSame([], $this->client($answer)->documents()->finishForm('%PDF-form', [])['pages']);
+        $this->assertSame(['F.Sign' => ['page' => 2, 'rect' => [65.0, 77.5, 486.0, 104.0]]], $this->client($answer + ['places' => ['F.Sign' => [3, 65, 77.5, 486, 104]]])->documents()->finishForm('%PDF-form', [])['places']);
     }
 
     /** 1.142.0 */

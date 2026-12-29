@@ -813,11 +813,13 @@ class AiDocuments
      *
      * A form only Adobe draws ("Please wait..." in anything else) comes back as ordinary pages that open anywhere (1.148.0),
      * with `pages`: the page each box came to stand on, from 1. It moves with the answers. `pages` is empty for any other form.
+     * `places` (1.149.0) is where: page and rect as fillPlaces() takes them, so that a second person can sign the very copy the
+     * first one signed, which has no boxes any more.
      * With no values and no signatures this is a plain copy to read, attach or print. The form itself is untouched.
      *
      * @param  array<string, ?string>  $values
      * @param  array<string, string>  $signatures  field id => a picture's bytes (PNG or JPEG)
-     * @return array{pdf: string, written: list<string>, nowhere: list<string>, notAChoice: list<string>, tooLong: list<string>, pages: array<string, int>}
+     * @return array{pdf: string, written: list<string>, nowhere: list<string>, notAChoice: list<string>, tooLong: list<string>, pages: array<string, int>, places: array<string, array{page: int, rect: list<float>}>}
      */
     public function finishForm(string $pdf, array $values, array $signatures = []): array
     {
@@ -888,7 +890,10 @@ class AiDocuments
         }
 
         return ['pdf' => $made, 'written' => $a['written'], 'nowhere' => $a['nowhere'], 'notAChoice' => $a['not_a_choice'], 'tooLong' => $a['too_long']]
-            + ($how === 'finish' ? ['pages' => is_array($a['pages'] ?? null) ? array_map(intval(...), $a['pages']) : []] : []);
+            + ($how === 'finish' ? [
+                'pages' => is_array($a['pages'] ?? null) ? array_map(intval(...), $a['pages']) : [],
+                'places' => array_map(fn (array $at) => ['page' => (int) $at[0] - 1, 'rect' => array_map(floatval(...), array_slice($at, 1, 4))], is_array($a['places'] ?? null) ? $a['places'] : []),
+            ] : []);
     }
 
     /** Measured first; a model only settles a doubt, and never while the product has paused paid AI. */

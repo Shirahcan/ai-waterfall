@@ -1146,7 +1146,8 @@ that list's answers) and `tooLong` (written, but its end cannot be read on the p
 or `true`; a list takes its choice's `value`, not its words.
 `finishForm($pdf, $values, ['F[0].Signature[0]' => $png])` (1.141.0) gives the same form signed and final. It refuses a form
 with a barcode, and a signature whose box is not there. A form only Adobe draws ("Please wait..." anywhere else) comes back as
-ordinary pages that open on any phone (1.148.0), and `pages` says which page each box came to stand on. With no values and no
+ordinary pages that open on any phone (1.148.0), and `pages` says which page each box came to stand on; `places`
+(1.149.0) says where, as `fillPlaces()` takes it, for a second person who signs the copy that the first one signed. With no values and no
 signatures it is a plain copy to read, attach or print.
 
 ### A government form checked by its own rules (1.142.0)
