@@ -26,6 +26,7 @@ final class BulkLetterRoutes
         'send' => ['POST', '/{letter}/send', 10],
         'cancel' => ['POST', '/{letter}/cancel', 30],
         'again' => ['POST', '/{letter}/again', 10],
+        'rest' => ['POST', '/{letter}/rest', 10],       // whoever was left out, in a new draft (1.150.0)
         'drop' => ['DELETE', '/{letter}', 30],
     ];
 

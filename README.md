@@ -1087,6 +1087,8 @@ return app(BulkLetterAnswers::class)->to($request, $subjectRef, $askedByRef);   
   number is the month. Each person is sent theirs once, `AI_BULK_LETTERS_A_MINUTE` at a time; one failure stops nobody else.
 - Each copy is an ordinary `FillableRequest`. When the sender signs too, their own saved signature may go on every copy, and the
   words they agreed to are in each record. `mark()` must only ever give the asker THEIR OWN signature.
+- Whoever was left out, or stopped, can be sent theirs later (1.150.0): `POST /{letter}/rest` answers with a new draft of the same letter with
+  only them in it. They are carried over once. A sent letter says `later` (that draft or letter) and `may_send_rest`.
 - A document nobody signs: `FillableRequests::send($request, $from, asLetter: true)`. It ends through `FillableNotices::ended()` with no record
   page; `$request->isLetter()` tells you, so your email does not say that it was signed.
 

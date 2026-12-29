@@ -314,6 +314,48 @@ class BulkLettersTest extends TestCase
         $this->postJson("cases/c1/letters/{$id}/cancel")->assertStatus(422);
     }
 
+    public function test_whoever_was_left_out_is_sent_theirs_later_and_only_once(): void
+    {
+        $id = $this->forTwo();
+        $ids = array_column($this->getJson("cases/c1/letters/{$id}")->json('data.letter.people'), 'id');
+        $this->putJson("cases/c1/letters/{$id}", ['last_day' => now()->addDays(3)->toDateString(), 'people' => [$ids[1] => ['typed' => ['wage' => '40', 'start' => '']]]])->assertOk();
+        $this->postJson("cases/c1/letters/{$id}/rest")->assertStatus(422);
+        $this->send($id, 1)->assertOk();
+        $this->postJson("cases/c1/letters/{$id}/rest")->assertStatus(422);
+        array_map($this->work(...), $this->queued());
+        $this->getJson("cases/c1/letters/{$id}")->assertJsonPath('data.letter.may_send_rest', true)->assertJsonPath('data.letter.later', null);
+
+        Carbon::setTestNow(now()->addDays(5));
+        $rest = $this->postJson("cases/c1/letters/{$id}/rest")->assertCreated()->assertJsonPath('data.letter.status', 'draft')->assertJsonPath('data.letter.last_day', null)->json('data.letter');
+        $this->assertSame([['Bo Li'], '40', ['same' => '2027-02-01']], [array_column($rest['people'], 'name'), $rest['people'][0]['answers']['wage'], $rest['blanks'][1]['from']]);
+        // Pressed again it is the same draft, and nobody else begins a second one.
+        $this->postJson("cases/c1/letters/{$id}/rest")->assertJsonPath('data.letter.id', $rest['id']);
+        $this->getJson("cases/c1/letters/{$id}")->assertJsonPath('data.letter.may_send_rest', false)->assertJsonPath('data.letter.later', ['id' => $rest['id'], 'status' => 'draft']);
+        self::$asking = 'user:2';
+        $this->postJson("cases/c1/letters/{$id}/rest")->assertStatus(422);
+        self::$asking = 'user:1';
+
+        $this->putJson("cases/c1/letters/{$rest['id']}", ['people' => [$rest['people'][0]['id'] => ['typed' => ['start' => '2027-03-01']]]])->assertOk();
+        $this->send($rest['id'], 1)->assertOk();
+        $this->postJson("cases/c1/letters/{$id}/rest")->assertStatus(422);
+    }
+
+    public function test_what_was_stopped_can_go_later_until_it_is_emptied(): void
+    {
+        $id = $this->forTwo();
+        $this->send($id, 2)->assertOk();
+        $this->work($this->queued()[0]);
+        $this->postJson("cases/c1/letters/{$id}/cancel")->assertOk();
+        $rest = $this->postJson("cases/c1/letters/{$id}/rest")->assertCreated()->json('data.letter');
+        $this->assertSame(['Bo Li'], array_column($rest['people'], 'name'));
+        $this->deleteJson("cases/c1/letters/{$rest['id']}")->assertOk();
+
+        Carbon::setTestNow(now()->addDays(31));
+        $this->artisan('ai:bulk-letters-purge')->assertSuccessful();
+        $this->getJson("cases/c1/letters/{$id}")->assertJsonPath('data.letter.may_send_rest', false);
+        $this->postJson("cases/c1/letters/{$id}/rest")->assertStatus(422);
+    }
+
     public function test_a_letter_nobody_signs_goes_as_it_is_and_says_nothing_about_signing(): void
     {
         self::$version = $this->version([]);

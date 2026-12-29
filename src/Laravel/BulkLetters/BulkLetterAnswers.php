@@ -17,7 +17,7 @@ class BulkLetterAnswers
 {
     public const STEP = 'bulk_letter_step';
 
-    public function __construct(private readonly BulkLetters $letters, private readonly BulkLetterHost $host) {}
+    public function __construct(private readonly BulkLetters $letters, private readonly BulkLetterHost $host, private readonly BulkLetterRest $rest) {}
 
     /** ⚠ Call it only once the product has checked that this person may work here. */
     public function to(Request $request, string $subjectRef, string $askedBy): JsonResponse|Response
@@ -42,6 +42,9 @@ class BulkLetterAnswers
             if ($step === 'look') {
                 return new Response($this->letters->look($letter, $letter->people()->findOrFail($request->route('person'))), 200,
                     ['Content-Type' => 'application/pdf', 'Cache-Control' => 'no-store, private', 'X-Content-Type-Options' => 'nosniff']);
+            }
+            if ($step === 'rest') {
+                return $this->data(['letter' => $this->show($this->rest->of($letter, $askedBy))], 201);
             }
             match ($step) {
                 'show' => $this->letters->takeSheet($letter),
@@ -129,7 +132,10 @@ class BulkLetterAnswers
             'message' => $letter->set('message'), 'last_day' => $letter->set('last_day'), 'parts' => $this->parts($letter)];
         $people = $letter->people()->with('request:id,status')->get();
         if ($letter->status !== BulkLetter::DRAFT) {
-            return $said + ['people' => $people->map(fn (BulkLetterPerson $p) => [
+            $later = $this->rest->letterOf($letter);
+
+            // `later`: where those left out were carried over to. `may_send_rest`: what they were to get is still here.
+            return $said + ['later' => $later?->only(['id', 'status']), 'may_send_rest' => $later === null && $letter->emptied_at === null, 'people' => $people->map(fn (BulkLetterPerson $p) => [
                 'id' => $p->id, 'name' => $p->ready['name'] ?? '', 'email' => $p->ready['email'] ?? '', 'status' => $p->status, 'problem' => $p->problem,
                 'document' => $p->request_id, 'document_status' => $p->request?->status,
             ])->all()];
