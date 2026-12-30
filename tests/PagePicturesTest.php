@@ -35,11 +35,13 @@ class PagePicturesTest extends TestCase
     {
         $logo = ['image' => base64_encode('logo'), 'mime' => 'image/png', 'sha256' => hash('sha256', 'logo'), 'width' => 600, 'height' => 200, 'clear' => true];
         $documents = $this->documents(
-            ['pages' => 3, 'pictures' => [$logo + ['id' => 'p1', 'page' => 0, 'pages' => [0, 1, 2], 'rect' => [40, 30, 190, 80], 'how' => 'image']]],
+            ['pages' => 1, 'sizes' => [['width' => 612, 'height' => 792.5]], 'pictures' => [$logo + ['id' => 'p1', 'page' => 0, 'pages' => [0, 1, 2], 'rect' => [40, 30, 190, 80], 'how' => 'image']]],
             $logo + ['cleared' => true, 'how' => 'scan'],
             ['mime' => 'image/jpeg', 'clear' => false, 'cleared' => false] + $logo,
         );
-        $found = $documents->findPictures('%PDF-letter')[0];
+        $all = $documents->findPictures('%PDF-letter');
+        $this->assertSame([['width' => 612.0, 'height' => 792.5]], $all->pages);
+        $found = $all->pictures[0];
         $this->assertSame(['p1', 0, [0, 1, 2], [40.0, 30.0, 190.0, 80.0], 'image', 'logo', 600], [$found->id, $found->page, $found->pages, $found->rect, $found->how, $found->bytes, $found->width]);
         $this->assertTrue($documents->takePicture('%PDF-letter', 2, [1, 2, 3, 4])->cleared);
         $this->assertSame('logo.jpg', $documents->tidyPicture('raw')->filename('logo'));

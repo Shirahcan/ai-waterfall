@@ -1231,14 +1231,14 @@ $look->notes;     // what could not be done; show them. `looked` is `partly` whe
 - ⚠ A person checks the blanks before the document is used. `named` is `measured` when no model answered.
 - PDF, Word, JPEG, PNG, WebP; at most 60 pages and 15 MB. ai-service deletes its copy, so store the PDF and blanks.
 
-### Logos and pictures on a document (1.153.0)
+### Logos and pictures on a document (1.153.1)
 
 An employer's offer letter must not reach a candidate without the employer's logo. ai-service finds the pictures a file
 carries, takes one out of a scan, tidies an upload, and sets pictures onto the pages. No AI, and it stores nothing.
 
 ```php
 $docs = $client->documents();
-$docs->findPictures($pdf);                                // list<PagePicture>: bytes, page, pages, rect, how, width, clear
+$docs->findPictures($pdf);                                // ->pages (sizes), ->pictures: bytes, page, pages, rect, how, width, clear
 $docs->takePicture($pdf, page: 0, rect: [40, 30, 190, 80]);   // what stands inside a box somebody drew, its paper taken away
 $docs->tidyPicture($uploaded, clear: true);               // PNG, JPEG, WebP, HEIC or SVG, made ready to place
 $done = $docs->placePictures($pdf, [['id' => 'logo', 'bytes' => $png, 'page' => 0, 'rect' => $rect, 'on' => 'every']], removed: []);

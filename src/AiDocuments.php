@@ -245,12 +245,11 @@ class AiDocuments
     /**
      * The logos, photos and other pictures a prepared PDF's pages carry (1.153.0), likeliest branding first when there are
      * many. No AI: they are measured, so a signature may be among them and a PERSON says which one is the logo.
-     *
-     * @return list<PagePicture>
+     * The size of every page comes with them, for a screen to draw over.
      */
-    public function findPictures(string $pdf): array
+    public function findPictures(string $pdf): FoundPictures
     {
-        return array_map(PagePicture::fromAnswer(...), array_values((array) ($this->pictures('find', $pdf)['pictures'] ?? [])));
+        return FoundPictures::fromAnswer($this->pictures('find', $pdf));
     }
 
     /**
