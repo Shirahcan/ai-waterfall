@@ -65,7 +65,7 @@ final class SealFillableRequestJob implements ShouldQueue
             $page = $record->build($request, $trail->head($request));
             $page['intro'] = trim(($page['intro'] ?? '').' '.$seal->howToCheck());
         }
-        $filled = $client->documents()->fillPlaces($pdf, $paper !== null ? [] : (new AnswerSheet($request))->items(), $page);
+        $filled = $client->documents()->fillPlaces($pdf, $paper !== null ? [] : (new AnswerSheet($request))->items($files), $page);
         $tight = $filled->tight;
         [$filled, $sealed] = $seal->onto($filled, $letter ? 'As it was sent' : 'Finished by everybody it was sent to');
         $ref = $files->put($filled->pdf, $request->title.'.pdf');

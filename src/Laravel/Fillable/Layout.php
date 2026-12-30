@@ -8,17 +8,18 @@ namespace Shirahcan\AiClient\Laravel\Fillable;
  * A blank: {id, page, rect, type, label, role?, required?, group?, group_takes?, options?, fact?, source?, show_when?}.
  * `role` null is a blank the SENDER fills in before sending. `show_when` is {blank, is}: asked only after that answer.
  * `same_as` is the id of the blank this one repeats (1.110.0): a name printed ten times is asked once and set ten times.
+ * `photo` (1.153.0) prints a picture in its place, another on each copy; `fit` is `whole` (all of it) or `fill` (the box).
  *
  * ⚠ EVERY PROBLEM AT ONCE, NAMED BY LABEL. A person fixing a layout must not find its faults one save at a time.
  */
 final class Layout
 {
-    public const TYPES = ['text', 'long_text', 'date', 'number', 'checkbox', 'choice', 'initials', 'signature', 'file'];
+    public const TYPES = ['text', 'long_text', 'date', 'number', 'checkbox', 'choice', 'initials', 'signature', 'file', 'photo'];
 
     /** Nobody but the person themself may give these: never a fact, the sender or an assistant's suggestion. */
     public const PERSONAL = ['signature', 'initials'];
 
-    private const KEEP = ['id', 'page', 'rect', 'type', 'label', 'role', 'required', 'group', 'group_label', 'group_takes', 'options', 'fact', 'source', 'show_when', 'same_as'];
+    private const KEEP = ['id', 'page', 'rect', 'type', 'label', 'role', 'required', 'group', 'group_label', 'group_takes', 'options', 'fact', 'source', 'show_when', 'same_as', 'fit'];
 
     /**
      * @param  list<array{width: float, height: float}>  $pages
@@ -136,6 +137,9 @@ final class Layout
         if ($role === null && in_array($type, self::PERSONAL, true)) {
             $faults[] = 'needs a person to sign it.';
         }
+        if ($type === 'photo' && ! in_array($blank['fit'] ?? 'whole', ['whole', 'fill'], true)) {
+            $faults[] = 'is shown whole, or fills its box.';
+        }
         if ($type === 'choice' && array_filter((array) ($blank['options'] ?? []), fn ($o) => is_string($o) && trim($o) !== '') === []) {
             $faults[] = 'needs answers to choose from.';
         }
@@ -143,7 +147,7 @@ final class Layout
         return $faults;
     }
 
-    private static function onPage(mixed $rect, array $page): bool
+    public static function onPage(mixed $rect, array $page): bool
     {
         if (! is_array($rect) || count($rect) !== 4 || array_filter($rect, fn ($v) => ! is_int($v) && ! is_float($v)) !== []) {
             return false;

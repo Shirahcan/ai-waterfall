@@ -16,7 +16,7 @@ class FillableVersion extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['number' => 'integer', 'pages' => 'array', 'roles' => 'array', 'blanks' => 'array'];
+    protected $casts = ['number' => 'integer', 'pages' => 'array', 'roles' => 'array', 'blanks' => 'array', 'pictures' => 'array', 'removed' => 'array'];
 
     protected static function booted(): void
     {
@@ -26,6 +26,12 @@ class FillableVersion extends Model
     public function template(): BelongsTo
     {
         return $this->belongsTo(FillableTemplate::class, 'template_id');
+    }
+
+    /** The pages without the pictures a person placed: what a change to them starts from. @return array{ref: string, sha256: string} */
+    public function base(): array
+    {
+        return ['ref' => $this->base_ref ?? $this->file_ref, 'sha256' => $this->base_sha256 ?? $this->file_sha256];
     }
 
     /** @return array<string, array<string, mixed>> */

@@ -41,10 +41,10 @@ final class Filling
         }
     }
 
-    /** Written by the sender or known before: not a mark, not a file, not a repeat of another. */
+    /** Written by the sender or known before: not a mark, not a file or a picture, not a repeat of another. */
     public static function isWritten(array $blank): bool
     {
-        return ! in_array($blank['type'], [...Layout::PERSONAL, 'file'], true) && ! isset($blank['same_as']);
+        return ! in_array($blank['type'], [...Layout::PERSONAL, 'file', 'photo'], true) && ! isset($blank['same_as']);
     }
 
     /** @return list<array<string, mixed>> */

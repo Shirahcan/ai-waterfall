@@ -24,7 +24,7 @@ final class PaperCopy
         $roles = $request->participants()->where('status', FillableParticipant::DONE)->pluck('role_key')->push($who->role_key)->filter()->all();
         $blanks = $request->version->blanksById();
         $seen = $request->answers()->get()->filter(fn (FillableAnswer $a) => ($role = $blanks[$a->blank_id]['role'] ?? null) === null || in_array($role, $roles, true));
-        $items = (new AnswerSheet($request, $seen))->items();
+        $items = (new AnswerSheet($request, $seen))->items($this->files);
 
         return $items === [] ? $pdf : $this->client->documents()->fillPlaces($pdf, $items)->pdf;
     }

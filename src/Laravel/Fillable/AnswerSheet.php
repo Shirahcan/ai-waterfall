@@ -3,6 +3,7 @@
 namespace Shirahcan\AiClient\Laravel\Fillable;
 
 use Illuminate\Support\Collection;
+use RuntimeException;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableAnswer;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableRequest;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableVersion;
@@ -94,7 +95,11 @@ final class AnswerSheet
                 $group['required'] = $group['required'] || ($blank['required'] ?? false);
                 unset($group);
             } elseif (($blank['required'] ?? false) && ($value === null || $value === '' || $value === false)) {
-                $missing[$id] = $blank['type'] === 'checkbox' ? "Tick \"{$blank['label']}\"." : "Fill in \"{$blank['label']}\".";
+                $missing[$id] = match ($blank['type']) {
+                    'checkbox' => 'Tick',
+                    'photo' => 'Add',
+                    default => 'Fill in',
+                }." \"{$blank['label']}\".";
             }
         }
         foreach ($groups as $group) {
@@ -138,8 +143,24 @@ final class AnswerSheet
             'choice' => in_array($value, $blank['options'] ?? [], true) ? null : "{$label} takes one of its own answers.",
             'signature', 'initials' => self::isMark($value) ? null : "{$label} takes a drawn or typed signature.",
             'file' => is_array($value) && is_string($value['ref'] ?? null) && is_string($value['name'] ?? null) ? null : "{$label} takes a file.",
+            'photo' => self::isPhoto($value) ? null : "{$label} takes a picture.",
             default => "{$label} cannot be answered.",
         };
+    }
+
+    /** {ref, name, sha256, crop?}: a picture in your own storage, and the part of it to print as shares of its sides. */
+    private static function isPhoto(mixed $value): bool
+    {
+        if (! is_array($value) || ! is_string($value['ref'] ?? null) || ! is_string($value['name'] ?? null) || preg_match('/^[0-9a-f]{64}$/', (string) ($value['sha256'] ?? '')) !== 1) {
+            return false;
+        }
+        $crop = $value['crop'] ?? null;
+        if ($crop === null) {
+            return true;
+        }
+
+        return is_array($crop) && array_is_list($crop) && count($crop) === 4 && array_filter($crop, fn ($v) => (! is_int($v) && ! is_float($v)) || $v < 0 || $v > 1) === []
+            && $crop[2] - $crop[0] >= 0.02 && $crop[3] - $crop[1] >= 0.02;
     }
 
     private static function isMark(mixed $value): bool
@@ -156,8 +177,11 @@ final class AnswerSheet
         return $bytes !== false && (str_starts_with($bytes, "\x89PNG") || str_starts_with($bytes, "\xFF\xD8\xFF"));
     }
 
-    /** @return list<array<string, mixed>> for AiDocuments::fillPlaces: only what was asked and answered */
-    public function items(): array
+    /**
+     * @param  ?FillableFiles  $files  where the photos are kept; needed when the document has a `photo` place
+     * @return list<array<string, mixed>> for AiDocuments::fillPlaces: only what was asked and answered
+     */
+    public function items(?FillableFiles $files = null): array
     {
         $items = [];
         foreach ($this->blanks as $id => $blank) {
@@ -165,11 +189,26 @@ final class AnswerSheet
             if ($value === null || $value === '' || $value === false) {
                 continue;
             }
-            $items[] = array_intersect_key($blank, array_flip(['id', 'page', 'rect', 'type', 'source']))
-                + ['value' => $blank['type'] === 'file' ? $value['name'] : $value];
+            $items[] = array_intersect_key($blank, array_flip(['id', 'page', 'rect', 'type', 'source', 'fit']))
+                + ['value' => match ($blank['type']) {
+                    'file' => $value['name'],
+                    'photo' => self::photo($blank, $value, $files),
+                    default => $value,
+                }];
         }
 
         return $items;
+    }
+
+    /** ⚠ Never left out quietly: a document with a photo missing must not come out looking finished. */
+    private static function photo(array $blank, array $value, ?FillableFiles $files): array
+    {
+        $bytes = $files?->get($value['ref']);
+        if ($bytes === null || ! hash_equals($value['sha256'], hash('sha256', $bytes))) {
+            throw new RuntimeException("The picture for \"{$blank['label']}\" is missing or is not the one that was given.");
+        }
+
+        return ['image' => base64_encode($bytes)] + (isset($value['crop']) ? ['crop' => $value['crop']] : []);
     }
 
     /** @return array<string, mixed> label => answer as data, signatures left out */

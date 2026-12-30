@@ -8,7 +8,9 @@
     ["choice", "A", false], ["choice", "B", true],
     ["signature", {"typed": "Ana Lima"}, false], ["signature", {"typed": " "}, true], ["signature", "Ana", true],
     ["signature", {"image": "iVBORw0KGgoAAAA="}, false], ["signature", {"image": "PHN2Zz4="}, true],
-    ["file", {"ref": "f:1", "name": "a.pdf"}, false], ["file", "a.pdf", true]
+    ["file", {"ref": "f:1", "name": "a.pdf"}, false], ["file", "a.pdf", true],
+    ["photo", {"ref": "f:1", "name": "me.jpg", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, false], ["photo", {"ref": "f:1", "name": "me.jpg", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "crop": [0.1, 0, 0.9, 1]}, false],
+    ["photo", {"ref": "f:1", "name": "me.jpg"}, true], ["photo", {"ref": "f:1", "name": "me.jpg", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "crop": [0.5, 0, 0.5, 1]}, true], ["photo", "me.jpg", true]
   ],
   "blanks": [
     {"id": "fee", "page": 0, "rect": [0, 0, 9, 9], "type": "number", "label": "Fee", "required": true},

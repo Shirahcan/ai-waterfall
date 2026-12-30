@@ -47,8 +47,8 @@ final class BulkLetters
     {
         $version = $this->host->version($subjectRef, $askedBy, $templateId);
         foreach ($version->blanks as $blank) {
-            if ($blank['type'] === 'file' && ($blank['role'] ?? null) === null) {
-                throw new CannotDoThat("This document asks you to attach a file (\"{$blank['label']}\"), so it can only be sent to one person at a time.");
+            if (in_array($blank['type'], ['file', 'photo'], true) && ($blank['role'] ?? null) === null) {
+                throw new CannotDoThat('This document asks you to '.($blank['type'] === 'photo' ? 'add a picture' : 'attach a file')." (\"{$blank['label']}\"), so it can only be sent to one person at a time.");
             }
         }
         $letter = new BulkLetter(['subject_ref' => $subjectRef, 'asked_by' => $askedBy, 'title' => mb_substr(trim($title), 0, 200), 'status' => BulkLetter::DRAFT]);
@@ -242,7 +242,7 @@ final class BulkLetters
             throw new RuntimeException("The stored pages of document version {$version->id} are missing or are not the ones that were checked.");
         }
 
-        return $this->ai->documents()->fillPlaces($pdf, AnswerSheet::of($version->blanks, $answers)->items())->pdf;
+        return $this->ai->documents()->fillPlaces($pdf, AnswerSheet::of($version->blanks, $answers)->items($this->files))->pdf;
     }
 
     /**
@@ -327,7 +327,7 @@ final class BulkLetters
             return false;
         }
         foreach ($letter->version->blanks as $blank) {
-            if (($blank['role'] ?? null) === $mine && in_array($blank['type'], ['initials', 'file'], true) && ($blank['required'] ?? false)) {
+            if (($blank['role'] ?? null) === $mine && in_array($blank['type'], ['initials', 'file', 'photo'], true) && ($blank['required'] ?? false)) {
                 return false;
             }
         }

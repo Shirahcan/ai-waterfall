@@ -84,9 +84,11 @@ class AiDocuments
      *                                                                    (1.107.0): laid out again with no AI
      * @param  bool  $keepLook  a scan or photo comes back drawn again as the page it is (1.112.0), instead of in a clean
      *                          template; what cannot be drawn well still comes back in the template (`keptItsLook()`)
+     * @param  bool  $keepPictures  with `$keepLook`, the scan's own logos and photographs back in their places (1.153.0).
+     *                              Its signatures and stamps never come back: a new page that carries one looks signed
      */
     public function translate(string $bytes, string $filename, string $target, ?string $sourceLanguage = null, array $corrections = [],
-        bool $keepLook = false): DocumentTranslation
+        bool $keepLook = false, bool $keepPictures = false): DocumentTranslation
     {
         $parts = [['name' => 'file', 'contents' => $bytes, 'filename' => $filename], ['name' => 'target', 'contents' => $target]];
         if ($sourceLanguage !== null && $sourceLanguage !== '') {
@@ -96,7 +98,7 @@ class AiDocuments
             $parts[] = ['name' => 'corrections', 'contents' => (string) json_encode(array_values($corrections), JSON_UNESCAPED_UNICODE)];
         }
         if ($keepLook) {
-            $parts[] = ['name' => 'rewrite_as', 'contents' => 'page'];
+            $parts[] = ['name' => 'rewrite_as', 'contents' => $keepPictures ? 'page_pictures' : 'page'];
         }
 
         return DocumentTranslation::fromAnswer($this->client->postMultipart('api/v1/documents/translate', $parts, 180));
@@ -152,12 +154,17 @@ class AiDocuments
      *
      * @param  list<array{key: string, name: string}>  $roles  the people you already know take part
      * @param  array<string, string>  $facts
+     * @param  bool  $photos  your screens know a blank of type `photo` (1.153.0); otherwise such a place comes back as `file`
      */
-    public function fillable(string $bytes, string $filename, array $roles = [], array $facts = []): FillableDocument
+    public function fillable(string $bytes, string $filename, array $roles = [], array $facts = [], bool $photos = false): FillableDocument
     {
         $parts = [['name' => 'file', 'contents' => $bytes, 'filename' => $filename]];
         foreach (array_filter(['roles' => array_values($roles), 'facts' => $facts]) as $name => $value) {
             $parts[] = ['name' => $name, 'contents' => (string) json_encode($value, JSON_UNESCAPED_UNICODE)];
+        }
+
+        if ($photos) {
+            $parts[] = ['name' => 'photos', 'contents' => '1'];
         }
 
         return FillableDocument::fromAnswer($this->client->postMultipart('api/v1/documents/fillable', $parts, 180));
@@ -185,7 +192,8 @@ class AiDocuments
      * @param  list<array<string, mixed>>  $blanks
      * @param  array<string, string>  $facts  keys and meanings, never values
      */
-    public function reviseFillable(string $pdf, array $roles, array $blanks, string $request = '', array $facts = [], string $filename = 'document.pdf'): FillableRevision
+    public function reviseFillable(string $pdf, array $roles, array $blanks, string $request = '', array $facts = [], string $filename = 'document.pdf',
+        bool $photos = false): FillableRevision
     {
         $json = fn (mixed $v) => (string) json_encode($v, JSON_UNESCAPED_UNICODE);
         $parts = [
@@ -200,6 +208,10 @@ class AiDocuments
             $parts[] = ['name' => 'facts', 'contents' => $json($facts)];
         }
 
+        if ($photos) {
+            $parts[] = ['name' => 'photos', 'contents' => '1'];
+        }
+
         return FillableRevision::fromAnswer($this->client->postMultipart('api/v1/documents/fillable-revisions', $parts, 180));
     }
 
@@ -212,7 +224,8 @@ class AiDocuments
      * Answers and signatures set onto a prepared PDF (1.108.0). No AI, about a second, and ai-service stores nothing.
      *
      * Each item is a blank from fillableStatus() (id, page, rect, type, source) plus `value`: a string; true or false
-     * for a tick box; `['image' => base64 PNG or JPEG]` or `['typed' => name]` for a signature or initials. An empty
+     * for a tick box; `['image' => base64 picture, 'crop' => [left, top, right, bottom] as shares of it]` for a photo, with the
+     * item's own `fit` of `whole` or `fill` (1.153.0); `['image' => base64 PNG or JPEG]` or `['typed' => name]` for a signature or initials. An empty
      * value leaves the place empty. A place that cannot be set refuses the whole file, naming it.
      *
      * @param  list<array<string, mixed>>  $items
@@ -227,6 +240,63 @@ class AiDocuments
             ['name' => 'items', 'contents' => (string) json_encode(array_values($items), JSON_UNESCAPED_UNICODE)],
             $record === [] ? null : ['name' => 'record', 'contents' => (string) json_encode($record, JSON_UNESCAPED_UNICODE)],
         ])), 120));
+    }
+
+    /**
+     * The logos, photos and other pictures a prepared PDF's pages carry (1.153.0), likeliest branding first when there are
+     * many. No AI: they are measured, so a signature may be among them and a PERSON says which one is the logo.
+     *
+     * @return list<PagePicture>
+     */
+    public function findPictures(string $pdf): array
+    {
+        return array_map(PagePicture::fromAnswer(...), array_values((array) ($this->pictures('find', $pdf)['pictures'] ?? [])));
+    }
+
+    /**
+     * What stands inside a box somebody drew on a page (1.153.0): a logo taken out of a letter, a scan or a photo of one.
+     * A page that is itself a picture is copied only as sharp as it was scanned: `width` says so honestly.
+     *
+     * @param  list<float>  $rect  left, top, right, bottom in points on the page as a reader sees it
+     * @param  bool  $clear  take the paper away behind it
+     */
+    public function takePicture(string $pdf, int $page, array $rect, bool $clear = true): PagePicture
+    {
+        return PagePicture::fromAnswer($this->pictures('take', $pdf, [
+            ['name' => 'page', 'contents' => (string) $page], ['name' => 'rect', 'contents' => (string) json_encode(array_values($rect))],
+            ['name' => 'clear', 'contents' => $clear ? '1' : '0']]));
+    }
+
+    /**
+     * An uploaded picture made ready to place (1.153.0): the right way up, at most 2000 dots, nothing hidden in it. PNG,
+     * JPEG, WebP, HEIC or SVG. `$clear` takes a plain background away; `cleared` says whether it could be.
+     */
+    public function tidyPicture(string $bytes, bool $clear = false): PagePicture
+    {
+        return PagePicture::fromAnswer($this->pictures('tidy', $bytes, [['name' => 'clear', 'contents' => $clear ? '1' : '0']], 'picture'));
+    }
+
+    /**
+     * Pictures set on a PDF's pages, and old ones taken off (1.153.0). No AI, nothing stored. For a document people fill in
+     * or sign, give them to `FillableTemplates::check()` instead: it keeps the clean page too.
+     *
+     * @param  list<array{id: string, bytes: string, name?: string, page: int, rect: list<float>, on?: string, behind?: bool, opacity?: float}>  $pictures
+     *                                                                                                                                             `on`: this | first | every | rest (all but the first)
+     * @param  list<array{pages: list<int>, rect: list<float>, how: string}>  $removed  as findPictures() gave them
+     */
+    public function placePictures(string $pdf, array $pictures, array $removed = []): FilledDocument
+    {
+        $asked = array_map(fn (array $p) => ['image' => base64_encode($p['bytes'])] + array_diff_key($p, ['bytes' => 1]), array_values($pictures));
+
+        return FilledDocument::fromAnswer($this->pictures('place', $pdf, [
+            ['name' => 'pictures', 'contents' => (string) json_encode($asked, JSON_UNESCAPED_UNICODE), 'filename' => 'pictures.json'],
+            ['name' => 'removed', 'contents' => (string) json_encode(array_values($removed))]]));
+    }
+
+    /** @param  list<array<string, string>>  $parts */
+    private function pictures(string $do, string $bytes, array $parts = [], string $filename = 'document.pdf'): array
+    {
+        return $this->client->postMultipart('api/v1/documents/page-images/'.$do, [['name' => 'file', 'contents' => $bytes, 'filename' => $filename], ...$parts], 120);
     }
 
     /**

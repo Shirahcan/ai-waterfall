@@ -195,6 +195,8 @@ class AiClientServiceProvider extends ServiceProvider
         // Fillable documents (1.108.0): templates, requests, answers and their trail. Published on request.
         $this->publishes([
             __DIR__.'/../database/migrations/2026_12_24_000001_create_fillable_documents_tables.php' => database_path('migrations/2026_12_24_000001_create_fillable_documents_tables.php'),
+            // 1.153.0: logos and pictures placed on a document.
+            __DIR__.'/../database/migrations/2026_12_30_000001_fillable_versions_know_their_pictures.php' => database_path('migrations/2026_12_30_000001_fillable_versions_know_their_pictures.php'),
         ], 'ai-client-fillable');
 
         // Each person's assistant panel state, on their account (1.104.0): published on request.

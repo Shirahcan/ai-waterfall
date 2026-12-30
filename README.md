@@ -1231,6 +1231,43 @@ $look->notes;     // what could not be done; show them. `looked` is `partly` whe
 - ⚠ A person checks the blanks before the document is used. `named` is `measured` when no model answered.
 - PDF, Word, JPEG, PNG, WebP; at most 60 pages and 15 MB. ai-service deletes its copy, so store the PDF and blanks.
 
+### Logos and pictures on a document (1.153.0)
+
+An employer's offer letter must not reach a candidate without the employer's logo. ai-service finds the pictures a file
+carries, takes one out of a scan, tidies an upload, and sets pictures onto the pages. No AI, and it stores nothing.
+
+```php
+$docs = $client->documents();
+$docs->findPictures($pdf);                                // list<PagePicture>: bytes, page, pages, rect, how, width, clear
+$docs->takePicture($pdf, page: 0, rect: [40, 30, 190, 80]);   // what stands inside a box somebody drew, its paper taken away
+$docs->tidyPicture($uploaded, clear: true);               // PNG, JPEG, WebP, HEIC or SVG, made ready to place
+$done = $docs->placePictures($pdf, [['id' => 'logo', 'bytes' => $png, 'page' => 0, 'rect' => $rect, 'on' => 'every']], removed: []);
+```
+
+For a document people fill in or sign, keep each picture in your storage and hand them over with the layout:
+
+```php
+$picture = ['id' => 'logo', 'ref' => $files->put($p->bytes, $p->filename('logo')), 'sha256' => $p->sha256, 'name' => 'Our logo',
+    'page' => 0, 'rect' => $rect, 'on' => 'every',        // this | first | every | rest (all but the first)
+    'behind' => false, 'opacity' => 1, 'width' => $p->width, 'height' => $p->height];
+$version = $templates->check($template, $base, $pages, $roles, $blanks, 'employer:7', pictures: [$picture], removed: []);
+$version->file_ref;                    // WITH the logo: what is previewed, sent, signed and sealed
+$version->base();                      // {ref, sha256} WITHOUT it: give THIS one to the next check()
+app(Pictures::class)->earlier('employer:7');   // what they used before, to offer again
+app(Pictures::class)->onto($base, [$picture])->pdf;   // a preview
+```
+
+- Publish `ai-client-fillable` again and migrate: four nullable columns on `fillable_versions`. Your clean-up of stored files must
+  know `base_ref` and every `pictures[].ref`.
+- ⚠ Offer the logo the owner already saved with you first; most people should never have to upload one.
+- ⚠ A person says which picture is the logo: a signature may be among the found ones. Say when it would print soft: `width`
+  over the inches it takes up, under about 150.
+- A picture that differs on each copy (a passport photo) is a blank of type `photo`, with `fit` of `whole` or `fill`. Its answer is
+  `{ref, name, sha256, crop?}`. Ask for such places with `fillable(..., photos: true)` and `reviseFillable(..., photos: true)`; without
+  that they come back as `file`. When you call `AnswerSheet::items()` yourself, give it your `FillableFiles`.
+- `translate(..., keepLook: true, keepPictures: true)` puts a scan's own logos and photos back on the page drawn again. Signatures and
+  stamps never come back.
+
 ### Templates, sending and signing (1.108.0): `Laravel\Fillable`
 
 `php artisan vendor:publish --tag=ai-client-fillable`, migrate, bind `FillableFiles` (your storage) and `FillableNotices`
