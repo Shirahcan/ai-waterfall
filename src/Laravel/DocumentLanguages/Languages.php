@@ -7,10 +7,12 @@ namespace Shirahcan\AiClient\Laravel\DocumentLanguages;
  * view-in-any-language-2026-12-22).
  *
  * Every language here was checked against ai-service's page engine: each draws with no missing letters. A product may
- * offer fewer with `ai-client.document_languages.targets`.
+ * offer fewer with `ai-client.document_languages.targets`, or from a setting of its own with `offerWith()` (1.152.0).
  */
 final class Languages
 {
+    private static ?\Closure $offered = null;
+
     /** ISO 639-1 => [English name, its own name]. */
     public const ALL = [
         'en' => ['English', 'English'], 'fr' => ['French', 'Français'], 'es' => ['Spanish', 'Español'],
@@ -29,10 +31,20 @@ final class Languages
         'vi' => ['Vietnamese', 'Tiếng Việt'], 'yo' => ['Yoruba', 'Yorùbá'],
     ];
 
+    /**
+     * Asked each time, so a change an admin makes counts at once: `fn () => ['en', 'fr']`. Null or an empty list: the config.
+     *
+     * @param  (\Closure(): (list<string>|null))|null  $offered
+     */
+    public static function offerWith(?\Closure $offered): void
+    {
+        self::$offered = $offered;
+    }
+
     /** @return list<string> */
     public static function targets(): array
     {
-        $only = config('ai-client.document_languages.targets');
+        $only = (self::$offered === null ? null : (self::$offered)()) ?: config('ai-client.document_languages.targets');
         $only = is_string($only) ? array_filter(array_map('trim', explode(',', $only))) : (array) $only;
         $only = array_values(array_intersect(array_map('strtolower', $only), array_keys(self::ALL)));
 

@@ -834,7 +834,7 @@ $views->report($ref, 'es', 'The dates are wrong', $readerId);      // fires Tran
 - A correction is keyed by the ORIGINAL passage, so it survives ai-service's 7 days and a fresh translation.
 - Publish and run the migration again: `php artisan vendor:publish --tag=ai-client-document-languages`.
 - When a product replaces a file under the same ref: `DocumentLanguages::forget()` and `TranslationNotes::forget()`.
-- `AI_DOCUMENT_LANGUAGES_TARGETS="en,fr"` offers fewer languages.
+- `AI_DOCUMENT_LANGUAGES_TARGETS="en,fr"` offers fewer languages. From a setting an admin can change (1.152.0): `Languages::offerWith(fn () => ['en', 'fr'])`.
 
 ### The routes behind the viewer, and document jobs in a chat (1.117.0)
 

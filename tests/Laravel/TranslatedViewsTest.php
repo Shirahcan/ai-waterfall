@@ -13,6 +13,7 @@ use Shirahcan\AiClient\AiClient;
 use Shirahcan\AiClient\AiClientServiceProvider;
 use Shirahcan\AiClient\Laravel\DocumentLanguages\DetectDocumentLanguageJob;
 use Shirahcan\AiClient\Laravel\DocumentLanguages\DocumentLanguages;
+use Shirahcan\AiClient\Laravel\DocumentLanguages\Languages;
 use Shirahcan\AiClient\Laravel\DocumentLanguages\DocumentLanguageSource;
 use Shirahcan\AiClient\Laravel\DocumentLanguages\TranslatedViews;
 
@@ -92,6 +93,20 @@ class TranslatedViewsTest extends TestCase
         $this->assertSame('none', $views->offer('doc-fr', 'fr')['offer'], 'a French reader is offered nothing');
         $store->failed('other', 'unreadable');
         $this->assertSame('check', $views->offer('other', 'en')['offer'], 'a failed check may be asked for again');
+    }
+
+    public function test_the_product_can_say_which_languages_are_offered(): void
+    {
+        config(['ai-client.document_languages.targets' => 'es']);
+        try {
+            Languages::offerWith(fn () => ['fr', 'en', 'xx']);
+            $this->assertSame(['fr', 'en'], Languages::targets());
+            $this->assertFalse(Languages::offers('es'));
+            Languages::offerWith(fn () => null); // nothing said: the config
+            $this->assertSame(['es'], Languages::targets());
+        } finally {
+            Languages::offerWith(null);
+        }
     }
 
     public function test_a_readers_check_queues_the_shared_job_once(): void
