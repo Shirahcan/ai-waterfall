@@ -22,7 +22,7 @@ class SigningRecord
         ]]];
         foreach ($request->participants()->where('does', '!=', 'copy')->get() as $who) {
             $theirs = $events->where('participant_id', $who->getKey());
-            $done = $theirs->whereIn('kind', ['finished', 'approved'])->last();
+            $done = $theirs->whereIn('kind', ['finished', 'approved', FillableRequests::ON_PAPER])->last();
             $details = (array) json_decode((string) $done?->details, true);
             $moved = $theirs->where('kind', 'readdressed')->last(); // whoever opened it before that was somebody else
             $rows = [
@@ -30,10 +30,15 @@ class SigningRecord
                 ['On behalf of', (string) $who->on_behalf_of],
                 ['Address corrected', $this->when($moved)],
                 ['Opened', $this->when($theirs->where('kind', 'opened')->firstWhere('number', '>', $moved?->number ?? 0))],
-                [$who->does === 'approve' ? 'Approved' : 'Finished', $this->when($done)],
+                [match (true) {
+                    $done?->kind === FillableRequests::ON_PAPER => 'Signed on paper, taken',
+                    $who->does === 'approve' => 'Approved',
+                    default => 'Finished',
+                }, $this->when($done)],
+                ['Paper copy (SHA-256)', (string) ($details['paper'] ?? '')],
                 ['Agreed to', (string) ($details['agreed_to'] ?? '')],
                 ['Identity', implode(', ', array_filter((array) ($who->identity ?? []), 'is_string'))],
-                ['Address used', (string) $done?->ip],
+                ['Address used', $done?->kind === FillableRequests::ON_PAPER ? '' : (string) $done?->ip], // that was whoever looked at it
             ];
             $sections[] = ['heading' => $who->name, 'rows' => array_values(array_filter($rows, fn ($r) => $r[1] !== ''))];
         }

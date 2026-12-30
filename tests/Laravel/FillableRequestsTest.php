@@ -24,6 +24,7 @@ use Shirahcan\AiClient\Laravel\Fillable\Models\FillableParticipant;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableRequest;
 use Shirahcan\AiClient\Laravel\Fillable\Models\FillableVersion;
 use Shirahcan\AiClient\Laravel\Fillable\DigitalSeal;
+use Shirahcan\AiClient\Laravel\Fillable\PaperCopy;
 use Shirahcan\AiClient\Laravel\Fillable\SealFillableRequestJob;
 use Shirahcan\AiClient\Laravel\Fillable\Trail;
 
@@ -198,6 +199,57 @@ class FillableRequestsTest extends TestCase
         $this->assertStringNotContainsString('Office', $body, 'somebody who only gets a copy signed nothing');
         $this->assertTrue(app(Trail::class)->intact($request));
         $this->assertSame(['value' => 'Ana Lima', 'label' => 'Full name', 'fact' => null], array_replace(['value' => 0], (new AnswerSheet($request))->data()['name']));
+    }
+
+    /** 1.151.0 (Portify plan tools-around-a-document-2026-12-29, 06c). */
+    public function test_the_last_one_may_sign_a_printed_copy_and_that_paper_is_the_finished_document(): void
+    {
+        $request = $this->draft();
+        [$ana, $sam, $office] = $request->participants()->get()->all();
+        $this->flow()->prefill($request, ['fee' => '4500.00']);
+        $this->flow()->send($request);
+        $paper = '%PDF-signed-by-hand';
+        $take = fn (FillableParticipant $who, string $sha) => $this->flow()->onPaper($who, $this->app->make(FillableFiles::class)->put($paper, 'x.pdf'), $sha, ['By email from sam@example.test, looked at by Rita'], ['actor' => 'Rita', 'ip' => '198.51.100.7']);
+        $this->refused('Sam Okafor has not signed yet', fn () => $take($ana, hash('sha256', $paper)));
+        $this->refused('not your turn', fn () => $take($sam, hash('sha256', $paper)));
+        $this->flow()->answer($ana, ['no' => true, 'name' => 'Ana Lima', 'sign' => ['typed' => 'Ana Lima']]);
+
+        $answer = fn (string $pdf) => new Response(200, [], json_encode(['pdf' => base64_encode($pdf), 'sha256' => hash('sha256', $pdf)]));
+        $stack = HandlerStack::create(new MockHandler([$answer('%PDF-to-print'), $answer('%PDF-to-print'), $answer('%PDF-sealed')]));
+        $stack->push(Middleware::history($this->sent));
+        $this->app->instance(AiClient::class, new AiClient('http://127.0.0.1:8007', 'k', 60, new Guzzle(['handler' => $stack, 'base_uri' => 'http://127.0.0.1:8007/'])));
+        app(PaperCopy::class)->toPrint($sam->fresh());
+        $this->assertStringNotContainsString('Ana Lima', (string) $this->sent[0]['request']->getBody(), 'she is still at work');
+        $this->flow()->finish($ana, 'I agree');
+        $this->assertSame('%PDF-to-print', app(PaperCopy::class)->toPrint($sam->fresh()));
+        $this->assertStringContainsString('Ana Lima', (string) $this->sent[1]['request']->getBody());
+        $this->assertStringContainsString('4500.00', (string) $this->sent[1]['request']->getBody());
+
+        $this->refused('already finished', fn () => $take($ana, hash('sha256', $paper)));
+        $this->assertSame(FillableRequest::SEALING, $take($sam, hash('sha256', $paper))->status);
+        $this->app->call([new SealFillableRequestJob((string) $request->id), 'handle']);
+        $this->assertSame([FillableRequest::COMPLETED, '%PDF-sealed'], [$request->refresh()->status, $this->kept[$request->result_ref]]);
+        $body = (string) $this->sent[2]['request']->getBody();
+        foreach ([$paper, 'Signed on paper, taken', hash('sha256', $paper), 'looked at by Rita'] as $said) {
+            $this->assertStringContainsString($said, $body);
+        }
+        $this->assertStringNotContainsString('"id":"fee"', $body, 'the paper carries every answer already');
+        $this->assertStringNotContainsString('198.51.100.7', $body, 'that is whoever looked at it');
+        $this->assertTrue(app(Trail::class)->intact($request));
+    }
+
+    public function test_another_file_than_the_paper_that_came_is_never_made_the_finished_document(): void
+    {
+        $request = $this->draft();
+        [$ana, $sam] = $request->participants()->get()->all();
+        $this->flow()->prefill($request, ['fee' => '1']);
+        $this->flow()->send($request);
+        $this->flow()->answer($ana, ['no' => true, 'name' => 'Ana', 'sign' => ['typed' => 'Ana']]);
+        $this->flow()->finish($ana, 'I agree');
+        $this->flow()->onPaper($sam, $this->app->make(FillableFiles::class)->put('%PDF-other', 'x.pdf'), hash('sha256', '%PDF-came'), []);
+        $this->app->instance(AiClient::class, new AiClient('http://127.0.0.1:8007', 'k', 60, new Guzzle(['handler' => HandlerStack::create(new MockHandler([]))])));
+        $this->fails('is not the one that came', fn () => $this->app->call([new SealFillableRequestJob((string) $request->id), 'handle']));
+        $this->assertSame(FillableRequest::SEALING, $request->refresh()->status);
     }
 
     private function fails(string $said, Closure $do): void

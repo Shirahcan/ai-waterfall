@@ -55,12 +55,17 @@ final class SealFillableRequestJob implements ShouldQueue
         if (! $trail->intact($request) || ! FillableRequests::answersUnchanged($request)) {
             throw new RuntimeException("The answers or the record of events for request {$this->requestId} were changed; it is not sealed.");
         }
+        // Signed by hand: that paper is the document, and every answer is on it already.
+        $paper = FillableRequests::paperOf($request);
+        if ($paper !== null && (($pdf = $files->get($paper['ref'])) === null || ! hash_equals($paper['sha256'], hash('sha256', $pdf)))) {
+            throw new RuntimeException("The copy signed on paper for request {$this->requestId} is missing or is not the one that came.");
+        }
         $page = [];
         if (! ($letter = $request->isLetter())) { // a record of who signed has no place on what nobody signed
             $page = $record->build($request, $trail->head($request));
             $page['intro'] = trim(($page['intro'] ?? '').' '.$seal->howToCheck());
         }
-        $filled = $client->documents()->fillPlaces($pdf, (new AnswerSheet($request))->items(), $page);
+        $filled = $client->documents()->fillPlaces($pdf, $paper !== null ? [] : (new AnswerSheet($request))->items(), $page);
         $tight = $filled->tight;
         [$filled, $sealed] = $seal->onto($filled, $letter ? 'As it was sent' : 'Finished by everybody it was sent to');
         $ref = $files->put($filled->pdf, $request->title.'.pdf');

@@ -1167,6 +1167,9 @@ While a document is with people (1.147.0): `readdress($participant, $email, $fro
 written down wrong, takes out what the wrong reader typed, and nobody else signs again: close the old link in the same
 transaction. `moreTime($request, $until, $from)` gives another last day, also after the last one has passed; whoever had
 signed stays signed, and the rest are invited again.
+Signed by hand (1.151.0): `onPaper($participant, $ref, $sha256, $identity, $from)` takes a printed copy that a PERSON has looked at,
+for the last one to sign (`othersLeft()` names who is before them). That PDF is then the finished document, with the record page
+added, and the record says it was signed on paper. `PaperCopy::toPrint()` gives them the pages to print, with what the others wrote.
 
 A document everybody has filled in and signed is sealed for you (1.122.0) once you bind a `Fillable\DigitalSeal` whose
 `wanted()` says yes; `DigitalSeal::on($request)` then says `sealed`, `no_certificate` or `failed`. It never holds the

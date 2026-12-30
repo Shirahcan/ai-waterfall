@@ -21,6 +21,9 @@ use Shirahcan\AiClient\Laravel\Fillable\Models\FillableVersion;
  */
 final class FillableRequests
 {
+    /** The event of a copy signed by hand. */
+    public const ON_PAPER = 'on_paper';
+
     public function __construct(private readonly Trail $trail, private readonly FillableNotices $notices) {}
 
     /**
@@ -176,6 +179,45 @@ final class FillableRequests
             ]), $from);
             $this->inviteNext($request);
         });
+    }
+
+    /**
+     * This person signed a printed copy by hand, and somebody at the product looked at it (1.151.0). That paper is the
+     * finished document, so everybody else must have signed first: only the last one can sign on paper.
+     *
+     * ⚠ The product keeps the PDF itself (`$ref`, {@see FillableFiles}) and calls this only once a PERSON has looked at
+     * it: nothing here can tell whether there is a signature on it. What they had filled in on the screen is not used.
+     *
+     * @param  array<string, mixed>  $identity  how it came and who looked at it, in the product's words
+     */
+    public function onPaper(FillableParticipant $participant, string $ref, string $sha256, array $identity, array $from = []): FillableRequest
+    {
+        return $this->turn($participant, function (FillableRequest $request, FillableParticipant $who) use ($ref, $sha256, $identity, $from) {
+            if ($who->does !== FillableParticipant::COMPLETE) {
+                throw new CannotDoThat("{$who->name} was not asked to sign this document.");
+            }
+            if (($first = $this->othersLeft($request, $who)) !== []) {
+                throw new CannotDoThat(implode(' and ', $first).(count($first) === 1 ? ' has' : ' have').' not signed yet. A copy signed on paper can only be taken once everybody else has.');
+            }
+            $who->update(['status' => FillableParticipant::DONE, 'done_at' => now(), 'identity' => $identity ?: null]);
+            $this->trail->add($request, self::ON_PAPER, $who, array_filter(['paper' => $sha256, 'ref' => $ref, 'identity' => $identity, 'on_behalf_of' => $who->on_behalf_of]), $from);
+            $this->inviteNext($request);
+        });
+    }
+
+    /** @return list<string> who still has to answer besides this person */
+    public function othersLeft(FillableRequest $request, FillableParticipant $who): array
+    {
+        return $request->participants()->whereKeyNot($who->getKey())->where('does', '!=', FillableParticipant::COPY)
+            ->whereIn('status', [FillableParticipant::WAITING, FillableParticipant::INVITED])->pluck('name')->all();
+    }
+
+    /** The copy that somebody signed by hand, when the document ended that way. @return array{ref: string, sha256: string}|null */
+    public static function paperOf(FillableRequest $request): ?array
+    {
+        $details = (array) json_decode((string) $request->events()->where('kind', self::ON_PAPER)->get()->last()?->details, true);
+
+        return isset($details['ref'], $details['paper']) ? ['ref' => (string) $details['ref'], 'sha256' => (string) $details['paper']] : null;
     }
 
     public function decline(FillableParticipant $participant, string $reason, array $from = []): FillableRequest
