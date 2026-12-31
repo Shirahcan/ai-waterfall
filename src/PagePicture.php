@@ -9,7 +9,7 @@ use Shirahcan\AiClient\Exceptions\AiUnavailableException;
  *
  * `width` and `height` are its real dots: over how many inches it is printed says how sharp it looks (under about 150 dots
  * an inch looks soft). `clear` means it has no background of its own. Where it stands (`page`, `pages`, `rect` in points as a
- * reader sees the page, `how`) is there only for one findPictures() found.
+ * reader sees the page, `how`) is there only for one findPictures() found; one takePicture() took says `rect` and `how`.
  */
 final class PagePicture
 {
